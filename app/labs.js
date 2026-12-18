@@ -319,5 +319,25 @@ mount(root){
    ${fmt(opp,h,Math.sin(t),C.ac,'sin')}<br>${fmt(adj,h,Math.cos(t),C.b,'cos')}<br>${fmt(opp,adj,Math.tan(t),C.a,'tg')}<br>
    <span class="mu">Посунь «Гіпотенузу»: сторони змінюються, а sin, cos і tg — ні. Вони залежать лише від кута.</span>`})}};
 
-return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio};
+/* ---------- completing the square: x² + bx = k ---------- */
+const square={name:'Добудуй до квадрата',island:0,desc:'Звідки береться формула коренів: смужки bx складаються навколо квадрата x², а бракує лише куточка.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 250"><g id="sqg"></g></svg>${slider('sb','b',2,10,2,6)}${slider('sk','k',-30,40,1,7)}<div class="lab-info" id="sqi"></div>`;
+ sliders(root,['sb','sk'],()=>{const b=val(root,'sb'),k=val(root,'sk'),p=b/2,R=k+p*p,X=120,P=p*13,x0=(300-X-P)/2,y0=24;
+  let g=`<rect x="${x0}" y="${y0}" width="${X}" height="${X}" fill="${C.a}" fill-opacity=".3" stroke="${C.a}" stroke-width="2"/><text x="${x0+X/2}" y="${y0+X/2+8}" text-anchor="middle" fill="${C.a}" font-size="22" font-weight="800">x²</text>`;
+  g+=`<rect x="${x0+X}" y="${y0}" width="${P}" height="${X}" fill="${C.b}" fill-opacity=".3" stroke="${C.b}" stroke-width="2"/><rect x="${x0}" y="${y0+X}" width="${X}" height="${P}" fill="${C.b}" fill-opacity=".3" stroke="${C.b}" stroke-width="2"/>`;
+  g+=`<text x="${x0+X+P/2}" y="${y0+X/2+5}" text-anchor="middle" fill="${C.b}" font-size="13" font-weight="800">${num(p)}x</text><text x="${x0+X/2}" y="${y0+X+P/2+5}" text-anchor="middle" fill="${C.b}" font-size="13" font-weight="800">${num(p)}x</text>`;
+  g+=`<rect x="${x0+X}" y="${y0+X}" width="${P}" height="${P}" fill="${C.d}" fill-opacity=".4" stroke="${C.d}" stroke-width="2" stroke-dasharray="5 4"/><text x="${x0+X+P/2}" y="${y0+X+P/2+5}" text-anchor="middle" fill="${C.d}" font-size="13" font-weight="800">${num(p*p)}</text>`;
+  g+=`<text x="${x0+X/2}" y="${y0-7}" text-anchor="middle" fill="${C.mu}" font-size="12" font-weight="800">x</text><text x="${x0+X+P/2}" y="${y0-7}" text-anchor="middle" fill="${C.mu}" font-size="12" font-weight="800">${num(p)}</text>`;
+  $(root,'sqg').innerHTML=g;
+  const sR=Math.sqrt(Math.max(R,0)),exact=Number.isInteger(sR);
+  let roots;
+  if(R<0)roots=`<span style="color:${C.ac}">Квадрат не буває від’ємним — коренів немає.</span>`;
+  else if(R===0)roots=`x + ${num(p)} = 0 ⇒ <b>x = ${num(-p)}</b> — один корінь.`;
+  else roots=`x + ${num(p)} = ±${exact?num(sR):'√'+num(R)} ⇒ <b>x = ${exact?num(-p+sR):num(-p)+' + √'+num(R)}</b> або <b>x = ${exact?num(-p-sR):num(-p)+' − √'+num(R)}</b>`;
+  $(root,'sqi').innerHTML=`x² + ${b}x = ${num(k)}<br>Добудовуємо куточок: + ${num(p)}² = ${num(p*p)} з обох боків<br>
+   <span style="color:${C.d}">(x + ${num(p)})² = ${num(k)} + ${num(p*p)} = ${R<0?'−'+num(-R):num(R)}</span><br>${roots}<br>
+   <span class="mu">Те саме рівняння у звичному вигляді: x² + ${b}x${k?(k<0?' + '+num(-k):' − '+num(k)):''} = 0. Його D = ${b}² − 4 · 1 · ${-k<0?'('+num(-k)+')':num(-k)} = ${num(4*R)}${R?` — рівно вчетверо більше за ${num(R)}, тож знак той самий`:' — так само нуль'}.</span>`})}};
+
+return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square};
 })();

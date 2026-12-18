@@ -182,5 +182,83 @@ function pyth2(x0,y0,s,a){const b=s-a,T=(p)=>poly(p,{fill:'#2a5566',stroke:C.tx,
  T([[x0+a,y0],[x0+s,y0],[x0+s,y0+a]])+T([[x0+a,y0],[x0+a,y0+a],[x0+s,y0+a]])+T([[x0,y0+a],[x0+a,y0+a],[x0,y0+s]])+T([[x0+a,y0+a],[x0+a,y0+s],[x0,y0+s]])+
  txt(x0+a/2,y0+a/2+7,'a²',{col:C.a,size:18})+txt(x0+a+b/2,y0+a+b/2+7,'b²',{col:C.b,size:20})}
 
-return {a1,c1};
+/* ================= a2: Квадратні рівняння ================= */
+const rect=(x,y,w,h,col,o={})=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" fill-opacity="${o.op??.35}" stroke="${o.stroke||col}" stroke-width="${o.w||2}"${o.dash?' stroke-dasharray="6 5"':''}${o.cls?` class="${o.cls}"`:''}/>`;
+/* completing the square for x² + 6x: stage 1 = square + 6x block, 2 = two 3x strips, 3 = + missing 3×3 corner */
+function sqArt(stage){const X=110,P=45;
+ if(stage===1){const x0=55,y0=40;
+  return rect(x0,y0,X,X,C.a)+txt(x0+X/2,y0+X/2+8,'x²',{size:24,col:C.a})+txt(x0+X/2,y0-8,'x',{col:C.mu})+txt(x0-12,y0+X/2+5,'x',{col:C.mu})+
+   txt(x0+X+11,y0+X/2+6,'+',{size:20})+rect(x0+X+22,y0,90,X,C.b)+txt(x0+X+22+45,y0+X/2+8,'6x',{size:22,col:C.b})+txt(x0+X+22+45,y0-8,'6',{col:C.mu})}
+ const x0=82,y0=22;let g=rect(x0,y0,X,X,C.a)+txt(x0+X/2,y0+X/2+8,'x²',{size:24,col:C.a})+txt(x0+X/2,y0-6,'x',{col:C.mu})+txt(x0-12,y0+X/2+5,'x',{col:C.mu})+
+  rect(x0+X,y0,P,X,C.b)+txt(x0+X+P/2,y0+X/2+7,'3x',{size:17,col:C.b})+txt(x0+X+P/2,y0-6,'3',{col:C.mu})+
+  rect(x0,y0+X,X,P,C.b)+txt(x0+X/2,y0+X+P/2+6,'3x',{size:17,col:C.b})+txt(x0-12,y0+X+P/2+5,'3',{col:C.mu});
+ if(stage===3)g+=rect(x0+X,y0+X,P,P,C.d,{dash:1,op:.45,cls:'cm-new'})+txt(x0+X+P/2,y0+X+P/2+7,'9',{size:18,col:C.d,cls:'cm-new'})+
+  rect(x0,y0,X+P,X+P,C.d,{dash:1,op:0,w:1.5,cls:'cm-new'})+txt(x0+X+P+12,y0+(X+P)/2+5,'x + 3',{size:13,col:C.d,anchor:'start',cls:'cm-new'});
+ return g}
+/* 7×7 grid: area 49 */
+function gridArt(){const x0=95,y0=28,s=130,n=7,u=s/n;let g=rect(x0,y0,s,s,C.a,{op:.25});
+ for(let k=1;k<n;k++)g+=line([x0+k*u,y0],[x0+k*u,y0+s],{col:C.a,w:1})+line([x0,y0+k*u],[x0+s,y0+k*u],{col:C.a,w:1});
+ return g+txt(x0+s/2,y0+s+24,'x = 7',{size:17,col:C.lt})+txt(x0-14,y0+s/2+5,'x',{col:C.mu})+txt(x0+s+34,y0+s/2+5,'S = 49',{size:15,col:C.a})}
+/* number line with ±7 */
+function nlArt(){const y=120,u=17,X=v=>160+v*u;let g=line([20,y],[300,y],{col:C.mu,w:2});
+ for(let v=-8;v<=8;v++)g+=line([X(v),y-4],[X(v),y+4],{col:C.mu,w:v%7?1:2});
+ g+=txt(X(0),y+24,'0',{col:C.mu})+txt(X(7),y+24,'7',{col:C.d})+txt(X(-7),y+24,'−7',{col:C.d,cls:'cm-new'});
+ g+=`<path d="M${X(0)} ${y-8} Q${X(3.5)} ${y-60} ${X(7)} ${y-8}" fill="none" stroke="${C.d}" stroke-width="2"/>`+txt(X(3.5),y-46,'7² = 49',{size:15,col:C.d});
+ g+=`<path d="M${X(0)} ${y-8} Q${X(-3.5)} ${y-60} ${X(-7)} ${y-8}" fill="none" stroke="${C.d}" stroke-width="2" class="cm-new"/>`+txt(X(-3.5),y-46,'(−7)² = 49',{size:15,col:C.d,cls:'cm-new'});
+ return g+dot([X(7),y],C.d)+`<g class="cm-new">${dot([X(-7),y],C.d)}</g>`}
+/* rectangle x by (3x − 12) */
+function zeroRect(){return rect(70,40,180,100,C.c)+txt(160,30,'3x − 12',{col:C.c})+txt(58,95,'x',{col:C.c,anchor:'end'})+txt(160,98,'x · (3x − 12) = 0',{size:17})+
+ txt(160,175,'площа нуль ⇒ одна зі сторін нуль',{size:14,col:C.lt,cls:'cm-new'})}
+/* three parabolas: D > 0, D = 0, D < 0 */
+function parabolas(){const ay=120;let g='';
+ [[155,'D > 0','2 корені'],[ay,'D = 0','1 корінь'],[88,'D < 0','коренів немає']].forEach(([vy,a,b],i)=>{const cx=56+104*i,k=0.032;
+  g+=line([cx-48,ay],[cx+48,ay],{col:C.mu,w:1.5});let d='';for(let x=-44;x<=44;x+=4){const y=vy-k*x*x;d+=(d?'L':'M')+(cx+x)+' '+y.toFixed(1)}
+  g+=`<path d="${d}" fill="none" stroke="${[C.d,C.a,C.ac][i]}" stroke-width="2.5"/>`;
+  if(vy>ay){const r=Math.sqrt((vy-ay)/k);g+=dot([cx-r,ay],C.d)+dot([cx+r,ay],C.d)}else if(vy===ay)g+=dot([cx,ay],C.a);
+  g+=txt(cx,176,a,{size:15,col:[C.d,C.a,C.ac][i]})+txt(cx,195,b,{size:12,col:C.mu})});
+ return g}
+
+const a2={intro:'Тут з’являється x². Три ідеї: прості випадки, які розв’язуються без формул; звідки береться формула коренів — ми складемо її з квадратиків; і хитрий спосіб угадувати корені.',
+concepts:[
+{id:'a2.short',name:'Неповні рівняння',short:'x² = k · x(ax + b) = 0',
+ f:`x² = k &nbsp;⇒&nbsp; x = ±${sq('k')} &nbsp;(k &gt; 0)<br>a · b = 0 &nbsp;⇒&nbsp; a = 0 або b = 0`,
+ how:['x² = k: два корені ±√k, якщо k > 0; один корінь 0, якщо k = 0; жодного, якщо k < 0.','Якщо немає числа без x (c = 0), винось x за дужки.','Добуток дорівнює нулю, коли хоча б один множник дорівнює нулю.'],
+ trap:'Не діли обидві частини на x: з 3x² = 12x так губиться корінь x = 0.',
+ lab:'parabola',tasks:[2,3,9],
+ comic:[
+  {art:svg(gridArt()),t:'<b>x² = 49.</b> Уяви квадрат площею 49 клітинок. Його сторона — 7, бо 7 · 7 = 49. Отже, <b>x = 7</b> підходить.'},
+  {art:svg(nlArt()),t:'Але x — не обов’язково довжина. Від’ємне число в квадраті теж дає плюс: (−7) · (−7) = 49. Тому коренів <b>два: x = ±7</b>.'},
+  {art:eq([['x² = 16 ⇒ x = ±4',22,C.d],['x² = 0 ⇒ x = 0',22,C.a,'cm-new'],['x² = −9 ⇒ коренів немає',20,C.ac,'cm-new']]),t:'Квадрат числа ніколи не буває від’ємним. Тому x² = −9 не має коренів — жодне число не підійде.'},
+  {art:svg(zeroRect()),t:'Інший випадок: <b>3x² − 12x = 0</b>. Винесемо x за дужки: x(3x − 12) = 0. Це ніби площа прямокутника, і вона нуль. Так буває, лише коли одна зі сторін — нуль.'},
+  {art:eq([['x · (3x − 12) = 0',22],['x = 0 &#160;або&#160; 3x − 12 = 0',19,C.lt,'cm-new'],['x = 0 &#160;або&#160; x = 4',22,C.d,'cm-new']]),ada:1,t:'Два корені: 0 і 4. Найчастіша помилка — поділити на x і отримати лише 4. Ділити на x не можна: а раптом x = 0?'}
+ ]},
+{id:'a2.formula',name:'Формула коренів',short:'D = b² − 4ac',
+ f:`D = b² − 4ac, &nbsp; x = ${fr('−b ± '+sq('D'),'2a')}`,
+ how:['Спершу випиши a, b, c разом зі знаками.','D > 0 — два корені, D = 0 — один, D < 0 — коренів немає.','Ділимо весь чисельник на 2a.'],
+ trap:'b² не буває від’ємним: при b = −6 маємо b² = 36. І ділимо на 2a, а не на 2.',
+ lab:'square',tasks:[4,7,8],
+ comic:[
+  {art:svg(sqArt(1)),t:'<b>x² + 6x = 7.</b> Подивимось на ліву частину як на площу: квадрат x × x і прямокутник x × 6.'},
+  {art:svg(sqArt(2)),t:'Розріжемо прямокутник 6x навпіл і прикладемо по смужці 3x до двох сторін квадрата.'},
+  {art:svg(sqArt(3)),t:'Майже великий квадрат! Бракує куточка 3 × 3 = <b>9</b>. Добудуємо його — і щоб рівність не зламалась, додамо 9 і праворуч.'},
+  {art:eq([['x² + 6x + 9 = 7 + 9',21],['(x + 3)² = 16',22,C.d,'cm-new'],['x + 3 = ±4',21,C.lt,'cm-new'],['x = 1 &#160;або&#160; x = −7',21,C.d,'cm-new']]),t:'Велика сторона — x + 3, її квадрат 16. Далі як у неповних: x + 3 = 4 або x + 3 = −4. Корені <b>1 і −7</b>. Перевір: 1 + 6 = 7 ✓, 49 − 42 = 7 ✓'},
+  {art:svg(txt(160,40,'ax² + bx + c = 0',{size:20})+txt(160,82,'(x + b/2a)² = (b² − 4ac) / 4a²',{size:16,col:C.lt,cls:'cm-new'})+
+   `<g class="cm-new">${txt(92,150,'x =',{size:22,col:C.d})+txt(190,136,'−b ± √(b² − 4ac)',{size:19,col:C.d})+line([118,145],[262,145],{col:C.d,w:2})+txt(190,170,'2a',{size:19,col:C.d})}</g>`),t:'Якщо так само добудувати квадрат у будь-якому рівнянні, вийде загальна формула. Вираз <b>b² − 4ac</b> назвали дискримінантом D («розрізнювач»).'},
+  {art:svg(parabolas()),ada:1,t:'D розрізняє, скільки коренів. Корені — це точки, де парабола y = ax² + bx + c перетинає вісь. D > 0 — двічі, D = 0 — торкається, D < 0 — проходить мимо.'}
+ ]},
+{id:'a2.vieta',name:'Теорема Вієта',short:'x₁ + x₂ = −b · x₁x₂ = c',
+ f:'x² + bx + c = 0: &nbsp; x₁ + x₂ = −b, &nbsp; x₁ · x₂ = c',
+ how:['Працює, коли a = 1 (інакше спершу поділи все на a).','Підбирай так: випиши пари множників c, потім перевір їхню суму.','Якщо питають суму чи добуток коренів, спершу переконайся, що D ≥ 0.'],
+ trap:'Сума коренів — це −b, зі зміною знака: у x² − 5x + 6 = 0 сума дорівнює +5.',
+ lab:'parabola',tasks:[0,1,5,6],
+ comic:[
+  {art:eq([['корені 2 і 3',20,C.mu],['(x − 2)(x − 3) = 0',23,C.tx,'cm-new']]),t:'Нехай ми хочемо рівняння з коренями 2 і 3. Ось воно: <b>(x − 2)(x − 3) = 0</b>. При x = 2 перша дужка — нуль, при x = 3 — друга.'},
+  {art:eq([['(x − 2)(x − 3)',22],['= x² − 3x − 2x + 6',20,C.lt,'cm-new'],['= x² − 5x + 6',23,C.d,'cm-new']]),t:'Розкриємо дужки: кожен доданок першої множимо на кожен доданок другої.'},
+  {art:eq([['x² <tspan fill="#ff5a4e">− 5</tspan>x <tspan fill="#5fd4e6">+ 6</tspan>',26],['−5 = −(2 + 3)',20,C.ac,'cm-new'],['6 = 2 · 3',20,C.b,'cm-new']]),t:'Подивись на коефіцієнти: <b>−5 — це мінус сума</b> коренів, а <b>6 — їхній добуток</b>. Це не випадковість.'},
+  {art:eq([['(x − x₁)(x − x₂)',20],['= x² − (x₁ + x₂)x + x₁x₂',18,C.lt,'cm-new'],['x₁ + x₂ = −b, &#160; x₁ · x₂ = c',20,C.d,'cm-new']]),t:'З будь-якими коренями x₁ і x₂ виходить те саме. Це і є <b>теорема Вієта</b>.'},
+  {art:eq([['x² + 2x − 8 = 0',20],['1 · (−8): сума −7',17,C.mu],['−1 · 8: сума 7',17,C.mu],['2 · (−4): сума −2 ✓',17,C.d],['−2 · 4: сума 2',17,C.mu]]),ada:1,t:'Як цим користуватись: добуток коренів −8, сума −2. Перебираємо пари множників −8 — підходить 2 і −4. Без жодного дискримінанта!'}
+ ]}
+]};
+
+return {a1,a2,c1};
 })();

@@ -181,6 +181,12 @@ input.txt:focus{border-color:var(--lt)}
 .kc{border-radius:99px;padding:6px 11px;font-size:13.5px;font-weight:700;border:1.5px solid var(--ln);color:var(--mu);background:var(--bg)}
 .kc.k1{border-color:var(--lt);color:var(--tx)}.kc.k2{border-color:var(--ok);color:var(--tx);background:rgba(70,211,154,.12)}.kc.k3{border-color:var(--ok);background:var(--ok);color:#03281a}
 .kc.kth{border-style:dashed}
+.kdue{background:var(--c1);border:1.5px solid var(--lt);border-radius:16px;padding:12px 14px;margin:4px 0 14px}
+.kdue.calm{border-color:var(--ln)}
+.kdue-h{font-weight:800;margin-bottom:8px}
+.trow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-top:6px;color:var(--tx)}
+.trow .nm{display:block;font-weight:700}.trow .sm{display:block}
+.tgo{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#fff;font-size:12px;flex:none}
 .lab-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .lab-btns button{background:var(--c2);border:1px solid var(--ln);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;min-height:42px}
 .lab-btns button:disabled{opacity:.35}
@@ -426,7 +432,8 @@ function knowledge(){
  const all=Object.values(KC),known=all.filter(c=>kLevel(c)>=2).length;
  view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="grow"></div></div>
   <div class="h1">Карта знань</div>
-  ${ada('Тут усе, що ти вже знаєш, і як воно пов’язане. Торкнись бульбашки — побачиш формулу, комікс і зможеш швидко повторити.')}
+  ${ada(dueList().length?'Почни з того, що чекає сьогодні, — це кілька хвилин. А нижче вся карта: торкнись бульбашки, і побачиш формулу, комікс і швидке повторення.':'Тут усе, що ти вже знаєш, і як воно пов’язане. Торкнись бульбашки — побачиш формулу, комікс і зможеш швидко повторити.')}
+  ${todayBlock()}
   <div class="klegend">${[0,1,2,3].map(k=>`<span><i class="kdot k${k}"></i>${K_TXT[k]}</span>`).join('')}</div>
   ${W.map(w=>`<div class="km" style="--c:${w.color}"><div class="km-h">${w.name}</div>
    ${w.levels.map(l=>`<div class="km-l"><div class="km-ln">${l.name} ${lvStars(l.id)?`<span class="st sm">${stars(lvStars(l.id))}</span>`:''}</div><div class="km-cs">
@@ -436,7 +443,20 @@ function knowledge(){
  document.getElementById('bk').onclick=home;
  $app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const l=LV[b.dataset.th];sheet(l.name,`<div class="card">${l.theory}</div>`)});
  $app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>kSheet(KC[b.dataset.k]));
+ $app.querySelectorAll('[data-due]').forEach(b=>b.onclick=()=>{const g=dueGroups().find(x=>x.key===b.dataset.due);if(g)begin('review',shuffle(g.ids.slice()),{cid:g.c&&g.c.id})});
+ const dall=document.getElementById('dueall');if(dall)dall.onclick=()=>begin('review',shuffle(dueList()).slice(0,10),{});
 }
+/* due tasks grouped by concept (or by level for levels without steps), most overdue first */
+function dueGroups(){const m={};
+ dueList().forEach(id=>{const c=TK[id],key=c?c.id:'lv:'+T[id].lv;(m[key]=m[key]||{key,c,lv:c?c.lv:T[id].lv,ids:[],d:S.srs[id].d}).ids.push(id);if(S.srs[id].d<m[key].d)m[key].d=S.srs[id].d});
+ return Object.values(m).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:b.ids.length-a.ids.length)}
+function todayBlock(){const gs=dueGroups(),n=gs.reduce((s,g)=>s+g.ids.length,0);
+ if(!gs.length){const ds=Object.keys(S.srs).filter(id=>T[id]).map(id=>S.srs[id].d).sort();
+  const next=ds[0],days=next?Math.round((new Date(next)-new Date(today()))/864e5):0;
+  return `<div class="kdue calm"><div class="kdue-h">🌿 Сьогодні повторювати нічого</div><div class="sm mu">${next?`Наступне повторення — ${days<=1?'завтра':`через ${days} ${plural(days,'день','дні','днів')}`}. Пам’ять відпочиває, і це теж частина навчання.`:'Тут з’являтимуться ідеї, до яких варто повернутися: задачі з помилками й ті, що пора освіжити.'}</div></div>`}
+ return `<div class="kdue"><div class="kdue-h">🔁 Що повторити сьогодні <span class="sm mu">· ${n} ${plural(n,'задача','задачі','задач')}</span></div>
+  ${gs.map(g=>{const late=g.d<=addDays(today(),-3);return `<button class="trow" data-due="${g.key}"><span class="grow"><span class="nm">${g.c?g.c.name:LV[g.lv].name}</span><span class="sm mu">${g.c?LV[g.lv].name+' · ':''}${g.ids.length} ${plural(g.ids.length,'задача','задачі','задач')}${late?' · давно чекає':''}</span></span><span class="tgo">▶</span></button>`}).join('')}
+  ${gs.length>1?`<button class="main" id="dueall" style="width:100%;margin-top:8px">Повторити все${n>10?' (10 задач)':''}</button>`:''}</div>`}
 function kSheet(c){const lv=kLevel(c),open=kOpen(c),solved=c.ids.filter(id=>S.solved[id]).length,due=c.ids.filter(id=>S.srs[id]).length;
  const close=sheet(c.name,`<div class="sm mu" style="margin:-4px 0 10px">${LV[c.lv].name} · <span class="kdot k${lv}"></span> ${K_TXT[lv]} · розв’язано ${solved} з ${c.ids.length}${due?` · ${due} на повторенні`:''}</div>
   ${formulaCard(c)}
