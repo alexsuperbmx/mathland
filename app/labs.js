@@ -339,5 +339,20 @@ mount(root){
    <span style="color:${C.d}">(x + ${num(p)})² = ${num(k)} + ${num(p*p)} = ${R<0?'−'+num(-R):num(R)}</span><br>${roots}<br>
    <span class="mu">Те саме рівняння у звичному вигляді: x² + ${b}x${k?(k<0?' + '+num(-k):' − '+num(k)):''} = 0. Його D = ${b}² − 4 · 1 · ${-k<0?'('+num(-k)+')':num(-k)} = ${num(4*R)}${R?` — рівно вчетверо більше за ${num(R)}, тож знак той самий`:' — так само нуль'}.</span>`})}};
 
-return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square};
+/* ---------- hundred grid: what a percent is ---------- */
+const hundred={name:'Сотня клітинок',island:3,desc:'Ціле розрізане на 100 клітинок. Торкнись клітинки або тягни повзунок — побачиш, скільки це відсотків і скільки це в числах.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 250"><g id="hg"></g></svg>${slider('hp','Відсоток p',0,100,1,15)}${slider('ha','Ціле a',20,1000,20,240)}<div class="lab-info" id="hi"></div>`;
+ const svg=root.querySelector('svg');
+ function draw(){const p=val(root,'hp'),a=val(root,'ha'),u=22,x0=40,y0=8;let g='';
+  for(let k=0;k<100;k++){const r=Math.floor(k/10),c=k%10;g+=`<rect data-k="${k}" x="${x0+c*u+1}" y="${y0+r*u+1}" width="${u-2}" height="${u-2}" rx="3" fill="${k<p?C.a:'#21495a'}" style="cursor:pointer"/>`}
+  g+=`<text x="150" y="245" text-anchor="middle" fill="${C.a}" font-size="14" font-weight="800">${p} зі 100 = ${p}%</text>`;
+  $(root,'hg').innerHTML=g;
+  $(root,'hi').innerHTML=`Ціле <b>${a}</b> = 100 клітинок, тож одна клітинка (1%) = ${a} : 100 = <b>${num(a/100)}</b><br>
+   <span style="color:${C.a}">${p}% від ${a} = ${a} · ${num(p/100)} = <b>${num(a*p/100)}</b></span><br>
+   <span class="mu">Навпаки: ${num(a*p/100)} від ${a} — це ${num(a*p/100)} : ${a} = ${num(p/100)} = ${p}%.</span>`}
+ svg.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t)return;$(root,'hp').value=+t.dataset.k+1;draw()});
+ sliders(root,['hp','ha'],draw)}};
+
+return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred};
 })();
