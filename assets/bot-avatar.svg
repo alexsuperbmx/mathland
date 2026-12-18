@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="34%" r="75%">
+      <stop offset="0" stop-color="#25596a"/>
+      <stop offset=".55" stop-color="#123543"/>
+      <stop offset="1" stop-color="#0b222c"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="512" cy="318" r="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity=".75"/>
+      <stop offset=".25" stop-color="#ffd166" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beamL" x1="512" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beamR" x1="512" y1="0" x2="984" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tower" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".6" stop-color="#eef5f6"/>
+      <stop offset="1" stop-color="#b8cdd2"/>
+    </linearGradient>
+    <linearGradient id="stripe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff6a5e"/>
+      <stop offset=".6" stop-color="#ff5a4e"/>
+      <stop offset="1" stop-color="#c9372d"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+
+  <!-- stars -->
+  <g fill="#fff3c4">
+    <circle cx="210" cy="190" r="5" opacity=".9"/>
+    <circle cx="300" cy="120" r="3" opacity=".6"/>
+    <circle cx="160" cy="330" r="3" opacity=".5"/>
+    <circle cx="790" cy="170" r="4" opacity=".8"/>
+    <circle cx="860" cy="300" r="3" opacity=".5"/>
+    <circle cx="700" cy="100" r="3" opacity=".6"/>
+    <circle cx="380" cy="210" r="2.5" opacity=".5"/>
+    <circle cx="640" cy="215" r="2.5" opacity=".5"/>
+    <path d="M820 380 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z" opacity=".85"/>
+    <path d="M232 430 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z" opacity=".7"/>
+  </g>
+
+  <!-- light beams -->
+  <path d="M512 318 L40 230 L40 410 Z" fill="url(#beamL)" opacity=".55"/>
+  <path d="M512 318 L984 250 L984 390 Z" fill="url(#beamR)" opacity=".55"/>
+  <circle cx="512" cy="318" r="330" fill="url(#halo)"/>
+
+  <!-- island -->
+  <path d="M250 812 C290 742 380 716 512 714 C650 716 740 744 778 812 Z" fill="#1c4542"/>
+  <path d="M310 812 C350 762 420 746 512 745 C610 746 680 764 714 812 Z" fill="#255a50"/>
+
+  <!-- tower -->
+  <path d="M432 760 L462 392 H562 L592 760 Z" fill="url(#tower)"/>
+  <path d="M452 520 H572 L578 588 H446 Z" fill="url(#stripe)"/>
+  <path d="M440 660 H584 L591 742 H433 Z" fill="url(#stripe)"/>
+  <rect x="496" y="610" width="32" height="40" rx="16" fill="#123543"/>
+  <!-- gallery -->
+  <rect x="430" y="372" width="164" height="28" rx="8" fill="#eef5f6"/>
+  <g stroke="#eef5f6" stroke-width="7" stroke-linecap="round">
+    <line x1="446" y1="372" x2="446" y2="342"/><line x1="480" y1="372" x2="480" y2="342"/>
+    <line x1="544" y1="372" x2="544" y2="342"/><line x1="578" y1="372" x2="578" y2="342"/>
+    <line x1="440" y1="342" x2="584" y2="342"/>
+  </g>
+  <!-- lamp room -->
+  <rect x="462" y="262" width="100" height="112" rx="14" fill="#fff3c4"/>
+  <rect x="462" y="262" width="100" height="112" rx="14" fill="#ffd166" opacity=".35"/>
+  <line x1="512" y1="262" x2="512" y2="374" stroke="#e6b94e" stroke-width="5"/>
+  <!-- roof -->
+  <path d="M440 266 L512 192 L584 266 Z" fill="url(#stripe)"/>
+  <circle cx="512" cy="186" r="14" fill="#ff5a4e"/>
+
+
+  <!-- waves -->
+  <path d="M0 812 Q64 790 128 812 T256 812 T384 812 T512 812 T640 812 T768 812 T896 812 T1024 812 V1024 H0Z" fill="#123543"/>
+  <path d="M0 868 Q64 846 128 868 T256 868 T384 868 T512 868 T640 868 T768 868 T896 868 T1024 868 V1024 H0Z" fill="#0f2d39"/>
+  <path d="M0 930 Q64 910 128 930 T256 930 T384 930 T512 930 T640 930 T768 930 T896 930 T1024 930 V1024 H0Z" fill="#0b222c"/>
+  <!-- reflection: shimmer on the water -->
+  <g stroke="#fff3c4" stroke-linecap="round">
+    <line x1="462" y1="836" x2="562" y2="836" stroke-width="10" opacity=".55"/>
+    <line x1="478" y1="872" x2="546" y2="872" stroke-width="9" opacity=".42"/>
+    <line x1="452" y1="906" x2="500" y2="906" stroke-width="8" opacity=".3"/>
+    <line x1="526" y1="912" x2="568" y2="912" stroke-width="8" opacity=".3"/>
+    <line x1="488" y1="948" x2="536" y2="948" stroke-width="7" opacity=".2"/>
+    <line x1="440" y1="980" x2="470" y2="980" stroke-width="6" opacity=".14"/>
+    <line x1="552" y1="984" x2="586" y2="984" stroke-width="6" opacity=".14"/>
+  </g>
+</svg>

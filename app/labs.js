@@ -1,6 +1,25 @@
 /* Mathland labs: small interactive explanations ("живі пояснення").
    Each lab: {name, island, desc, mount(root)}. mount() renders into root and wires events.
    All math shown to the learner is computed here, so keep formulas exact. */
+/* Shared drawings used by labs and lesson comics. */
+const DRAW=(()=>{
+const box=(x,y,col,ghost,z=16)=>{const k=z/16;return `<g transform="translate(${x} ${y}) scale(${k})"${ghost?' opacity=".22"':''}><rect width="16" height="16" rx="3" fill="${col||'#ffd166'}" stroke="#0b222c" stroke-width="1"${ghost?' stroke-dasharray="3 2"':''}/><text x="8" y="12" text-anchor="middle" font-size="11" font-weight="800" fill="#2a2400">x</text></g>`};
+const weight=(x,y,ghost,z=16)=>{const k=z/16;return `<g transform="translate(${x} ${y}) scale(${k})"${ghost?' opacity=".22"':''}><path d="M2 14L4 3H12L14 14Z" fill="#8fb0b8" stroke="#0b222c" stroke-width="1"/><text x="8" y="12.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0b222c">1</text></g>`};
+/* scales: L/R = {x: boxes, n: weights, gx/gn: how many of them are shown as removed}; o.tilt in degrees (left side down > 0) */
+function scales(L,R,o={}){const t=(o.tilt||0)*Math.PI/180,cx=160,cy=30,arm=96;
+ const lx=cx-arm*Math.cos(t),ly=cy+arm*Math.sin(t),rx=cx+arm*Math.cos(t),ry=cy-arm*Math.sin(t);
+ let g=`<path d="M${cx} ${cy} L${cx-20} 196 H${cx+20} Z" fill="#173a48" stroke="#4f7684" stroke-width="2"/>`;
+ g+=`<line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#c9a47a" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="#c9a47a"/>`;
+ const pan=(x,y,S)=>{const py=y+120;let h=`<line x1="${x}" y1="${y}" x2="${x-58}" y2="${py}" stroke="#4f7684" stroke-width="1.5"/><line x1="${x}" y1="${y}" x2="${x+58}" y2="${py}" stroke="#4f7684" stroke-width="1.5"/>`;
+  h+=`<path d="M${x-63} ${py} Q${x} ${py+20} ${x+63} ${py} Z" fill="#4f7684"/>`;
+  const items=[];for(let k=0;k<(S.x||0);k++)items.push(['x',k>=(S.x-(S.gx||0))]);for(let k=0;k<(S.n||0);k++)items.push(['1',k>=(S.n-(S.gn||0))]);
+  const per=5,step=23,z=21;items.forEach(([kind,gh],k)=>{const row=Math.floor(k/per),col=k%per,inRow=Math.min(per,items.length-row*per);
+   const ix=x-inRow*step/2+col*step+1,iy=py-z-1-row*step;h+=kind==='x'?box(ix,iy,null,gh,z):weight(ix,iy,gh,z)});
+  return h};
+ return g+pan(lx,ly,L)+pan(rx,ry,R)}
+return {box,weight,scales};
+})();
+
 const LABS=(()=>{
 const SVGNS='http://www.w3.org/2000/svg';
 const C={grid:'#1a3d4b',axis:'#4f7684',tx:'#eef5f6',mu:'#8fb0b8',lt:'#fff3c4',ac:'#ff5a4e',ok:'#46d39a',a:'#ffd166',b:'#5fd4e6',c:'#b9a6ff',d:'#7ee08a'};
@@ -224,5 +243,81 @@ mount(root){
   $(root,'rg').innerHTML=g;const tot=r2(v2-100);
   $(root,'ri').innerHTML=`100 · ${num(1+p1/100)} · ${num(1+p2/100)} = <b>${num(v2)}</b><br>Разом ціна ${tot===0?'<b>не змінилась</b>':tot>0?`<b style="color:${C.ok}">зросла на ${num(tot)}%</b>`:`<b style="color:${C.ac}">знизилась на ${num(-tot)}%</b>`}.<br><span class="mu">Друга зміна рахується від уже нової ціни (${num(v1)}), а не від 100.</span>`})}};
 
-return {parabola,line,unit,pyth,angles,circle,solids,percent};
+/* ---------- balance scales (linear equations) ---------- */
+const EQS=[[3,2,0,11],[4,1,2,7],[5,3,2,12],[2,5,0,13]];
+function side(a,b){const t=[];if(a)t.push((a===1?'':a)+'x');if(b||!a)t.push(String(b));return t.join(' + ')}
+const balance={name:'Терези рівнянь',island:0,desc:'Знімай однакове з обох шальок — і знайди, скільки важить x.',
+mount(root){let k=0,E,hist,broken;
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 320 200"><g id="bg"></g></svg><div class="lab-f" id="bf"></div><div class="lab-btns" id="bb"></div><div class="lab-info" id="bi"></div>`;
+ function reset(){const[a,b,c,d]=EQS[k%EQS.length];E={aL:a,bL:b,aR:c,bR:d};hist=[];broken=false;draw()}
+ function op(fn){hist.push({...E});fn();draw()}
+ function draw(){const solved=(E.aL===1&&E.bL===0&&E.aR===0)||(E.aR===1&&E.bR===0&&E.aL===0);
+  $(root,'bg').innerHTML=DRAW.scales({x:E.aL,n:E.bL+(broken?0:0)},{x:E.aR,n:E.bR},{tilt:broken?-12:0});
+  $(root,'bf').innerHTML=broken?`${side(E.aL,E.bL)} ≠ ${side(E.aR,E.bR)}`:`${side(E.aL,E.bL)} = ${side(E.aR,E.bR)}`;
+  const xs=E.aL&&E.aR,ws=E.bL&&E.bR,canDiv=(E.bL===0&&E.aR===0&&E.aL>1&&E.bR%E.aL===0)?E.aL:(E.bR===0&&E.aL===0&&E.aR>1&&E.bL%E.aR===0)?E.aR:0;
+  const btn=(id,label,on)=>`<button data-op="${id}" ${on?'':'disabled'}>${label}</button>`;
+  $(root,'bb').innerHTML=broken?btn('undo','↩ Повернути гирю',1):
+   btn('w','− 1 гиря з обох',ws&&!solved)+btn('x','− 1 x з обох',xs&&!solved)+btn('d',canDiv?`÷ ${canDiv} обидві шальки`:'÷ поділити',canDiv&&!solved)+btn('bad','− 1 гиря лише зліва',E.bL>0&&!solved)+btn('back','↩ Крок назад',hist.length)+btn('next','Інше рівняння',1);
+  $(root,'bi').innerHTML=broken?'<b style="color:#ff5a4e">Рівновагу зламано!</b> Зняли гирю лише з одного боку — і рівність перестала бути правдою. Тому дії завжди робимо з <b>обома</b> частинами.':
+   solved?`<b style="color:#46d39a">Розв’язано: x = ${E.aL?E.bR:E.bL}.</b> Перевір: підстав у початкове рівняння ${side(...EQS[k%EQS.length].slice(0,2))} = ${side(...EQS[k%EQS.length].slice(2))}.`:
+   xs?'Коробки є на обох шальках. Зніми однакову кількість x з обох боків.':ws?'Зніми однакову кількість гир з обох боків, щоб x лишились самі.':canDiv?`Лишились тільки x з одного боку. Поділи обидві шальки на ${canDiv}.`:'Подумай, яку дію можна зробити з обома шальками.';
+  root.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{const o=b.dataset.op;
+   if(o==='w')op(()=>{E.bL--;E.bR--});else if(o==='x')op(()=>{E.aL--;E.aR--});
+   else if(o==='d')op(()=>{E.bR/=canDiv;E.bL/=canDiv;E.aL/=canDiv;E.aR/=canDiv});
+   else if(o==='bad'){E.bL--;broken=true;draw()}else if(o==='undo'){E.bL++;broken=false;draw()}
+   else if(o==='back'){E=hist.pop();draw()}else if(o==='next'){k++;reset()}})}
+ reset()}};
+
+/* ---------- triangle area: drag the apex ---------- */
+const tarea={name:'Площа трикутника',island:2,desc:'Тягни вершину вздовж пунктирної лінії — площа не змінюється, бо основа й висота ті самі.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg drag" viewBox="0 0 300 230"><g id="tg"></g></svg>${slider('ta','Основа a',2,10,1,6)}<div class="lab-info" id="ti"></div>`;
+ const svg=root.querySelector('svg'),u=20,ox=20,oy=205,X=x=>ox+x*u,Y=y=>oy-y*u;let Cp={x:5,y:5};
+ function draw(){const a=val(root,'ta'),x0=1,x1=1+a,h=Cp.y,S=a*h/2;
+  let g=plane(300,230,u,ox,oy);
+  g+=`<line x1="0" y1="${Y(h)}" x2="300" y2="${Y(h)}" stroke="${C.lt}" stroke-dasharray="5 5" opacity=".5"/>`;
+  g+=`<rect x="${X(x0)}" y="${Y(h)}" width="${a*u}" height="${h*u}" fill="none" stroke="${C.mu}" stroke-dasharray="4 4"/>`;
+  g+=`<polygon points="${X(x0)},${Y(0)} ${X(x1)},${Y(0)} ${X(Cp.x)},${Y(h)}" fill="${C.d}" fill-opacity=".35" stroke="${C.d}" stroke-width="2.5"/>`;
+  if(Cp.x<x0||Cp.x>x1)g+=`<line x1="${X(Math.min(Cp.x,x0))}" y1="${Y(0)}" x2="${X(Math.max(Cp.x,x1))}" y2="${Y(0)}" stroke="${C.mu}" stroke-dasharray="3 3"/>`;
+  g+=`<line x1="${X(Cp.x)}" y1="${Y(h)}" x2="${X(Cp.x)}" y2="${Y(0)}" stroke="${C.ac}" stroke-width="2" stroke-dasharray="4 3"/>`;
+  g+=`<text x="${X(Cp.x)+6}" y="${Y(h/2)}" fill="${C.ac}" font-size="13" font-weight="800">h = ${num(h)}</text><text x="${X(x0+a/2)}" y="${Y(0)+16}" text-anchor="middle" fill="${C.a}" font-size="13" font-weight="800">a = ${a}</text>`;
+  g+=`<circle data-h="C" cx="${X(Cp.x)}" cy="${Y(h)}" r="13" fill="${C.lt}" fill-opacity=".3" stroke="${C.lt}" stroke-width="2" style="cursor:grab"/>`;
+  $(root,'tg').innerHTML=g;
+  $(root,'ti').innerHTML=`S = ½ · a · h = ½ · ${a} · ${num(h)} = <b>${num(S)}</b><br><span class="mu">Пунктирний прямокутник — це a · h = ${num(a*h)}. Трикутник завжди рівно його половина, навіть коли вершина «виїжджає» за основу.</span>`}
+ $(root,'ta').addEventListener('input',draw);
+ drag(svg,(hd,p)=>{Cp={x:Math.max(0,Math.min(13.5,Math.round((p.x-ox)/u*2)/2)),y:Math.max(1,Math.min(9.5,Math.round((oy-p.y)/u*2)/2))};draw()});draw()}};
+
+/* ---------- midline ---------- */
+const midline={name:'Середня лінія',island:2,desc:'Тягни вершини: середня лінія завжди паралельна основі й удвічі коротша.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg drag" viewBox="0 0 300 230"><g id="mg"></g></svg><div class="lab-info" id="mi"></div>`;
+ const svg=root.querySelector('svg'),V={A:{x:30,y:200},B:{x:120,y:40},C:{x:270,y:190}},u=20;
+ function draw(){const{A,B,C:Cv}=V,M={x:(A.x+B.x)/2,y:(A.y+B.y)/2},N={x:(Cv.x+B.x)/2,y:(Cv.y+B.y)/2};
+  const ac=Math.round(Math.hypot(Cv.x-A.x,Cv.y-A.y)/u*10)/10;
+  let g=`<polygon points="${A.x},${A.y} ${B.x},${B.y} ${Cv.x},${Cv.y}" fill="#173a48" stroke="${C.tx}" stroke-width="2"/>`;
+  g+=`<line x1="${A.x}" y1="${A.y}" x2="${Cv.x}" y2="${Cv.y}" stroke="${C.b}" stroke-width="4"/><line x1="${M.x}" y1="${M.y}" x2="${N.x}" y2="${N.y}" stroke="${C.ac}" stroke-width="4"/>`;
+  g+=`<circle cx="${M.x}" cy="${M.y}" r="5" fill="${C.lt}"/><circle cx="${N.x}" cy="${N.y}" r="5" fill="${C.lt}"/>`;
+  g+=`<text x="${M.x-14}" y="${M.y}" fill="${C.lt}" font-size="13" font-weight="800">M</text><text x="${N.x+8}" y="${N.y}" fill="${C.lt}" font-size="13" font-weight="800">N</text>`;
+  [['A',A],['B',B],['C',Cv]].forEach(([n,P])=>g+=`<circle data-h="${n}" cx="${P.x}" cy="${P.y}" r="13" fill="${C.tx}" fill-opacity=".18" stroke="${C.tx}" stroke-width="2" style="cursor:grab"/><text x="${P.x}" y="${P.y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="${C.tx}" pointer-events="none">${n}</text>`);
+  $(root,'mg').innerHTML=g;
+  $(root,'mi').innerHTML=`<span style="color:${C.b}">AC ≈ ${num(ac)}</span> &nbsp; <span style="color:${C.ac}">MN ≈ ${num(ac/2)}</span><br>MN = ½ · AC і MN ∥ AC — хоч як тягни вершини.<br><span class="mu">M і N — середини сторін AB і BC.</span>`}
+ drag(svg,(h,p)=>{V[h]={x:Math.max(12,Math.min(288,p.x)),y:Math.max(12,Math.min(218,p.y))};draw()});draw()}};
+
+/* ---------- trig ratios in a right triangle ---------- */
+const ratio={name:'Синус, косинус, тангенс',island:2,desc:'Змінюй розмір трикутника — відношення сторін не змінюються. Змінюй кут — змінюються.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 240"><g id="qg"></g></svg>${slider('qa','Кут α, °',10,80,5,30)}${slider('qh','Гіпотенуза',3,9,1,6)}<div class="lab-info" id="qi"></div>`;
+ sliders(root,['qa','qh'],()=>{const al=val(root,'qa'),h=val(root,'qh'),t=al*Math.PI/180,u=22,ox=40,oy=220;
+  const opp=h*Math.sin(t),adj=h*Math.cos(t),A=[ox,oy],Cc=[ox+adj*u,oy],B=[ox+adj*u,oy-opp*u];
+  let g=`<polygon points="${A} ${Cc} ${B}" fill="#173a48" stroke="none"/>`;
+  g+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${C.c}" stroke-width="4"/><line x1="${Cc[0]}" y1="${Cc[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${C.ac}" stroke-width="4"/><line x1="${A[0]}" y1="${A[1]}" x2="${Cc[0]}" y2="${Cc[1]}" stroke="${C.b}" stroke-width="4"/>`;
+  g+=`<path d="M${ox+28} ${oy} A28 28 0 0 0 ${ox+28*Math.cos(t)} ${oy-28*Math.sin(t)}" fill="none" stroke="${C.a}" stroke-width="2.5"/><text x="${ox+36}" y="${oy-8}" fill="${C.a}" font-size="13" font-weight="800">α</text>`;
+  g+=`<polyline points="${Cc[0]-10},${oy} ${Cc[0]-10},${oy-10} ${Cc[0]},${oy-10}" fill="none" stroke="${C.tx}" stroke-width="1.5"/>`;
+  $(root,'qg').innerHTML=g;
+  const fmt=(p,q,v,col,name)=>{const ex=Math.abs(r2(p)/r2(q)-v)<5e-3&&Math.abs(r2(v)-v)<1e-9;return `<span style="color:${col}">${name} α = ${num(p)} / ${num(q)} ${ex?'=':'≈'} <b>${num(v)}</b></span>`};
+  $(root,'qi').innerHTML=`<span style="color:${C.ac}">протилежний ${Math.abs(r2(opp)-opp)<1e-9?'=':'≈'} ${num(opp)}</span> · <span style="color:${C.b}">прилеглий ${Math.abs(r2(adj)-adj)<1e-9?'=':'≈'} ${num(adj)}</span> · <span style="color:${C.c}">гіпотенуза ${h}</span><br>
+   ${fmt(opp,h,Math.sin(t),C.ac,'sin')}<br>${fmt(adj,h,Math.cos(t),C.b,'cos')}<br>${fmt(opp,adj,Math.tan(t),C.a,'tg')}<br>
+   <span class="mu">Посунь «Гіпотенузу»: сторони змінюються, а sin, cos і tg — ні. Вони залежать лише від кута.</span>`})}};
+
+return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio};
 })();

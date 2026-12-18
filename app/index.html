@@ -145,12 +145,52 @@ input.txt:focus{border-color:var(--lt)}
 .sh{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;background:var(--bg);border-top:1px solid var(--ln);border-radius:22px 22px 0 0;padding:14px 16px calc(24px + env(safe-area-inset-bottom));z-index:21;animation:up .25s ease}
 .sh>div{max-width:488px;margin:0 auto}
 @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
+/* уроки, комікси, карта знань */
+.steps{position:relative;margin:4px 0 8px;padding-left:4px}
+.steps::before{content:'';position:absolute;left:24px;top:24px;bottom:24px;width:3px;background:var(--ln);border-radius:2px}
+.step{position:relative;width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--c1);border:1px solid var(--ln);border-radius:16px;padding:12px 14px 12px 10px;margin-bottom:10px}
+.step .sn{width:30px;height:30px;flex:none;border-radius:50%;background:var(--c2);display:grid;place-items:center;font-weight:800;font-size:14px;position:relative;z-index:1}
+.step .grow{display:flex;flex-direction:column}
+.step.done .sn{background:var(--c);color:#0b222c}
+.step.cur{border-color:var(--c)}.step.cur .sn{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
+.step.lock{opacity:.45}
+.fml{margin-top:1px}
+.kdot{display:inline-block;width:14px;height:14px;flex:none;border-radius:50%;border:2px solid var(--mu);vertical-align:-2px}
+.kdot.k0{border-color:var(--ln)}.kdot.k1{background:linear-gradient(90deg,var(--lt) 50%,transparent 50%);border-color:var(--lt)}
+.kdot.k2{border-color:var(--ok);background:rgba(70,211,154,.25)}.kdot.k3{background:var(--ok);border-color:var(--ok)}
+.fcard .fbig{font-size:19px;font-weight:800;color:var(--lt);background:var(--c2);border-radius:12px;padding:12px;text-align:center;line-height:1.7}
+.how{margin:10px 0 0;padding-left:20px;font-size:15.5px}.how li{margin:4px 0}
+.cthumb{display:block;width:100%;padding:0;overflow:hidden;position:relative;text-align:left}
+.cthumb .cm-art{display:block;width:100%;opacity:.55}
+.cthumb .play{position:absolute;left:12px;bottom:12px;background:var(--lt);color:#2a2400;font-weight:800;border-radius:99px;padding:8px 14px;font-size:14.5px}
+.cm{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;animation:fade .2s}
+.cm-in{max-width:520px;margin:0 auto;padding:calc(16px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column}
+.cm-dots{display:flex;gap:5px;margin:6px 0 12px}.cm-dots i{flex:1;height:4px;border-radius:2px;background:var(--c2)}.cm-dots i.on{background:var(--lt)}
+.cm-panel{background:#0e2833;border:1px solid var(--ln);border-radius:18px;padding:8px;animation:pop .3s ease}
+.cm-art{display:block;width:100%;height:auto}
+.cm-new{animation:cmIn .7s ease .15s both}@keyframes cmIn{from{opacity:0}to{opacity:1}}
+.cm-cap{display:flex;gap:10px;align-items:flex-start;background:var(--c1);border:1px solid var(--ln);border-radius:4px 16px 16px 16px;padding:12px 14px;margin-top:12px;font-size:16.5px;line-height:1.55;animation:pop .35s ease}
+.cm-cap .av{width:38px;height:38px}.cm-cap .who{display:block;font-size:12.5px;color:var(--lt)}
+.cm-nav{display:flex;gap:10px;margin-top:auto;padding-top:16px}.cm-nav .ghost{width:64px;font-size:22px}.cm-nav .ghost:disabled{opacity:.35}
+.klegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mu);margin:0 2px 12px}.klegend span{display:flex;gap:6px;align-items:center}
+.km{background:var(--c1);border:1px solid var(--ln);border-left:4px solid var(--c);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.km-h{font-weight:800;color:var(--c);margin-bottom:6px}
+.km-l{position:relative;padding:6px 0 6px 14px;border-left:2px solid var(--ln);margin-left:4px}
+.km-ln{font-size:14px;font-weight:700;margin-bottom:6px}
+.km-cs{display:flex;flex-wrap:wrap;gap:6px}
+.kc{border-radius:99px;padding:6px 11px;font-size:13.5px;font-weight:700;border:1.5px solid var(--ln);color:var(--mu);background:var(--bg)}
+.kc.k1{border-color:var(--lt);color:var(--tx)}.kc.k2{border-color:var(--ok);color:var(--tx);background:rgba(70,211,154,.12)}.kc.k3{border-color:var(--ok);background:var(--ok);color:#03281a}
+.kc.kth{border-style:dashed}
+.lab-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.lab-btns button{background:var(--c2);border:1px solid var(--ln);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;min-height:42px}
+.lab-btns button:disabled{opacity:.35}
 </style>
 </head>
 <body>
 <div id="app"><div class="center mu" style="padding-top:40vh">Запалюємо маяки…</div></div>
 <script src="content/islands.js"></script>
 <script src="labs.js"></script>
+<script src="content/lessons.js"></script>
 <script>
 {
 const L='АБВГД';
@@ -163,7 +203,7 @@ const KIND={c:'Обери одну відповідь',o:'Впиши відпо�
 
 /* ---------- стан і збереження ---------- */
 const KEY='mayaky_v1';
-const DEF={v:1,name:'Аня',xp:0,streak:0,bestStreak:0,last:'',lv:{},solved:{},srs:{},sprint:0,upd:0,intro:false,dx:{d:'',x:0}};
+const DEF={v:1,name:'Аня',xp:0,streak:0,bestStreak:0,last:'',lv:{},solved:{},srs:{},sprint:0,upd:0,intro:false,dx:{d:'',x:0},kc:{},seen:{}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=(()=>{try{const s=localStorage.getItem(KEY);if(s)return Object.assign(clone(DEF),JSON.parse(s))}catch(e){}return clone(DEF)})();
 let saveT;
@@ -284,12 +324,14 @@ function home(){
    <div class="sm mu">Звання: <b style="color:var(--lt)">${RANKS[ri][1]}</b>${nx?` · до наступного ще ${nx[0]-S.xp} ✦`:''}</div></div></div>
   <button class="big" id="daily"><div><b>П’ятихвилинка</b><div class="sm">${due?`${due} ${plural(due,'задача чекає','задачі чекають','задач чекають')} на повторення`:'5 задач — коротко й по суті'}</div></div><span>→</span></button>
   <div class="sect">Ще</div>
+  <button class="row" id="kmap"><div><div class="nm">Карта знань</div><div class="sm mu">Усі ідеї, які ти вже знаєш, — і швидке повторення</div></div><span style="font-size:22px">🧭</span></button>
   <button class="row" id="lab"><div><div class="nm">Майстерня Ади</div><div class="sm mu">Покрути параболу, кола й тіла руками</div></div><span style="font-size:22px">🔭</span></button>
   <button class="row" id="spr"><div><div class="nm">Спринт · 90 секунд</div><div class="sm mu">Твій рекорд: ${S.sprint}</div></div><span style="font-size:22px">⚡</span></button>
   <button class="link" id="set">Налаштування</button>`);
  document.getElementById('daily').onclick=startDaily;
  document.getElementById('spr').onclick=sprintIntro;
  document.getElementById('lab').onclick=workshop;
+ document.getElementById('kmap').onclick=knowledge;
  document.getElementById('set').onclick=settings;
  $app.querySelectorAll('.mi').forEach(b=>{b.onclick=()=>openWorld(+b.dataset.w);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openWorld(+b.dataset.w)}}});
 }
@@ -303,7 +345,7 @@ function openWorld(i){const w=W[i];
  const nodes=w.levels.map((l,k)=>{const u=unlocked(l),s=lvStars(l.id),cur=u&&!s;
   return `<button class="node ${s?'done':''} ${u?'':'lock'} ${cur?'cur':''}" style="left:${X(k)}%;top:${k*step}px;--c:${w.color}" data-l="${l.id}" ${u?'':'disabled'}>
    <span class="nb">${u?k+1:'🔒'}</span><span class="nl">${l.name}</span>
-   <span class="sm ${s?'st':'mu'}">${s?stars(s):u?l.tasks.length+' задач'+((l.labs||[]).length?' · 🔭':''):'спершу попередній'}</span></button>`}).join('');
+   <span class="sm ${s?'st':'mu'}">${s?stars(s):u?(l.concepts?l.concepts.filter(kDone).length+' з '+l.concepts.length+' кроків':l.tasks.length+' задач')+((l.labs||[]).length||l.concepts?' · 🔭':''):'спершу попередній'}</span></button>`}).join('');
  const f=wFrac(w);
  const last=`<div class="node fin" style="left:${X(n-1)}%;top:${(n-1)*step-14}px">${lh(f,w.color,'width="48" height="70"')}<span class="nl">${f===1?'Маяк світить':'Маяк острова'}</span><span class="sm mu">${f===1?'Туман розвіявся':'Пройди всі рівні'}</span></div>`;
  view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="grow"></div></div>
@@ -311,8 +353,103 @@ function openWorld(i){const w=W[i];
   ${ada(worldDone(w)?w.done:w.intro)}
   <div class="trail" style="height:${(n-1)*step+130}px"><svg viewBox="0 0 100 ${(n-1)*step+130}" preserveAspectRatio="none" style="height:${(n-1)*step+130}px" aria-hidden="true">${paths}</svg>${nodes}${last}</div>`,home);
  document.getElementById('bk').onclick=home;
- $app.querySelectorAll('.node[data-l]:not(.lock)').forEach(b=>b.onclick=()=>theory(b.dataset.l));
+ $app.querySelectorAll('.node[data-l]:not(.lock)').forEach(b=>b.onclick=()=>openLevel(b.dataset.l));
  const c=$app.querySelector('.node.cur');if(c&&c.offsetTop>window.innerHeight*0.5)setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'center'}),250);
+}
+
+
+/* ---------- уроки: рівень → кроки (концепти) ---------- */
+const KC={},TK={};
+Object.keys(LESSONS).forEach(lid=>{const l=LV[lid];if(!l)return;l.intro2=LESSONS[lid].intro;l.concepts=LESSONS[lid].concepts;
+ l.concepts.forEach((c,i)=>{c.lv=lid;c.i=i;c.ids=c.tasks.map(k=>lid+'_'+k);KC[c.id]=c;c.ids.forEach(id=>TK[id]=c)})});
+const kDone=c=>!!(S.kc[c.id]&&S.kc[c.id].of);
+const kOpen=c=>unlocked(LV[c.lv])&&(c.i===0||kDone(LV[c.lv].concepts[c.i-1])||lvStars(c.lv)>0);
+/* 0 — ще не бачила, 1 — подивилась, 2 — потренувалась, 3 — міцно (нічого не чекає на повторення) */
+function kLevel(c){const any=c.ids.some(id=>S.solved[id]);
+ if(!S.seen[c.id]&&!any&&!kDone(c))return 0;if(!kDone(c)&&!c.ids.every(id=>S.solved[id]))return 1;
+ return c.ids.some(id=>S.srs[id])?2:3}
+const K_TXT=['ще попереду','переглянуто','потренувано','знаю міцно'];
+const openLevel=id=>LV[id].concepts?levelView(id):theory(id);
+
+function levelView(id){const l=LV[id],w=W[l.w],cs=l.concepts,done=cs.filter(kDone).length;
+ const cur=cs.find(c=>kOpen(c)&&!kDone(c));
+ view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="sm mu grow">${w.name}</div></div>
+  <div class="kind">Рівень ${l.i+1}</div><div class="h1" style="margin:4px 0 4px">${l.name}</div>
+  <div class="sm ${lvStars(id)?'st':'mu'}">${lvStars(id)?stars(lvStars(id)):`Кроків пройдено: ${done} з ${cs.length}`}</div>
+  ${ada(l.intro2)}
+  <div class="steps" style="--c:${w.color}">${cs.map(c=>{const o=kOpen(c),d=kDone(c);
+   return `<button class="step ${d?'done':''} ${o?'':'lock'} ${c===cur?'cur':''}" data-c="${c.id}" ${o?'':'disabled'}>
+    <span class="sn">${d?'✓':o?c.i+1:'🔒'}</span><span class="grow"><span class="nm">${c.name}</span><span class="sm mu fml">${c.short}</span></span>
+    <span class="kdot k${kLevel(c)}" title="${K_TXT[kLevel(c)]}"></span></button>`}).join('')}</div>
+  <button class="ghost" id="all" style="width:100%;margin-top:6px">📖 Уся шпаргалка рівня</button>`,()=>openWorld(l.w));
+ document.getElementById('bk').onclick=()=>openWorld(l.w);
+ document.getElementById('all').onclick=()=>sheet(l.name,`<div class="card">${l.theory}</div>`);
+ $app.querySelectorAll('.step:not(.lock)').forEach(b=>b.onclick=()=>conceptView(b.dataset.c));
+}
+
+const formulaCard=c=>`<div class="card fcard"><div class="kind" style="margin-top:0">Головне</div><div class="fbig">${c.f}</div>
+ <ul class="how">${c.how.map(x=>`<li>${x}</li>`).join('')}</ul>${c.trap?`<div class="trap"><span>Обережно</span>${c.trap}</div>`:''}</div>`;
+const comicCard=c=>`<button class="card cthumb" data-comic="${c.id}">${c.comic[0].art||''}<span class="play">▶ ${S.seen[c.id]?'Переглянути комікс':'Дивитись комікс'} · ${c.comic.length} ${plural(c.comic.length,'кадр','кадри','кадрів')}</span></button>`;
+
+function conceptView(cid){const c=KC[cid],l=LV[c.lv],n=l.concepts.length;
+ view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="sm mu grow">${l.name} · крок ${c.i+1} з ${n}</div></div>
+  <div class="h1" style="margin:8px 0 12px">${c.name}</div>
+  ${comicCard(c)}${formulaCard(c)}${c.lab?labCard(c.lab):''}
+  <div class="foot"><div><button class="main" id="go">Потренуватися · ${c.ids.length} ${plural(c.ids.length,'задача','задачі','задач')}</button></div></div>`,()=>levelView(c.lv));
+ mountLabs($app);
+ document.getElementById('bk').onclick=()=>levelView(c.lv);
+ $app.querySelector('[data-comic]').onclick=()=>openComic(c);
+ document.getElementById('go').onclick=()=>begin('concept',c.ids.slice(),{cid});
+ if(!S.seen[c.id])setTimeout(()=>{if($app.querySelector(`[data-comic="${c.id}"]`)&&!document.querySelector('.cm'))openComic(c)},250);
+}
+
+/* комікс: кадри з наочним виведенням, гортаються кнопками або свайпом */
+function openComic(c,onDone){const P=c.comic,prev=backFn;let i=0;
+ const el=document.createElement('div');el.className='cm';el.setAttribute('role','dialog');document.body.appendChild(el);
+ const close=fin=>{el.remove();setBack(prev);if(fin){S.seen[c.id]=1;save();if(onDone)onDone()}};
+ function show(){const p=P[i];
+  el.innerHTML=`<div class="cm-in"><div class="tbar"><div class="grow"><div class="kind" style="margin:0">Комікс</div><div class="nm">${c.name}</div></div><button class="x" id="cmx" aria-label="Закрити">✕</button></div>
+   <div class="cm-dots">${P.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>
+   <div class="cm-panel">${p.art||''}</div>
+   <div class="cm-cap ${p.ada?'is-ada':''}">${p.ada?`<div class="av">${owl}</div>`:''}<div>${p.ada?'<b class="who">Ада</b>':''}${p.t}</div></div>
+   <div class="cm-nav"><button class="ghost" id="cmp" ${i?'':'disabled'} aria-label="Назад">‹</button><button class="main" id="cmn">${i<P.length-1?'Далі':'Зрозуміло ✓'}</button></div></div>`;
+  el.querySelector('#cmx').onclick=()=>close(i===P.length-1);
+  el.querySelector('#cmp').onclick=()=>{if(i){i--;show();tick()}};
+  el.querySelector('#cmn').onclick=()=>{if(i<P.length-1){i++;show();tick()}else{hap('success');close(true)}};
+  el.scrollTop=0}
+ let x0=null;el.addEventListener('pointerdown',e=>{x0=e.clientX});
+ el.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)<60)return;if(dx<0&&i<P.length-1){i++;show();tick()}else if(dx>0&&i){i--;show();tick()}});
+ setBack(()=>close(false));show()}
+
+/* ---------- карта знань ---------- */
+function knowledge(){
+ const all=Object.values(KC),known=all.filter(c=>kLevel(c)>=2).length;
+ view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="grow"></div></div>
+  <div class="h1">Карта знань</div>
+  ${ada('Тут усе, що ти вже знаєш, і як воно пов’язане. Торкнись бульбашки — побачиш формулу, комікс і зможеш швидко повторити.')}
+  <div class="klegend">${[0,1,2,3].map(k=>`<span><i class="kdot k${k}"></i>${K_TXT[k]}</span>`).join('')}</div>
+  ${W.map(w=>`<div class="km" style="--c:${w.color}"><div class="km-h">${w.name}</div>
+   ${w.levels.map(l=>`<div class="km-l"><div class="km-ln">${l.name} ${lvStars(l.id)?`<span class="st sm">${stars(lvStars(l.id))}</span>`:''}</div><div class="km-cs">
+    ${l.concepts?l.concepts.map(c=>`<button class="kc k${kLevel(c)}" data-k="${c.id}">${c.short}</button>`).join(''):`<button class="kc kth" data-th="${l.id}">📖 шпаргалка</button>`}
+   </div></div>`).join('')}</div>`).join('')}
+  <div class="sm mu center" style="margin-top:8px">Опановано міцно або потренувано: ${known} з ${all.length} ідей. Решта рівнів переходить у формат кроків поступово.</div>`,home);
+ document.getElementById('bk').onclick=home;
+ $app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const l=LV[b.dataset.th];sheet(l.name,`<div class="card">${l.theory}</div>`)});
+ $app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>kSheet(KC[b.dataset.k]));
+}
+function kSheet(c){const lv=kLevel(c),open=kOpen(c),solved=c.ids.filter(id=>S.solved[id]).length,due=c.ids.filter(id=>S.srs[id]).length;
+ const close=sheet(c.name,`<div class="sm mu" style="margin:-4px 0 10px">${LV[c.lv].name} · <span class="kdot k${lv}"></span> ${K_TXT[lv]} · розв’язано ${solved} з ${c.ids.length}${due?` · ${due} на повторенні`:''}</div>
+  ${formulaCard(c)}
+  <div class="stack" style="margin-top:4px">
+   ${open||S.seen[c.id]?`<button class="ghost" id="ks1">🎞 Комікс: звідки це береться</button>`:''}
+   ${c.lab?`<button class="ghost" id="ks2">🔭 Покрутити: ${LABS[c.lab].name}</button>`:''}
+   ${solved?`<button class="main" id="ks3">🔁 Повторити ${c.ids.length} ${plural(c.ids.length,'задачу','задачі','задач')}</button>`:open?`<button class="main" id="ks4">Відкрити крок</button>`:'<div class="sm mu center">Цей крок відкриється, коли дійдеш до нього на острові.</div>'}
+  </div>`);
+ const on=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn};
+ on('ks1',()=>openComic(c,()=>{}));
+ on('ks2',()=>sheet(LABS[c.lab].name,labCard(c.lab),mountLabs));
+ on('ks3',()=>{close();begin('review',shuffle(c.ids.slice()),{cid:c.id})});
+ on('ks4',()=>{close();conceptView(c.id)});
 }
 
 /* ---------- живі пояснення ---------- */
@@ -325,7 +462,7 @@ function sheet(title,html,mount){const prev=backFn;
  const el=document.createElement('div');el.className='sh';el.setAttribute('role','dialog');
  el.innerHTML=`<div><div class="tbar"><div class="nm grow">${title}</div><button class="x" aria-label="Закрити">✕</button></div>${html}</div>`;
  const close=()=>{bg.remove();el.remove();setBack(prev)};
- bg.onclick=close;el.querySelector('.x').onclick=close;document.body.append(bg,el);setBack(close);if(mount)mount(el)}
+ bg.onclick=close;el.querySelector('.x').onclick=close;document.body.append(bg,el);setBack(close);if(mount)mount(el);return close}
 
 function theory(id){const l=LV[id],w=W[l.w];
  view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="sm mu grow">${w.name}</div></div>
@@ -389,9 +526,11 @@ function key(k){const c=ss.cur;if(c.done)return;
  const el=document.getElementById('inp');el.innerHTML=c.inp?esc(c.inp):'<span class="ph">Твоя відповідь</span>';
  document.getElementById('cb').disabled=!c.inp;tick()}
 /* драбина допомоги: підказка → шпаргалка / живе пояснення → «не знаю» */
-function showHint(){const t=T[ss.q[ss.i].id],l=LV[t.lv];ss.cur.hint=true;
- document.getElementById('hint').innerHTML=`<div class="hintc pop">💡 ${t.h}<div class="hbtns"><button id="hcs">📖 Шпаргалка</button>${(l.labs||[]).map(k=>`<button data-lab-open="${k}">🔭 ${LABS[k].name}</button>`).join('')}</div></div>`;
- document.getElementById('hcs').onclick=()=>sheet(l.name,`<div class="card">${l.theory}</div>`);
+function showHint(){const t=T[ss.q[ss.i].id],l=LV[t.lv],kc=TK[t.id];ss.cur.hint=true;
+ const labs=kc?(kc.lab?[kc.lab]:[]):(l.labs||[]);
+ document.getElementById('hint').innerHTML=`<div class="hintc pop">💡 ${t.h}<div class="hbtns"><button id="hcs">📖 ${kc?'Головне':'Шпаргалка'}</button>${kc?'<button id="hcm">🎞 Комікс</button>':''}${labs.map(k=>`<button data-lab-open="${k}">🔭 ${LABS[k].name}</button>`).join('')}</div></div>`;
+ document.getElementById('hcs').onclick=()=>kc?sheet(kc.name,formulaCard(kc)):sheet(l.name,`<div class="card">${l.theory}</div>`);
+ if(kc)document.getElementById('hcm').onclick=()=>openComic(kc);
  $app.querySelectorAll('[data-lab-open]').forEach(b=>b.onclick=()=>sheet(LABS[b.dataset.labOpen].name,labCard(b.dataset.labOpen),mountLabs));
  const hb=document.getElementById('hb');hb.textContent='Не знаю';hb.onclick=giveUp}
 function giveUp(){if(ss.cur.done)return;ss.cur.gaveUp=true;check()}
@@ -412,7 +551,7 @@ function check(){
  c.done=true;
  if(!it.retry&&!(it.id in ss.first))ss.first[it.id]=ok;
  if(ok){if(!it.retry){const g=c.hint?5:10;addXp(g);ss.xp+=g;ss.right++}ss.combo++;ss.maxC=Math.max(ss.maxC,ss.combo);S.solved[it.id]=1;srsRight(it.id);hap('success')}
- else{ss.combo=0;srsWrong(it.id);hap('error');if(ss.mode==='level'&&!it.retry)ss.q.push({id:it.id,retry:true})}
+ else{ss.combo=0;srsWrong(it.id);hap('error');if((ss.mode==='level'||ss.mode==='concept')&&!it.retry)ss.q.push({id:it.id,retry:true})}
  save();
  const ans=t.t==='o'?`<div class="sm" style="margin-top:4px">Правильна відповідь: <b>${fmt(t.a[0])}</b></div>`:'';
  const sol=`<div class="sol"><div class="sm mu">Розв’язання</div><div>${t.s}</div></div>`;
@@ -420,7 +559,7 @@ function check(){
   ${c.gaveUp?'<div class="sm mu" style="margin-top:2px">Чесне «не знаю» — теж крок. Прочитай розв’язання, а потім спробуєш сама.</div>':''}
   ${ok?'':ans}${trap?`<div class="trap"><span>Пастка</span>${trap}</div>`:''}
   ${ok?`<details><summary>Як розв’язати</summary>${sol}</details>`:sol}
-  ${!ok?`<div class="sm mu" style="margin-top:8px">${ss.mode==='level'&&!it.retry?'Ця задача повернеться в кінці рівня і завтра в повторенні.':'Повернемо її завтра в п’ятихвилинці.'}</div>`:''}</div>`;
+  ${!ok?`<div class="sm mu" style="margin-top:8px">${(ss.mode==='level'||ss.mode==='concept')&&!it.retry?'Ця задача повернеться наприкінці й завтра в повторенні.':'Повернемо її завтра в п’ятихвилинці.'}</div>`:''}</div>`;
  document.getElementById('foot').innerHTML=`<button class="main" id="nx">${ss.i+1<ss.q.length?'Далі':'Завершити'}</button>`;
  document.getElementById('nx').onclick=next;
  const sc=document.querySelector('.combo');if(sc)sc.textContent=ss.combo>=2?'×'+ss.combo:'';
@@ -439,17 +578,31 @@ function finish(){markDay();guard(false);let body='';
    ${ada(nowDone&&!wasDone?w.done:good===n?'Аню, бездоганно! Цей рівень ти тримаєш міцно — повертайся до нього лише в спринті.':good<n?'Іскра є! Задачі з помилками я відклала в повторення — зустрінемось із ними завтра, і вони вже не здадуться складними.':'Вогник засвітився. Туман відступає.')}
    <div class="stack">${nl?`<button class="main" id="nl">Далі: ${nl.name}</button>`:''}<button class="ghost" id="isl">До острова</button><button class="ghost" id="hm">Додому</button></div>`;
   view(body,home);
-  if(nl)document.getElementById('nl').onclick=()=>theory(nl.id);
+  if(nl)document.getElementById('nl').onclick=()=>openLevel(nl.id);
   document.getElementById('isl').onclick=()=>openWorld(l.w);
+ }else if(ss.mode==='concept'){const c=KC[ss.cid],l=LV[c.lv],w=W[l.w],n=c.ids.length,good=c.ids.filter(id=>ss.first[id]).length;
+  const lvWas=l.concepts.every(kDone),wasDone=worldDone(w),pk=S.kc[c.id];S.kc[c.id]={ok:Math.max(pk?pk.ok:0,good),of:n};
+  const lvNow=l.concepts.every(kDone);let st=0;
+  if(lvNow){const ok=l.concepts.reduce((a,k)=>a+S.kc[k.id].ok,0),of=l.concepts.reduce((a,k)=>a+S.kc[k.id].of,0);st=ok===of?3:ok/of>=0.6?2:1;S.lv[l.id]={stars:Math.max(lvStars(l.id),st)}}
+  const fresh=lvNow&&!lvWas,lit=worldDone(w)&&!wasDone,nc=l.concepts[c.i+1],nl=w.levels[l.i+1];
+  view(`<div class="center" style="padding-top:4vh">${fresh?`<div class="lights">${lh(wFrac(w),w.color)}</div>`:''}
+    <div class="h1">${lit?'Маяк запалено!':fresh?'Рівень пройдено!':'Крок пройдено'}</div>${fresh?`<div class="stars">${stars(st)}</div>`:`<div class="mu" style="margin-top:4px">${c.name}</div>`}</div>
+   <div class="stat"><div><b>${good}/${n}</b><span class="sm mu">з першої спроби</span></div><div><b>+${ss.xp}</b><span class="sm mu">досвіду</span></div><div><b>×${ss.maxC}</b><span class="sm mu">найкраща серія</span></div></div>
+   ${rewards()}
+   ${ada(lit?w.done:good===n?rand(['Чисто! Цю ідею ти тримаєш міцно.','Бездоганно. Бачиш — коли розумієш, звідки формула, задачі стають простими.']):'Ідея вже твоя. Задачі з помилками я поверну завтра — тоді й закріпимо.')}
+   <div class="stack">${nc?`<button class="main" id="nl">Далі: ${nc.name}</button>`:nl&&lvNow?`<button class="main" id="nl">Наступний рівень: ${nl.name}</button>`:''}<button class="ghost" id="isl">До рівня</button><button class="ghost" id="hm">Додому</button></div>`,home);
+  if(nc)document.getElementById('nl').onclick=()=>conceptView(nc.id);else if(nl&&lvNow)document.getElementById('nl').onclick=()=>openLevel(nl.id);
+  document.getElementById('isl').onclick=()=>levelView(l.id);
  }else{
   const n=ss.q.length;
   view(`<div class="center" style="padding-top:6vh"><div class="big-n">🔥 ${S.streak}</div><div class="sm mu" style="margin-top:6px">${plural(S.streak,'день','дні','днів')} поспіль</div>
-   <div class="h1" style="margin-top:18px">П’ятихвилинку завершено</div></div>
+   <div class="h1" style="margin-top:18px">${ss.mode==='review'?'Повторення завершено':'П’ятихвилинку завершено'}</div></div>
    <div class="stat"><div><b>${ss.right}/${n}</b><span class="sm mu">правильно</span></div><div><b>+${ss.xp}</b><span class="sm mu">досвіду</span></div><div><b>${dueList().length}</b><span class="sm mu">ще на сьогодні</span></div></div>
    ${rewards()}
    ${ada(ss.right===n?'Усе чисто, Аню! Так і працює пам’ять: коротко, але щодня.':'Помилки — це не провал, а карта. Я запам’ятала, що повторити.')}
-   <div class="stack">${dueList().length?'<button class="main" id="more">Ще п’ять</button>':''}<button class="ghost" id="hm">Додому</button></div>`,home);
+   <div class="stack">${ss.mode==='daily'&&dueList().length?'<button class="main" id="more">Ще п’ять</button>':''}${ss.mode==='review'?'<button class="main" id="km">До карти знань</button>':''}<button class="ghost" id="hm">Додому</button></div>`,home);
   const m=document.getElementById('more');if(m)m.onclick=startDaily;
+  const km=document.getElementById('km');if(km)km.onclick=knowledge;
  }
  save();ss=null;
  document.getElementById('hm').onclick=home;
