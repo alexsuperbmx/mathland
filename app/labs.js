@@ -407,5 +407,40 @@ mount(root){
  root.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;sg=b.dataset.s;draw()});
  sliders(root,['ip','iq'],draw)}};
 
-return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq};
+/* ---------- trapezoid area: two copies make a parallelogram ---------- */
+const trap={name:'Площа трапеції',island:2,desc:'Дві однакові трапеції складаються в паралелограм з основою a + b. Покрути основи й висоту.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 200"><g id="tpg"></g></svg><div class="lab-btns"><button id="tpc">Показати копію</button></div>${slider('ta2','Нижня основа a',2,10,1,6)}${slider('tb2','Верхня основа b',1,8,1,3)}${slider('th2','Висота h',1,6,1,4)}<div class="lab-info" id="tpi"></div>`;
+ let copy=false;
+ function draw(){const a=val(root,'ta2'),b=val(root,'tb2'),h=val(root,'th2'),u=14,s=1.5,x0=12,y0=180;
+  const P=(x,y)=>`${(x0+x*u).toFixed(1)},${(y0-y*u).toFixed(1)}`;
+  let g=`<polygon points="${P(0,0)} ${P(a,0)} ${P(s+b,h)} ${P(s,h)}" fill="${C.a}" fill-opacity=".4" stroke="${C.a}" stroke-width="2"/>`;
+  g+=`<line x1="${x0+s*u}" y1="${y0}" x2="${x0+s*u}" y2="${y0-h*u}" stroke="${C.ac}" stroke-dasharray="4 3" stroke-width="2"/><text x="${x0+s*u+4}" y="${y0-h*u/2}" fill="${C.ac}" font-size="12" font-weight="800">h</text>`;
+  g+=`<text x="${x0+a*u/2}" y="${y0+14}" text-anchor="middle" fill="${C.a}" font-size="12" font-weight="800">a = ${a}</text><text x="${x0+(s+b/2)*u}" y="${y0-h*u-6}" text-anchor="middle" fill="${C.a}" font-size="12" font-weight="800">b = ${b}</text>`;
+  if(copy){/* point reflection of the trapezoid about the midpoint of its right leg */
+   g+=`<polygon points="${P(a,0)} ${P(a+b,0)} ${P(a+s+b,h)} ${P(s+b,h)}" fill="${C.b}" fill-opacity=".4" stroke="${C.b}" stroke-width="2"/>`;
+   g+=`<line x1="${x0}" y1="${y0+22}" x2="${x0+(a+b)*u}" y2="${y0+22}" stroke="${C.lt}" stroke-width="2"/><line x1="${x0}" y1="${y0+17}" x2="${x0}" y2="${y0+27}" stroke="${C.lt}" stroke-width="2"/><line x1="${x0+(a+b)*u}" y1="${y0+17}" x2="${x0+(a+b)*u}" y2="${y0+27}" stroke="${C.lt}" stroke-width="2"/><text x="${x0+(a+b)*u/2}" y="${y0+40}" text-anchor="middle" fill="${C.lt}" font-size="12" font-weight="800">a + b = ${a+b}</text>`}
+  $(root,'tpg').innerHTML=g;root.querySelector('svg').setAttribute('viewBox',`0 0 300 ${copy?226:200}`);
+  $(root,'tpi').innerHTML=copy?`Дві трапеції = паралелограм: (a + b) · h = ${a+b} · ${h} = ${(a+b)*h}<br>Одна трапеція — половина: <b>S = ${(a+b)*h} : 2 = ${num((a+b)*h/2)}</b>`:
+   `S = (a + b) / 2 · h = (${a} + ${b}) / 2 · ${h} = <b>${num((a+b)*h/2)}</b><br><span class="mu">Натисни «Показати копію» — побачиш, звідки ця формула.</span>`}
+ $(root,'tpc').addEventListener('click',()=>{copy=!copy;$(root,'tpc').textContent=copy?'Сховати копію':'Показати копію';draw()});
+ sliders(root,['ta2','tb2','th2'],draw)}};
+
+/* ---------- circle area from sectors ---------- */
+const sectors={name:'Круг із секторів',island:2,desc:'Розріж круг на сектори й склади їх «валетом». Чим більше секторів, тим ближче фігура до прямокутника πR × R.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 240"><g id="seg"></g></svg>${slider('sn','Секторів',4,40,2,8)}<div class="lab-info" id="sei"></div>`;
+ sliders(root,['sn'],()=>{const n=val(root,'sn'),r=50,th=2*Math.PI/n,cols=[C.a,C.b];
+  const sec=(ox,oy,a0)=>{let d=`M${ox.toFixed(1)} ${oy.toFixed(1)}`;const m=Math.max(4,Math.ceil(64/n));for(let k=0;k<=m;k++){const a=a0+th*k/m;d+=` L${(ox+r*Math.cos(a)).toFixed(1)} ${(oy+r*Math.sin(a)).toFixed(1)}`}return d+'Z'};
+  let g='';for(let i=0;i<n;i++)g+=`<path d="${sec(70,62,i*th)}" fill="${cols[i%2]}" fill-opacity=".5" stroke="#0b222c" stroke-width=".8"/>`;
+  g+=`<text x="200" y="58" fill="${C.mu}" font-size="13" font-weight="800">круг, R = 1</text><text x="200" y="78" fill="${C.mu}" font-size="13" font-weight="800">S = π ≈ 3,14</text>`;
+  const w=r*Math.sin(th/2),x0=150-(n+1)*w/2,cy=180;
+  for(let i=0;i<n;i++){const x=x0+w+i*w,down=i%2===0;g+=`<path d="${down?sec(x,cy-r/2,Math.PI/2-th/2):sec(x,cy+r/2,-Math.PI/2-th/2)}" fill="${cols[i%2]}" fill-opacity=".5" stroke="#0b222c" stroke-width=".8"/>`}
+  g+=`<rect x="${150-Math.PI*r/2}" y="${cy-r/2}" width="${Math.PI*r}" height="${r}" fill="none" stroke="${C.lt}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  g+=`<text x="150" y="${cy+r/2+18}" text-anchor="middle" fill="${C.lt}" font-size="12" font-weight="800">πR</text><text x="${150-Math.PI*r/2-8}" y="${cy+4}" text-anchor="end" fill="${C.ac}" font-size="12" font-weight="800">R</text>`;
+  $(root,'seg').innerHTML=g;
+  const chordSum=n*2*Math.sin(th/2)/2;/* half the perimeter of the inscribed polygon, R = 1 */
+  $(root,'sei').innerHTML=`${n} секторів. Нижній край «прямокутника» — половина кола: πR.<br>Якби сектори були трикутниками, довжина була б ${num(chordSum)} замість π ≈ 3,14 — що більше секторів, то ближче.<br><b>S = πR · R = πR²</b>`})}};
+
+return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors};
 })();
