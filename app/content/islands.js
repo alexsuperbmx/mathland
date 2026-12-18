@@ -204,7 +204,7 @@ const W=[
    h:'log₃ x = 4 означає 3⁴ = x.',s:'x = 3⁴ = 81.',
    wr:{12:'log₃ x = 4 означає 3⁴ = x, а не 3 · 4.',64:'Основа — 3, показник — 4: x = 3⁴, а не 4³.'}}
  ]},
- {id:'b3',labs:['unit'],name:'Тригонометрія',theory:`
+ {id:'b3',labs:['unit','radian'],name:'Тригонометрія',theory:`
   <div class="f">sin²α + cos²α = 1, &nbsp; π рад = 180°</div>
   <table class="tb"><tr><td></td><td>30°</td><td>45°</td><td>60°</td></tr>
   <tr><td>sin</td><td>${fr(1,2)}</td><td>${fr(sq(2),2)}</td><td>${fr(sq(3),2)}</td></tr>

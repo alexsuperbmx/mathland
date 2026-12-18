@@ -184,7 +184,8 @@ mount(root){
   const q=d===0||d%90===0?'на осі':d<90?'I чверть: усі додатні':d<180?'II чверть: sin &gt; 0, cos &lt; 0':d<270?'III чверть: sin &lt; 0, cos &lt; 0':'IV чверть: sin &lt; 0, cos &gt; 0';
   root.querySelector('#ui').innerHTML=`Кут <b style="color:${C.lt}">${d}°</b> = ${rad(d)} рад · <span class="mu">${q}</span><br>
    <span style="color:${C.b}">cos ${d}° = ${sp&&ec?ec:'≈ '+num(c)}</span> &nbsp; <span style="color:${C.ac}">sin ${d}° = ${sp&&es?es:'≈ '+num(s)}</span><br>
-   <span class="mu">tg ${d}° = sin / cos = ${tg}</span>`}
+   <span class="mu">tg ${d}° = sin / cos = ${tg}</span><br>
+   <span class="mu">cos² + sin² ${Math.abs(r2(c*c)-c*c)<1e-9?'=':'≈'} ${num(r2(c*c))} + ${num(r2(1-r2(c*c)))} = 1 — так завжди: це Піфагор у трикутнику з гіпотенузою 1.</span>`}
  drag(svg,(h,p)=>{let a=Math.round(deg(Math.atan2(O.y-p.y,p.x-O.x)));if(a<0)a+=360;
   const snaps=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360];for(const k of snaps)if(Math.abs(a-k)<=4){a=k%360;break}
   d=a;draw()});draw()}};
@@ -354,5 +355,25 @@ mount(root){
  svg.addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t)return;$(root,'hp').value=+t.dataset.k+1;draw()});
  sliders(root,['hp','ha'],draw)}};
 
-return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred};
+/* ---------- radian: arc measured in radii ---------- */
+const radian={name:'Радіан',island:1,desc:'Кут у радіанах — це скільки радіусів уміщається в дузі. Покрути кут і подивись на «розгорнуту» дугу.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 260"><g id="rdg"></g></svg>${slider('rd','Кут, °',0,360,15,60)}<div class="lab-info" id="rdi"></div>`;
+ sliders(root,['rd'],()=>{const d=val(root,'rd'),t=d*Math.PI/180,O={x:150,y:95},R=70,u=R*0.36;
+  const P={x:O.x+R*Math.cos(t),y:O.y-R*Math.sin(t)};
+  let g=`<circle cx="${O.x}" cy="${O.y}" r="${R}" fill="none" stroke="${C.axis}" stroke-width="2"/><line x1="${O.x}" y1="${O.y}" x2="${O.x+R}" y2="${O.y}" stroke="${C.a}" stroke-width="3"/>`;
+  if(d>0&&d<360)g+=`<path d="M${O.x+R} ${O.y} A${R} ${R} 0 ${d>180?1:0} 0 ${P.x} ${P.y}" fill="none" stroke="${C.lt}" stroke-width="5"/>`;
+  if(d===360)g+=`<circle cx="${O.x}" cy="${O.y}" r="${R}" fill="none" stroke="${C.lt}" stroke-width="5"/>`;
+  g+=`<line x1="${O.x}" y1="${O.y}" x2="${P.x}" y2="${P.y}" stroke="${C.tx}" stroke-width="2"/><text x="${O.x+R/2}" y="${O.y+15}" text-anchor="middle" fill="${C.a}" font-size="12" font-weight="800">r = 1</text>`;
+  /* unrolled arc: ruler in radii, 0..2π */
+  const y=215,x0=20,L=t*u*1.0;
+  g+=`<line x1="${x0}" y1="${y}" x2="${x0+2*Math.PI*u}" y2="${y}" stroke="${C.axis}" stroke-width="2"/>`;
+  for(let k=0;k<=6;k++)g+=`<line x1="${x0+k*u}" y1="${y-6}" x2="${x0+k*u}" y2="${y+6}" stroke="${C.a}" stroke-width="2"/><text x="${x0+k*u}" y="${y+20}" text-anchor="middle" fill="${C.a}" font-size="11" font-weight="800">${k}</text>`;
+  [[Math.PI,'π'],[2*Math.PI,'2π']].forEach(([v,l])=>g+=`<line x1="${x0+v*u}" y1="${y-12}" x2="${x0+v*u}" y2="${y}" stroke="${C.ac}" stroke-width="2"/><text x="${x0+v*u}" y="${y-16}" text-anchor="middle" fill="${C.ac}" font-size="12" font-weight="800">${l}</text>`);
+  g+=`<line x1="${x0}" y1="${y}" x2="${x0+L}" y2="${y}" stroke="${C.lt}" stroke-width="5" stroke-linecap="round"/>`;
+  $(root,'rdg').innerHTML=g;
+  $(root,'rdi').innerHTML=`Кут <b style="color:${C.lt}">${d}°</b> = ${d} · π / 180 = <b>${rad(d)}</b> рад ≈ ${num(t)}<br>
+   <span class="mu">Дуга (світла лінія внизу) дорівнює ${num(t)} радіуса. Півколо — π ≈ 3,14 радіуса, тому 180° = π.</span>`})}};
+
+return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian};
 })();
