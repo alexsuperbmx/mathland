@@ -1,8 +1,11 @@
 # Деплой: GitHub Pages + Telegram
 
-## 0. Перший крок у Claude Code
-Файл автодеплою лежить у `setup/pages.yml` (його не можна було створити віддалено).
-Перенеси його: `mkdir -p .github/workflows && mv setup/pages.yml .github/workflows/pages.yml && rmdir setup`
+## 0. Що вже зроблено
+Репозиторій `alexsuperbmx/mathland` створено, Pages увімкнено (Source: GitHub Actions).
+Адреса застосунку: **https://alexsuperbmx.github.io/mathland/**
+
+Якщо push відхиляється з `refusing to allow an OAuth App to create or update workflow`, потрібен
+дозвіл `workflow` для gh: `gh auth refresh -h github.com -s workflow`, потім `git push -u origin main`.
 
 ## 1. Репозиторій на GitHub
 ```bash
