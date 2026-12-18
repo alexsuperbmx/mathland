@@ -463,5 +463,20 @@ mount(root){
  root.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;fi=+b.dataset.f;draw()});
  drag(svg,(h,q)=>{P={x:Math.max(-7,Math.min(7,Math.round((q.x-ox)/u))),y:Math.max(-5,Math.min(5,Math.round((oy-q.y)/u)))};draw()});draw()}};
 
-return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot};
+/* ---------- powers and logarithms as a chain of multiplications ---------- */
+const powers={name:'Ланцюжок степенів',island:1,desc:'Степінь — скільки разів множимо, логарифм — скільки кроків зробили. Від’ємний показник — кроки назад, діленням.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 150"><g id="pwg"></g></svg>${slider('pa2','Основа a',2,5,1,2)}${slider('pn','Показник n',-3,6,1,5)}<div class="lab-info" id="pwi"></div>`;
+ const fmt=(a,k)=>k>=0?String(a**k):`1/${a**(-k)}`;
+ sliders(root,['pa2','pn'],()=>{const a=val(root,'pa2'),n=val(root,'pn'),m=Math.abs(n),step=Math.min(44,260/Math.max(1,m)),x0=150-step*m/2,y=85;
+  let g='';for(let i=0;i<=m;i++){const k=n>=0?i:-i,x=x0+i*step,last=i===m,v=fmt(a,k);
+   g+=`<circle cx="${x}" cy="${y}" r="${step>36?18:15}" fill="#173a48" stroke="${last?C.ok:C.a}" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" fill="${last?C.ok:C.tx}" font-size="${v.length>4?8:v.length>2?10:13}" font-weight="800">${v}</text>`;
+   g+=`<text x="${x}" y="${y+36}" text-anchor="middle" fill="${C.mu}" font-size="10" font-weight="800">${a}${k<0?'⁻':''}${String(Math.abs(k)).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')}</text>`;
+   if(i<m)g+=`<text x="${x+step/2}" y="${y-26}" text-anchor="middle" fill="${C.lt}" font-size="11" font-weight="800">${n>=0?'×':'÷'}${a}</text>`}
+  $(root,'pwg').innerHTML=g;const v=fmt(a,n),sup=String(Math.abs(n)).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+  $(root,'pwi').innerHTML=`<b>${a}${n<0?'⁻':''}${sup} = ${v}</b> — ${n>0?`${n} ${plur(n)} помножили на ${a}`:n===0?'жодного разу не множили: a⁰ = 1':`${m} ${plur(m)} поділили на ${a}`}<br>
+   <span style="color:${C.ok}">log<sub>${a}</sub> ${v} = ${String(n).replace('-','−')}</span> — логарифм рахує саме ці кроки${n<0?' (зі знаком мінус, бо йшли назад)':''}.`});
+ function plur(k){return k%10===1&&k%100!==11?'раз':k%10>=2&&k%10<=4&&(k%100<12||k%100>14)?'рази':'разів'}}};
+
+return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot,powers};
 })();
