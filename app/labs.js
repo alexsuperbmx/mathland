@@ -543,5 +543,37 @@ mount(root){
    <br><span class="mu">Найшвидша сама — ${Math.min(T1,T2)} год. Разом швидше.</span>`});
  }};
 
-return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot,powers,nets,meet,pool};
+/* ---------- urn: exact probability vs. frequency in many draws ---------- */
+const urn={name:'Мішечок з кульками',island:3,desc:'Ймовірність — частка сприятливих серед усіх. Потягни кульку багато разів — частота наблизиться до ймовірності.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 130"><g id="ug"></g></svg>${slider('ur','Червоних',1,15,1,5)}${slider('ub','Синіх',1,15,1,15)}
+  <div class="lab-btns"><button id="u1">Витягти 1</button><button id="u100">Витягти 100</button><button id="u0">Скинути</button></div><div class="lab-info" id="ui"></div>`;
+ let n=0,hit=0,last=-1;const gcd=(a,b)=>b?gcd(b,a%b):a;
+ function draw(){const r=val(root,'ur'),b=val(root,'ub'),N=r+b,per=Math.min(15,N),rad=N>15?8:9;let g='';
+  for(let i=0;i<N;i++){const sp=2*rad+3,cx=150-(per-1)*sp/2+(i%per)*sp,cy=30+Math.floor(i/per)*(2*rad+8);
+   g+=`<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${i<r?C.ac:C.b}" fill-opacity=".85"${i===last?` stroke="${C.lt}" stroke-width="3"`:''}/>`}
+  $(root,'ug').innerHTML=g;const d=gcd(r,N);
+  $(root,'ui').innerHTML=`P(червона) = ${r} / (${r} + ${b}) = ${r}/${N}${d>1?` = ${r/d}/${N/d}`:''} ≈ <b>${num(r2(r/N))}</b><br>`+
+   (n?`Витягли ${n} ${n%10===1&&n%100!==11?'раз':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'рази':'разів'}, червоних ${hit}: частота ${hit}/${n} ≈ <b style="color:${C.ok}">${num(r2(hit/n))}</b>`:'<span class="mu">Потягни кульки — і порівняй частоту з ймовірністю.</span>')}
+ function pull(k){const r=val(root,'ur'),N=r+val(root,'ub');for(let i=0;i<k;i++){last=Math.floor(Math.random()*N);n++;if(last<r)hit++}draw()}
+ root.querySelector('#u1').onclick=()=>pull(1);root.querySelector('#u100').onclick=()=>pull(100);root.querySelector('#u0').onclick=()=>{n=hit=0;last=-1;draw()};
+ sliders(root,['ur','ub'],()=>{n=hit=0;last=-1;draw()})}};
+
+/* ---------- mean, median, mode on a dot plot ---------- */
+const stats={name:'Середнє, медіана, мода',island:3,desc:'Змінюй п’ять чисел. Середнє — точка рівноваги, медіана — посередині впорядкованого ряду, мода — найвища купка.',
+mount(root){
+ const ids=['x1','x2','x3','x4','x5'],init=[2,2,3,5,8];
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 150"><g id="stg"></g></svg>${ids.map((id,i)=>slider(id,'Число '+(i+1),0,10,1,init[i])).join('')}<div class="lab-info" id="sti"></div>`;
+ sliders(root,ids,()=>{const v=ids.map(id=>val(root,id)),s=[...v].sort((a,b)=>a-b),sum=v.reduce((a,b)=>a+b,0),mean=sum/5,med=s[2];
+  const cnt={};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);const mx=Math.max(...Object.values(cnt)),modes=mx>1?Object.keys(cnt).filter(k=>cnt[k]===mx).map(Number).sort((a,b)=>a-b):[];
+  const X=x=>25+x*25,y0=110;let g=`<line x1="15" y1="${y0}" x2="285" y2="${y0}" stroke="${C.mu}" stroke-width="2"/>`;
+  for(let x=0;x<=10;x++)g+=`<line x1="${X(x)}" y1="${y0}" x2="${X(x)}" y2="${y0+5}" stroke="${C.mu}"/><text x="${X(x)}" y="${y0+18}" text-anchor="middle" fill="${C.mu}" font-size="10" font-weight="800">${x}</text>`;
+  const st={};v.forEach(x=>{const k=st[x]=(st[x]||0)+1;g+=`<circle cx="${X(x)}" cy="${y0-k*18+6}" r="8" fill="${modes.includes(x)?C.a:C.b}" fill-opacity=".85"/>`});
+  g+=`<polygon points="${X(mean)},${y0+2} ${X(mean)-9},${y0+16} ${X(mean)+9},${y0+16}" fill="${C.ok}"/><line x1="${X(med)}" y1="14" x2="${X(med)}" y2="${y0}" stroke="${C.lt}" stroke-width="2" stroke-dasharray="4 3"/><text x="${X(med)}" y="12" text-anchor="middle" fill="${C.lt}" font-size="10" font-weight="800">медіана</text>`;
+  $(root,'stg').innerHTML=g;
+  $(root,'sti').innerHTML=`Впорядковано: ${s.map((x,i)=>i===2?`<b style="color:${C.lt}">${x}</b>`:x).join(', ')} → медіана <b style="color:${C.lt}">${med}</b><br>
+   Середнє: ${sum} : 5 = <b style="color:${C.ok}">${num(r2(mean))}</b> <span class="mu">(трикутник — точка рівноваги)</span><br>
+   Мода: ${modes.length?`<b style="color:${C.a}">${modes.join(' і ')}</b> — ${mx} ${mx<5?'рази':'разів'}`:'<span class="mu">немає — усі числа різні</span>'}`})}};
+
+return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot,powers,nets,meet,pool,urn,stats};
 })();
