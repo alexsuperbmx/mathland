@@ -442,5 +442,26 @@ mount(root){
   const chordSum=n*2*Math.sin(th/2)/2;/* half the perimeter of the inscribed polygon, R = 1 */
   $(root,'sei').innerHTML=`${n} секторів. Нижній край «прямокутника» — половина кола: πR.<br>Якби сектори були трикутниками, довжина була б ${num(chordSum)} замість π ≈ 3,14 — що більше секторів, то ближче.<br><b>S = πR · R = πR²</b>`})}};
 
-return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors};
+/* ---------- is the point on the graph? ---------- */
+const onplot={name:'Чи на графіку точка?',island:1,desc:'Тягни точку по сітці. Підставляємо її x у формулу — якщо виходить її y, точка лежить на графіку.',
+mount(root){
+ const FS=[['y = 2x − 3',x=>2*x-3,x=>`2 · ${p(x)} − 3`],['y = x² − 2',x=>x*x-2,x=>`${p(x)}² − 2`],['y = −x + 4',x=>-x+4,x=>`−${p(x)} + 4`]];
+ function p(v){return v<0?`(${num(v)})`:num(v)}
+ root.innerHTML=`<svg class="lab-svg drag" viewBox="0 0 300 240"><g id="opg"></g></svg><div class="lab-btns" id="opb"></div><div class="lab-info" id="opi"></div>`;
+ const svg=root.querySelector('svg'),u=20,ox=150,oy=120,X=x=>ox+x*u,Y=y=>oy-y*u;let fi=0,P={x:2,y:1};
+ function draw(){const[name,f,sub]=FS[fi],fy=f(P.x),on=fy===P.y;
+  let g=plane(300,240,u,ox,oy)+`<path d="${curve(f,X,Y,-7.6,7.6)}" stroke="${C.a}" stroke-width="3" fill="none"/>`;
+  g+=`<line x1="${X(P.x)}" y1="${oy}" x2="${X(P.x)}" y2="${Y(P.y)}" stroke="${C.b}" stroke-dasharray="3 3"/><line x1="${ox}" y1="${Y(P.y)}" x2="${X(P.x)}" y2="${Y(P.y)}" stroke="${C.ac}" stroke-dasharray="3 3"/>`;
+  if(!on&&Math.abs(fy)<7)g+=`<circle cx="${X(P.x)}" cy="${Y(fy)}" r="4" fill="${C.a}"/>`;
+  g+=`<circle data-h="P" cx="${X(P.x)}" cy="${Y(P.y)}" r="12" fill="${on?C.ok:C.ac}" fill-opacity=".35" stroke="${on?C.ok:C.ac}" stroke-width="2.5" style="cursor:grab"/>`;
+  g+=`<text x="${X(P.x)+14}" y="${Y(P.y)-10}" fill="${on?C.ok:C.tx}" font-size="12" font-weight="800">(${num(P.x)}; ${num(P.y)})</text>`;
+  $(root,'opg').innerHTML=g;
+  $(root,'opb').innerHTML=FS.map((F,i)=>`<button data-f="${i}" style="${i===fi?'border-color:var(--ok);color:var(--ok)':''}">${F[0]}</button>`).join('');
+  $(root,'opi').innerHTML=`Точка (${num(P.x)}; ${num(P.y)}). Підставляємо x = ${num(P.x)}: ${sub(P.x)} = <b>${num(fy)}</b><br>
+   ${on?`<b style="color:${C.ok}">${num(fy)} = ${num(P.y)} — точка лежить на графіку ✓</b>`:`<span style="color:${C.ac}">${num(fy)} ≠ ${num(P.y)} — точка не на графіку.</span> <span class="mu">На графіку над цим x лежить точка (${num(P.x)}; ${num(fy)}).</span>`}
+   ${P.x===0?`<br><span class="mu">x = 0 — це перетин з віссю Oy.</span>`:''}${on&&P.y===0?`<br><span class="mu">y = 0 — x = ${num(P.x)} є нулем функції.</span>`:''}`}
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;fi=+b.dataset.f;draw()});
+ drag(svg,(h,q)=>{P={x:Math.max(-7,Math.min(7,Math.round((q.x-ox)/u))),y:Math.max(-5,Math.min(5,Math.round((oy-q.y)/u)))};draw()});draw()}};
+
+return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot};
 })();
