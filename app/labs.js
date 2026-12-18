@@ -478,5 +478,31 @@ mount(root){
    <span style="color:${C.ok}">log<sub>${a}</sub> ${v} = ${String(n).replace('-','−')}</span> — логарифм рахує саме ці кроки${n<0?' (зі знаком мінус, бо йшли назад)':''}.`});
  function plur(k){return k%10===1&&k%100!==11?'раз':k%10>=2&&k%10<=4&&(k%100<12||k%100>14)?'рази':'разів'}}};
 
-return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot,powers};
+/* ---------- nets: surface area as an unfolded solid ---------- */
+const nets={name:'Розгортки',island:2,desc:'Розріж тіло по ребрах і розклади на столі. Площа поверхні — сума площ усіх шматків.',
+mount(root){
+ const NM=['Куб','Паралелепіпед','Циліндр'],CT={0:[['na','a',1,5,3]],1:[['na','a',1,5,3],['nb','b',1,5,2],['nc','c',1,5,4]],2:[['nR','R',1,4,2],['nh','h',1,6,4]]};
+ let sh=0;const S={na:3,nb:2,nc:4,nR:2,nh:4};
+ root.innerHTML=`<div class="seg" id="nsg"></div><svg class="lab-svg" viewBox="0 0 300 240"><g id="ng"></g></svg><div id="nsl"></div><div class="lab-info" id="ni"></div>`;
+ function ctrls(){$(root,'nsg').innerHTML=NM.map((n,i)=>`<button data-n="${i}" class="${i===sh?'on':''}">${n}</button>`).join('');
+  $(root,'nsl').innerHTML=CT[sh].map(([id,l,mn,mx])=>slider(id,l,mn,mx,1,S[id])).join('');
+  sliders(root,CT[sh].map(c=>c[0]),draw)}
+ const R_=(x,y,w,h,col,lab)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}" fill-opacity=".3" stroke="${col}" stroke-width="2"/>`+
+  (lab&&w>22&&h>14?`<text x="${(x+w/2).toFixed(1)}" y="${(y+h/2+4).toFixed(1)}" text-anchor="middle" fill="${C.tx}" font-size="11" font-weight="800">${lab}</text>`:'');
+ function draw(){CT[sh].forEach(([id])=>S[id]=val(root,id));let g='',info='';
+  if(sh<2){const a=S.na,b=sh?S.nb:a,c=sh?S.nc:a,W=2*a+2*b,H=c+2*b,u=Math.min(280/W,224/H),x0=150-W*u/2,y0=120-H*u/2;
+   const ac=a*c,ab=a*b,bc=b*c;
+   g+=R_(x0+b*u,y0,a*u,b*u,C.a,ab)+R_(x0,y0+b*u,b*u,c*u,C.d,bc)+R_(x0+b*u,y0+b*u,a*u,c*u,C.b,ac)+R_(x0+(a+b)*u,y0+b*u,b*u,c*u,C.d,bc)+R_(x0+(a+2*b)*u,y0+b*u,a*u,c*u,C.b,ac)+R_(x0+b*u,y0+(b+c)*u,a*u,b*u,C.a,ab);
+   const S_=2*(ab+bc+ac);
+   info=sh?`Три пари однакових граней: <b style="color:${C.a}">2·${ab}</b> + <b style="color:${C.d}">2·${bc}</b> + <b style="color:${C.b}">2·${ac}</b> = <b>${S_}</b><br><span class="mu">S = 2(ab + bc + ac). Об’єм для порівняння: abc = ${a*b*c}.</span>`
+    :`Шість однакових квадратів по ${a}² = ${a*a}: S = 6 · ${a*a} = <b>${S_}</b><br><span class="mu">Об’єм для порівняння: ${a}³ = ${a*a*a} — це кубики, а не квадратики.</span>`}
+  else{const R=S.nR,h=S.nh,L=2*Math.PI*R,W=Math.max(L,2*R),H=h+4*R,u=Math.min(284/W,224/H),x0=150-L*u/2,y0=120-H*u/2,cx=150;
+   g+=`<circle cx="${cx}" cy="${(y0+R*u).toFixed(1)}" r="${(R*u).toFixed(1)}" fill="${C.a}" fill-opacity=".3" stroke="${C.a}" stroke-width="2"/>`+R_(x0,y0+2*R*u,L*u,h*u,C.b,`${2*R*h}π`)+
+    `<circle cx="${cx}" cy="${(y0+(3*R+h)*u).toFixed(1)}" r="${(R*u).toFixed(1)}" fill="${C.a}" fill-opacity=".3" stroke="${C.a}" stroke-width="2"/>`;
+   info=`Бічна поверхня — прямокутник <b>2πR × h</b> = 2π·${R}·${h} = <b style="color:${C.b}">${2*R*h}π</b> ≈ ${num(r2(2*R*h*Math.PI))}<br>
+    Дві основи: 2 · πR² = <b style="color:${C.a}">${2*R*R}π</b>. Повна поверхня: <b>${2*R*h+2*R*R}π</b><br><span class="mu">Довжина прямокутника — це обвід круга: 2π·${R} ≈ ${num(r2(L))}.</span>`}
+  $(root,'ng').innerHTML=g;$(root,'ni').innerHTML=info}
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;sh=+b.dataset.n;ctrls()});ctrls()}};
+
+return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot,powers,nets};
 })();

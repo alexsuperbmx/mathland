@@ -327,7 +327,7 @@ const W=[
    h:'S = πR². Знайди R, а потім діаметр.',s:'πR² = 16π ⇒ R = 4, діаметр 2R = 8.',
    wr:{4:'4 — це радіус. Діаметр удвічі більший.',16:'16 — це R². Добудь корінь.'}}
  ]},
- {id:'c3',labs:['solids'],name:'Стереометрія',theory:`
+ {id:'c3',labs:['solids','nets'],name:'Стереометрія',theory:`
   <div class="f">Куб: V = a³, &nbsp; S<sub>пов</sub> = 6a²</div>
   <div class="f">Прямокутний паралелепіпед: V = abc, &nbsp; d² = a² + b² + c²</div>
   <div class="f">Циліндр: V = πR²h, &nbsp; бічна поверхня S = 2πRh</div>

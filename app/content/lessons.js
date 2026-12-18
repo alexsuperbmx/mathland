@@ -712,5 +712,110 @@ concepts:[
  ]}
 ]};
 
-return {a1,a2,a3,b1,b2,b3,c1,c2,d1};
+/* ================= c3: Стереометрія ================= */
+/* oblique projection: x right, y up, z into the page */
+const P3=(ox,oy,u)=>([x,y,z])=>[+(ox+x*u+z*u*0.45).toFixed(1),+(oy-y*u-z*u*0.3).toFixed(1)];
+/* box a (x) × b (z, depth) × c (y, height); o.grid draws unit cubes on the visible faces */
+function box3(ox,oy,a,b,c,u,o={}){const p=P3(ox,oy,u),col=o.col||C.b,cls=o.cls?` class="${o.cls}"`:'';
+ const F=(q,op)=>`<polygon points="${q.map(p).map(v=>v.join(',')).join(' ')}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+ let g=`<g${cls}>`+line(p([0,0,b]),p([a,0,b]),{col,w:1.5,dash:1})+line(p([0,0,b]),p([0,c,b]),{col,w:1.5,dash:1})+line(p([0,0,b]),p([0,0,0]),{col,w:1.5,dash:1});
+ g+=F([[0,0,0],[a,0,0],[a,c,0],[0,c,0]],.22)+F([[0,c,0],[a,c,0],[a,c,b],[0,c,b]],.38)+F([[a,0,0],[a,0,b],[a,c,b],[a,c,0]],.12);
+ if(o.grid){const L=(s,t)=>line(p(s),p(t),{col,w:1});
+  for(let i=1;i<a;i++)g+=L([i,0,0],[i,c,0])+L([i,c,0],[i,c,b]);
+  for(let j=1;j<c;j++)g+=L([0,j,0],[a,j,0])+L([a,j,0],[a,j,b]);
+  for(let k=1;k<b;k++)g+=L([0,c,k],[a,c,k])+L([a,0,k],[a,c,k])}
+ return g+'</g>'}
+/* cylinder / cone on a base ellipse centred at (cx, by); hR = R*u, H = h*u in px */
+const RY=.32;
+function cyl3(cx,by,rx,H,o={}){const col=o.col||C.b,ry=rx*RY,cls=o.cls?` class="${o.cls}"`:'';
+ return `<g${cls}><path d="M${cx-rx} ${by} A${rx} ${ry} 0 0 1 ${cx+rx} ${by}" fill="none" stroke="${col}" stroke-width="1.5" stroke-dasharray="5 4"/>`+
+  `<path d="M${cx-rx} ${by-H} V${by} A${rx} ${ry} 0 0 0 ${cx+rx} ${by} V${by-H}" fill="${col}" fill-opacity="${o.op??.2}" stroke="${col}" stroke-width="2"/>`+
+  `<ellipse cx="${cx}" cy="${by-H}" rx="${rx}" ry="${ry}" fill="${col}" fill-opacity="${(o.op??.2)+.15}" stroke="${col}" stroke-width="2"/></g>`}
+function cone3(cx,by,rx,H,o={}){const col=o.col||C.a,ry=rx*RY,cls=o.cls?` class="${o.cls}"`:'';
+ return `<g${cls}><path d="M${cx-rx} ${by} A${rx} ${ry} 0 0 1 ${cx+rx} ${by}" fill="none" stroke="${col}" stroke-width="1.5" stroke-dasharray="5 4"/>`+
+  `<path d="M${cx-rx} ${by} L${cx} ${by-H} L${cx+rx} ${by} A${rx} ${ry} 0 0 1 ${cx-rx} ${by}" fill="${col}" fill-opacity="${o.op??.3}" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></g>`}
+function ball3(cx,cy,r,o={}){const col=o.col||C.c,cls=o.cls?` class="${o.cls}"`:'';
+ return `<g${cls}><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity=".3" stroke="${col}" stroke-width="2"/><path d="M${cx-r} ${cy} A${r} ${r*RY} 0 0 0 ${cx+r} ${cy}" fill="none" stroke="${col}" stroke-width="1.5"/><path d="M${cx-r} ${cy} A${r} ${r*RY} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 4"/></g>`}
+/* sand / water filled to height f·H inside a cylinder */
+const fill3=(cx,by,rx,H,f,col,cls)=>{const ry=rx*RY,t=by-H*f;return `<path d="M${cx-rx} ${t} V${by} A${rx} ${ry} 0 0 0 ${cx+rx} ${by} V${t} A${rx} ${ry} 0 0 0 ${cx-rx} ${t}" fill="${col}" fill-opacity=".55"${cls?` class="${cls}"`:''}/>`};
+
+const c3={intro:'Стереометрія — геометрія тіл. Майже всі формули тут з однієї ідеї: об’єм — це «площа основи, повторена на висоту», а поверхня — це розгортка, яку можна розкласти на столі.',
+concepts:[
+{id:'c3.volume',name:'Об’єм куба й паралелепіпеда',short:'V = abc',
+ f:'Паралелепіпед: V = a · b · c, &nbsp; куб: V = a³',
+ how:['Об’єм — скільки кубиків 1 × 1 × 1 вміщається в тіло.','Шар на дні — a · b кубиків, шарів c. Тому V = abc.','Ребро куба за об’ємом — число, яке в кубі дає V: a³ = 64 ⇒ a = 4.'],
+ trap:'Виміри перемножують, а не додають, і не множать на 2: це вже формула поверхні.',
+ lab:'solids',tasks:[6,0,5],
+ comic:[
+  {art:svg(box3(130,140,1,1,1,50,{col:C.a})+txt(225,95,'1 × 1 × 1',{size:16,col:C.lt,anchor:'start'})+txt(225,118,'= 1 кубик',{size:15,col:C.mu,anchor:'start'})),
+   t:'Об’єм вимірюємо <b>кубиками</b>: кубик з ребром 1 має об’єм 1. Об’єм тіла — скільки таких кубиків у нього вміщається.'},
+  {art:svg(box3(70,160,5,2,1,26,{grid:1})+txt(135,185,'5',{size:15,col:C.lt})+txt(225,158,'2',{size:15,col:C.lt})+txt(160,70,'5 · 2 = 10 кубиків',{size:16,col:C.d,cls:'cm-new'})),
+   t:'Паралелепіпед 5 × 2 × 7. Почнемо з дна: один шар — це 5 рядів по 2, тобто <b>10 кубиків</b>.'},
+  {art:svg(box3(70,185,5,2,7,22,{grid:1})+txt(46,110,'7',{size:15,col:C.lt})+txt(268,105,'10 · 7',{size:16,col:C.tx,cls:'cm-new'})+txt(268,130,'= 70',{size:20,col:C.d,cls:'cm-new'})),
+   t:'Таких шарів <b>7</b> — по висоті. Разом 10 · 7 = 70. Тобто <b>V = a · b · c</b>: площа дна, помножена на висоту.'},
+  {art:svg(box3(90,170,3,3,3,32,{col:C.c,grid:1})+txt(278,90,'3 · 3 · 3',{size:16,col:C.tx})+txt(278,116,'= 3³ = 27',{size:17,col:C.d,cls:'cm-new'})),
+   t:'У куба всі ребра однакові, тому <b>V = a³</b>. Куб з ребром 3 — це 27 кубиків: три шари по 9.'},
+  {art:eq([['a³ = 64',24],['4 · 4 · 4 = 64 ✓',20,C.d,'cm-new'],['8 · 8 = 64, але 8³ = 512 ✗',17,C.ac,'cm-new']]),ada:1,
+   t:'Якщо відомий об’єм, ребро шукаємо навпаки: яке число <b>в кубі</b> дає 64? Це 4. Не плутай із квадратом.'}
+ ]},
+{id:'c3.surface',name:'Поверхня й діагональ',short:'S = 6a², d² = a² + b² + c²',
+ f:'Куб: S = 6a², &nbsp; паралелепіпед: d² = a² + b² + c²',
+ how:['Площа поверхні — сума площ усіх граней: розгорни тіло на площину.','У куба 6 однакових граней-квадратів.','Діагональ паралелепіпеда — двічі теорема Піфагора.'],
+ trap:'Поверхню рахують квадратиками, а об’єм — кубиками: для куба з ребром 4 це 96 і 64 — різні речі.',
+ lab:'nets',tasks:[2,4],
+ comic:[
+  {art:svg((()=>{const s=36,x0=88,y0=-8;let g='';[[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]].forEach(([i,j],k)=>g+=`<rect x="${x0+i*s}" y="${y0+18+j*s}" width="${s}" height="${s}" fill="${[C.a,C.b,C.c,C.d,C.b,C.a][k]}" fill-opacity=".35" stroke="${C.tx}" stroke-width="2"/>`);
+   return g+txt(160,150,'6 однакових квадратів',{size:15,col:C.lt,cls:'cm-new'})})()),
+   t:'Розріжемо куб по ребрах і розкладемо на столі. Вийде <b>розгортка</b> — шість однакових квадратів.'},
+  {art:eq([['одна грань: 4² = 16',19,C.mu],['S = 6 · 16 = 96',24,C.d,'cm-new'],['а об’єм 4³ = 64 — це кубики',16,C.lt,'cm-new']]),
+   t:'Для куба з ребром 4: кожна грань — 16, граней 6, разом <b>96</b>. Поверхня — це «скільки фарби», а об’єм — «скільки води».'},
+  {art:svg((()=>{const p=P3(90,175,22);return box3(90,175,3,2,6,22,{col:C.b})+line(p([0,0,0]),p([3,0,2]),{col:C.a,w:3,dash:1,cls:'cm-new'})+
+   txt(p([1.5,0,0])[0],p([1.5,0,0])[1]+17,'a = 3',{size:13,col:C.lt})+txt(p([3,0,1])[0]+30,p([3,0,1])[1]+8,'b = 2',{size:13,col:C.lt})+txt(244,120,'d₁² = a² + b²',{size:15,col:C.a,cls:'cm-new'})+txt(244,142,'= 9 + 4 = 13',{size:15,col:C.a,cls:'cm-new'})})()),
+   t:'Паралелепіпед 3 × 2 × 6. Спершу діагональ дна <b>d₁</b>: вона — гіпотенуза прямокутного трикутника з катетами a і b.'},
+  {art:svg((()=>{const p=P3(90,175,22),A=p([0,0,0]),B=p([3,0,2]),T=p([3,6,2]);return box3(90,175,3,2,6,22,{col:C.b})+
+   `<polygon points="${[A,B,T].map(v=>v.join(',')).join(' ')}" fill="${C.a}" fill-opacity=".25"/>`+line(A,B,{col:C.a,w:3,dash:1})+line(B,T,{col:C.lt,w:2.5})+line(A,T,{col:C.ac,w:3.5,cls:'cm-new'})+right(B,A,T,9)+
+   txt(T[0]+8,(B[1]+T[1])/2+20,'c = 6',{size:13,col:C.lt,anchor:'start'})+txt(258,40,'d² = d₁² + c²',{size:15,col:C.ac,cls:'cm-new'})+txt(258,62,'= a² + b² + c²',{size:15,col:C.ac,cls:'cm-new'})})()),
+   t:'Тепер вертикальний трикутник: катети <b>d₁</b> і висота <b>c</b>, гіпотенуза — діагональ тіла <b>d</b>. Піфагор удруге: d² = d₁² + c² = <b>a² + b² + c²</b>.'},
+  {art:eq([['d² = 4 + 9 + 36 = 49',21],['d = 7',26,C.d,'cm-new'],['не 49 і не 2 + 3 + 6',16,C.ac,'cm-new']]),ada:1,t:'Для вимірів 2, 3, 6: додаємо <b>квадрати</b>, а в кінці не забуваємо добути корінь.'}
+ ]},
+{id:'c3.cylinder',name:'Циліндр',short:'V = πR²h, S = 2πRh',
+ f:'Циліндр: V = πR²h, &nbsp; бічна поверхня S = 2πRh',
+ how:['Об’єм циліндра — площа основи (круга πR²) на висоту, як у паралелепіпеда.','Бічна поверхня розгортається в прямокутник 2πR × h.','Повна поверхня — бічна плюс два круги: 2πRh + 2πR².'],
+ trap:'R підносимо до квадрата в об’ємі, а в бічній поверхні — ні. І не ділимо на 3: це конус.',
+ lab:'nets',tasks:[1,8],
+ comic:[
+  {art:svg([0,1,2,3,4,5].map(i=>cyl3(160,180-i*22,60,16,{col:C.a,op:.35,cls:i?'cm-new':''})).join('')+txt(262,70,'монети',{size:14,col:C.mu,anchor:'start'})),
+   t:'Циліндр — це стос однакових кругів, як стовпчик монет. Кожен круг має площу <b>πR²</b>.'},
+  {art:svg(cyl3(110,165,48,120,{col:C.b})+line([110,165],[158,165],{col:C.lt,w:2.5})+txt(134,182,'R = 2',{size:13,col:C.lt})+line([110,165],[110,45],{col:C.ac,w:2,dash:1})+txt(100,110,'h = 5',{size:13,col:C.ac,anchor:'end'})+
+   txt(245,80,'πR² · h',{size:18,col:C.tx,cls:'cm-new'})+txt(245,108,'= 4π · 5',{size:16,col:C.lt,cls:'cm-new'})+txt(245,136,'= 20π',{size:20,col:C.d,cls:'cm-new'})),
+   t:'Тому об’єм — як у паралелепіпеда: <b>площа основи × висота</b>. V = πR²h. Для R = 2, h = 5: π · 4 · 5 = <b>20π</b>.'},
+  {art:svg(cyl3(52,150,33,66,{col:C.b})+line([52+33,150],[52+33,84],{col:C.ac,w:3})+`<rect x="104" y="84" width="207" height="66" fill="${C.b}" fill-opacity=".2" stroke="${C.b}" stroke-width="2" class="cm-new"/>`+
+   line([104,84],[104,150],{col:C.ac,w:3,cls:'cm-new'})+line([311,84],[311,150],{col:C.ac,w:3,cls:'cm-new'})+txt(207,172,'2πR — довжина кола основи',{size:13,col:C.lt,cls:'cm-new'})+txt(207,122,'h',{size:16,col:C.tx,cls:'cm-new'})),
+   t:'Бічну поверхню розріжемо вздовж <b style="color:#ff5a4e">червоної лінії</b> й розгорнемо. Вийде прямокутник: висота <b>h</b>, а довжина — це обвід основи, <b>2πR</b>.'},
+  {art:eq([['S = 2πR · h',22],['= 2π · 3 · 4 = 24π',20,C.d,'cm-new'],['+ дві основи 2 · 9π = повна 42π',15,C.mu,'cm-new']]),ada:1,
+   t:'Бічна поверхня — площа цього прямокутника: <b>2πRh</b>. Для R = 3, h = 4 це 24π. Якщо питають лише бічну, круги-основи не додаємо.'}
+ ]},
+{id:'c3.cone',name:'Конус і куля',short:'⅓ циліндра, ⁴⁄₃πR³',
+ f:`Конус: V = ${fr(1,3)}πR²h, &nbsp; куля: V = ${fr(4,3)}πR³`,
+ how:['Конус — рівно третина циліндра з такою самою основою й висотою.','Об’єм кулі — ⁴⁄₃πR³: радіус у кубі.','Конус, куля й циліндр висоти 2R відносяться як 1 : 2 : 3.'],
+ trap:'Конус менший за циліндр у 3 рази, а не більший і не вдвічі. А в кулі радіус — у кубі, не в квадраті.',
+ lab:'solids',tasks:[3,9,7],
+ comic:[
+  {art:svg(cyl3(110,170,60,130,{col:C.mu,op:.08})+cone3(110,170,60,130,{col:C.a,cls:'cm-new'})+txt(190,100,'та сама основа',{size:13,col:C.mu,anchor:'start'})+txt(190,120,'та сама висота',{size:13,col:C.mu,anchor:'start'})),
+   t:'Поставимо конус усередину циліндра з такою самою основою і висотою. Видно, що конус менший. Але у скільки разів?'},
+  {art:svg(cone3(60,170,34,74,{col:C.a})+txt(60,196,'пісок',{size:12,col:C.mu})+txt(122,130,'→',{size:24,col:C.mu})+
+   cyl3(220,170,34,74,{col:C.mu,op:.08})+fill3(220,170,34,74,1/3,C.a)+fill3(220,170,34,74,2/3,C.a,'cm-new')+fill3(220,170,34,74,1,C.a,'cm-new')+
+   txt(270,150,'1',{size:14,col:C.lt,anchor:'start'})+txt(270,125,'2',{size:14,col:C.lt,anchor:'start',cls:'cm-new'})+txt(270,100,'3',{size:14,col:C.lt,anchor:'start',cls:'cm-new'})),
+   t:'Насипаємо конус піском і пересипаємо в циліндр. Один конус — третина висоти, другий — дві третини… <b>Рівно три конуси</b> заповнюють циліндр.'},
+  {art:eq([['V = ⅓ · πR²h',22],['R = 3, h = 4: ⅓ · 9π · 4 = 12π',17,C.d,'cm-new'],['циліндр 45 ⇒ конус 45 : 3 = 15',17,C.lt,'cm-new']]),
+   t:'Отже <b>V конуса = ⅓πR²h</b>. Без ⅓ вийшов би об’єм циліндра — найчастіша помилка.'},
+  {art:svg(cone3(60,165,34,68,{col:C.a})+ball3(160,131,34)+cyl3(260,165,34,68,{col:C.b})+txt(60,188,'1',{size:17,col:C.a})+txt(160,188,'2',{size:17,col:C.c})+txt(260,188,'3',{size:17,col:C.b})+
+   txt(160,40,'висота у всіх 2R',{size:13,col:C.mu})+txt(110,188,':',{size:17,col:C.mu})+txt(210,188,':',{size:17,col:C.mu})),
+   t:'А куля? Ще Архімед помітив: конус, куля й циліндр однакової ширини й висоти <b>2R</b> мають об’єми <b>1 : 2 : 3</b>. Кулю в циліндрі він навіть просив зобразити на своєму надгробку.'},
+  {art:eq([['циліндр: πR² · 2R = 2πR³',17,C.b],['куля = ⅔ циліндра',17,C.c,'cm-new'],['V = ⅔ · 2πR³ = ⁴⁄₃πR³',19,C.d,'cm-new'],['R = 3: ⁴⁄₃ · 27π = 36π',17,C.lt,'cm-new']]),ada:1,
+   t:'Циліндр висоти 2R має об’єм 2πR³, а куля — дві третини від нього: <b>⁴⁄₃πR³</b>. Радіус — у кубі: для R = 3 це 27, і V = 36π.'}
+ ]}
+]};
+
+return {a1,a2,a3,b1,b2,b3,c1,c2,c3,d1};
 })();
