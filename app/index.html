@@ -89,7 +89,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px;margin-top:8px}
 .tb{border-collapse:collapse;width:100%;margin:8px 0;text-align:center}.tb td{border:1px solid var(--ln);padding:6px}
 .ada{display:flex;gap:12px;align-items:flex-start;margin:14px 0}
 .av{width:44px;height:44px;flex:none;border-radius:50%;background:var(--c2);display:grid;place-items:center}
-.av svg{width:30px;height:30px}
+.av svg{width:36px;height:36px}
 .bubble{background:var(--c1);border:1px solid var(--ln);border-radius:4px 16px 16px 16px;padding:10px 14px;font-size:15.5px}
 .bubble b{display:block;font-size:12.5px;color:var(--lt);margin-bottom:2px}
 .stars{font-size:46px;letter-spacing:8px;color:var(--lt);text-align:center;margin:8px 0}.stars .e{color:var(--ln)}
@@ -254,7 +254,7 @@ function markDay(){const t=today();if(S.last===t)return;S.streak=S.last===addDay
 const IV=[1,3,7,14,30];
 function srsWrong(id){S.srs[id]={b:0,d:addDays(today(),1)}}
 /* мотивація: звання за досвід і мета дня */
-const RANKS=[[0,'Новенька на архіпелазі'],[50,'Помічниця Ади'],[150,'Наглядачка вогнів'],[300,'Штурманка'],[500,'Капітанка'],[800,'Хранителька маяків']];
+const RANKS=[[0,'Новенька на архіпелазі'],[50,'Помічниця Бонсая'],[150,'Наглядачка вогнів'],[300,'Штурманка'],[500,'Капітанка'],[800,'Хранителька маяків']];
 const GOAL=30;
 const rankIdx=()=>{let r=0;RANKS.forEach((x,i)=>{if(S.xp>=x[0])r=i});return r};
 const dayXp=()=>S.dx&&S.dx.d===today()?S.dx.x:0;
@@ -270,8 +270,8 @@ function lh(frac,c,attrs){const on=frac>0,full=frac===1;
  <rect x="15" y="10" width="10" height="12" rx="2" fill="${full?'#fff3c4':on?c:'#1d4150'}"/>
  <path d="M13 10 L20 3.5 L27 10 Z" fill="${on?'#ff5a4e':'#2c5566'}"/>
  <rect x="12" y="21" width="16" height="2.5" rx="1" fill="${on?'#f4f7f8':'#2c5566'}"/></svg>`}
-const owl=`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 10 L9 4 L13 8 H19 L23 4 L26 10 V22 Q26 29 16 29 Q6 29 6 22 Z" fill="#c9a47a"/><circle cx="11.5" cy="14" r="4.2" fill="#fff3c4"/><circle cx="20.5" cy="14" r="4.2" fill="#fff3c4"/><circle cx="11.5" cy="14" r="1.8" fill="#0b222c"/><circle cx="20.5" cy="14" r="1.8" fill="#0b222c"/><path d="M14.5 18 L16 21 L17.5 18 Z" fill="#ff8a4e"/><path d="M10 23 Q16 27 22 23" stroke="#a9845c" stroke-width="1.4" fill="none"/></svg>`;
-const ada=txt=>`<div class="ada"><div class="av">${owl}</div><div class="bubble"><b>Ада, доглядачка маяків</b>${txt}</div></div>`;
+const owl=`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 21C15 17 19.5 16 17.5 12.5C16.5 10.5 13.5 10.5 12 8.5M17.6 13.4C19 12 21 11.6 22 10.5" stroke="#8a5a3c" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="11" cy="8.2" rx="6" ry="3.6" fill="#2f9e6e"/><ellipse cx="21.5" cy="10" rx="5.6" ry="3.4" fill="#2f9e6e"/><ellipse cx="16" cy="4.8" rx="5" ry="3" fill="#46d39a"/><ellipse cx="10" cy="7" rx="3.6" ry="2" fill="#46d39a"/><ellipse cx="22" cy="8.8" rx="3.4" ry="1.9" fill="#46d39a"/><rect x="6" y="20" width="20" height="3.2" rx="1.2" fill="#e08458"/><path d="M8 23.2H24L22.4 29.5H9.6Z" fill="#c9673e"/><circle cx="13.2" cy="25.6" r="1" fill="#3a1c10"/><circle cx="18.8" cy="25.6" r="1" fill="#3a1c10"/><path d="M14.4 27.2Q16 28.4 17.6 27.2" stroke="#3a1c10" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>`;
+const ada=txt=>`<div class="ada"><div class="av">${owl}</div><div class="bubble"><b>Бонсай, доглядач маяків</b>${txt}</div></div>`;
 const sea=`<div class="sea"><svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 Q50 38 100 50 T200 50 T300 50 T400 50 V90 H0Z" fill="#123543"/><path d="M0 62 Q50 52 100 62 T200 62 T300 62 T400 62 V90 H0Z" fill="#0f2d39"/><path d="M0 74 Q50 66 100 74 T200 74 T300 74 T400 74 V90 H0Z" fill="#0b222c"/></svg></div>`;
 
 /* ---------- екрани ---------- */
@@ -279,7 +279,7 @@ function intro(){
  view(`<div style="padding-top:6vh">
   <div class="lights">${W.map(w=>lh(0,w.color)).join('')}</div>${sea}
   <div class="h1 center">Архіпелаг у тумані</div>
-  ${ada('Аню, привіт! Я так на тебе чекала. Туман накрив наш архіпелаг, і всі чотири маяки згасли. Кожна задача, яку ти розв’яжеш, — це іскра світла. Назбираємо достатньо — і кораблі знову знайдуть дорогу. Я буду поруч: підкажу, коли важко, і покажу, як усе влаштовано. Поспішати нікуди.')}
+  ${ada('Аню, привіт! Я так на тебе чекав. Туман накрив наш архіпелаг, і всі чотири маяки згасли. Кожна задача, яку ти розв’яжеш, — це іскра світла. Назбираємо достатньо — і кораблі знову знайдуть дорогу. Я буду поруч: підкажу, коли важко, і покажу, як усе влаштовано. Поспішати нікуди.')}
   <div class="stack"><button class="main" id="go">Запалити перший маяк</button></div></div>`);
  document.getElementById('go').onclick=()=>{S.intro=true;save();home()};
 }
@@ -325,7 +325,7 @@ function home(){
   <button class="big" id="daily"><div><b>П’ятихвилинка</b><div class="sm">${due?`${due} ${plural(due,'задача чекає','задачі чекають','задач чекають')} на повторення`:'5 задач — коротко й по суті'}</div></div><span>→</span></button>
   <div class="sect">Ще</div>
   <button class="row" id="kmap"><div><div class="nm">Карта знань</div><div class="sm mu">Усі ідеї, які ти вже знаєш, — і швидке повторення</div></div><span style="font-size:22px">🧭</span></button>
-  <button class="row" id="lab"><div><div class="nm">Майстерня Ади</div><div class="sm mu">Покрути параболу, кола й тіла руками</div></div><span style="font-size:22px">🔭</span></button>
+  <button class="row" id="lab"><div><div class="nm">Майстерня Бонсая</div><div class="sm mu">Покрути параболу, кола й тіла руками</div></div><span style="font-size:22px">🔭</span></button>
   <button class="row" id="spr"><div><div class="nm">Спринт · 90 секунд</div><div class="sm mu">Твій рекорд: ${S.sprint}</div></div><span style="font-size:22px">⚡</span></button>
   <button class="link" id="set">Налаштування</button>`);
  document.getElementById('daily').onclick=startDaily;
@@ -411,7 +411,7 @@ function openComic(c,onDone){const P=c.comic,prev=backFn;let i=0;
   el.innerHTML=`<div class="cm-in"><div class="tbar"><div class="grow"><div class="kind" style="margin:0">Комікс</div><div class="nm">${c.name}</div></div><button class="x" id="cmx" aria-label="Закрити">✕</button></div>
    <div class="cm-dots">${P.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>
    <div class="cm-panel">${p.art||''}</div>
-   <div class="cm-cap ${p.ada?'is-ada':''}">${p.ada?`<div class="av">${owl}</div>`:''}<div>${p.ada?'<b class="who">Ада</b>':''}${p.t}</div></div>
+   <div class="cm-cap ${p.ada?'is-ada':''}">${p.ada?`<div class="av">${owl}</div>`:''}<div>${p.ada?'<b class="who">Бонсай</b>':''}${p.t}</div></div>
    <div class="cm-nav"><button class="ghost" id="cmp" ${i?'':'disabled'} aria-label="Назад">‹</button><button class="main" id="cmn">${i<P.length-1?'Далі':'Зрозуміло ✓'}</button></div></div>`;
   el.querySelector('#cmx').onclick=()=>close(i===P.length-1);
   el.querySelector('#cmp').onclick=()=>{if(i){i--;show();tick()}};
@@ -478,14 +478,14 @@ function theory(id){const l=LV[id],w=W[l.w];
 
 function workshop(){
  view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="grow"></div></div>
-  <div class="h1">Майстерня Ади</div>
+  <div class="h1">Майстерня Бонсая</div>
   ${ada('Тут нічого не треба розв’язувати, і ніхто не ставить оцінок. Крути, тягни, дивись — так формули перестають бути чарівними словами.')}
   ${Object.keys(LABS).map(k=>`<button class="row" data-k="${k}"><div><div class="nm"><span class="dot" style="background:${W[LABS[k].island].color}"></span>${LABS[k].name}</div><div class="sm mu">${LABS[k].desc}</div></div><span class="mu">›</span></button>`).join('')}`,home);
  document.getElementById('bk').onclick=home;
  $app.querySelectorAll('.row[data-k]').forEach(b=>b.onclick=()=>labView(b.dataset.k));
 }
 function labView(k){
- view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="sm mu grow">Майстерня Ади</div></div>${labCard(k)}`,workshop);
+ view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="sm mu grow">Майстерня Бонсая</div></div>${labCard(k)}`,workshop);
  mountLabs($app);document.getElementById('bk').onclick=workshop;
 }
 
@@ -575,7 +575,7 @@ function finish(){markDay();guard(false);let body='';
    <div class="h1">${nowDone&&!wasDone?'Маяк запалено!':'Рівень пройдено'}</div><div class="stars">${stars(st)}</div></div>
    <div class="stat"><div><b>${good}/${n}</b><span class="sm mu">з першої спроби</span></div><div><b>+${ss.xp}</b><span class="sm mu">досвіду</span></div><div><b>×${ss.maxC}</b><span class="sm mu">найкраща серія</span></div></div>
    ${rewards()}
-   ${ada(nowDone&&!wasDone?w.done:good===n?'Аню, бездоганно! Цей рівень ти тримаєш міцно — повертайся до нього лише в спринті.':good<n?'Іскра є! Задачі з помилками я відклала в повторення — зустрінемось із ними завтра, і вони вже не здадуться складними.':'Вогник засвітився. Туман відступає.')}
+   ${ada(nowDone&&!wasDone?w.done:good===n?'Аню, бездоганно! Цей рівень ти тримаєш міцно — повертайся до нього лише в спринті.':good<n?'Іскра є! Задачі з помилками я відклав у повторення — зустрінемось із ними завтра, і вони вже не здадуться складними.':'Вогник засвітився. Туман відступає.')}
    <div class="stack">${nl?`<button class="main" id="nl">Далі: ${nl.name}</button>`:''}<button class="ghost" id="isl">До острова</button><button class="ghost" id="hm">Додому</button></div>`;
   view(body,home);
   if(nl)document.getElementById('nl').onclick=()=>openLevel(nl.id);
@@ -599,7 +599,7 @@ function finish(){markDay();guard(false);let body='';
    <div class="h1" style="margin-top:18px">${ss.mode==='review'?'Повторення завершено':'П’ятихвилинку завершено'}</div></div>
    <div class="stat"><div><b>${ss.right}/${n}</b><span class="sm mu">правильно</span></div><div><b>+${ss.xp}</b><span class="sm mu">досвіду</span></div><div><b>${dueList().length}</b><span class="sm mu">ще на сьогодні</span></div></div>
    ${rewards()}
-   ${ada(ss.right===n?'Усе чисто, Аню! Так і працює пам’ять: коротко, але щодня.':'Помилки — це не провал, а карта. Я запам’ятала, що повторити.')}
+   ${ada(ss.right===n?'Усе чисто, Аню! Так і працює пам’ять: коротко, але щодня.':'Помилки — це не провал, а карта. Я запам’ятав, що повторити.')}
    <div class="stack">${ss.mode==='daily'&&dueList().length?'<button class="main" id="more">Ще п’ять</button>':''}${ss.mode==='review'?'<button class="main" id="km">До карти знань</button>':''}<button class="ghost" id="hm">Додому</button></div>`,home);
   const m=document.getElementById('more');if(m)m.onclick=startDaily;
   const km=document.getElementById('km');if(km)km.onclick=knowledge;
