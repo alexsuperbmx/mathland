@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Маяки — математика НМТ</title>
+<meta name="claude:search" content="Мобільний застосунок для підготовки до НМТ з математики у вигляді Telegram Mini App. Учень запалює маяки на чотирьох островах, розв'язуючи задачі з рівнянь, функцій, геометрії та задач з життя. Є шпаргалки, підказки, розбір типових пасток, інтервальне повторення помилок, стріки та спринт на час. Темна нічна морська палітра з червоно-білими маяками.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b222c;--c1:#112e3a;--c2:#173a48;--ln:#21495a;--tx:#eef5f6;--mu:#8fb0b8;--ac:#ff5a4e;--ok:#46d39a;--no:#ff8a7a;--lt:#fff3c4}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Manrope,-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:520px;margin:0 auto;padding:18px 16px 120px;min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:2px solid var(--lt);outline-offset:2px}
+.mu{color:var(--mu)}.sm{font-size:13.5px}
+.h1{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;gap:10px}
+.chips{display:flex;gap:6px;flex:none}
+.chip{background:var(--c1);border:1px solid var(--ln);border-radius:99px;padding:5px 11px;font-size:14px;font-weight:700;color:var(--mu)}
+.chip.on{color:var(--lt);border-color:#6b6a45}
+.card{background:var(--c1);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:12px}
+.hero{text-align:center;padding:20px 16px 16px;background:radial-gradient(120% 90% at 50% 0%,#1d4a5a 0%,var(--c1) 70%)}
+.lights{display:flex;justify-content:center;gap:20px;margin-bottom:10px;align-items:flex-end}
+.lh{width:38px;height:56px}
+.bar{height:6px;background:var(--c2);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .4s}
+.big{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--ac);color:#fff;border-radius:18px;padding:16px 18px;margin:4px 0 20px;font-size:18px;box-shadow:0 8px 24px -10px rgba(255,90,78,.6)}
+.big .sm{opacity:.85;font-weight:500}
+.big span{font-size:24px}
+.sect{font-size:13px;color:var(--mu);margin:6px 2px 8px;font-weight:700}
+.isl,.row,.lvl{width:100%;text-align:left;display:flex;align-items:center;gap:14px;background:var(--c1);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.isl .lh{width:28px;height:40px;flex:none}
+.nm{font-weight:700}
+.grow{flex:1}
+.dots{display:flex;gap:4px;margin-top:6px}
+.dots i{width:24px;height:4px;border-radius:2px;background:var(--c2)}
+.row{justify-content:space-between}
+.link{display:block;margin:20px auto 0;color:var(--mu);font-size:14px;padding:10px}
+.lvl .num{width:34px;height:34px;flex:none;border-radius:50%;background:var(--c2);display:grid;place-items:center;font-weight:800}
+.lvl.lock{opacity:.45}
+.st{color:var(--lt);letter-spacing:2px}.st .e{color:var(--ln)}
+.tbar{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.tbar .bar{flex:1;margin:0}
+.x{width:36px;height:36px;flex:none;border-radius:50%;background:var(--c1);color:var(--mu);font-size:16px}
+.combo{min-width:34px;text-align:right;color:var(--lt);font-weight:800;font-size:14px}
+.kind{font-size:12.5px;color:var(--mu);margin-top:14px;font-weight:700}
+.q{font-size:19px;line-height:1.6;margin:6px 0 16px;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--c1);border:1.5px solid var(--ln);border-radius:14px;padding:12px 14px;font-size:17px;min-height:52px;transition:border-color .15s,background .15s}
+.let{width:28px;height:28px;flex:none;border-radius:8px;background:var(--c2);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--mu)}
+.opt.sel{border-color:var(--lt)}.opt.sel .let{background:var(--lt);color:#2a2400}
+.opt.good{border-color:var(--ok);background:#123b31}.opt.good .let{background:var(--ok);color:#03281a}
+.opt.bad{border-color:var(--no);background:#3b2126}.opt.bad .let{background:var(--no);color:#2b0a0a}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(11,34,44,0),var(--bg) 35%)}
+.foot>div{display:flex;gap:10px;max-width:488px;margin:0 auto}
+.main{flex:1;background:var(--ac);color:#fff;font-weight:800;border-radius:14px;padding:15px;font-size:17px;min-height:52px}
+.main:disabled{opacity:.35}
+.ghost{background:var(--c1);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;color:var(--tx);font-weight:600;min-height:52px}
+.inp{background:var(--c1);border:1.5px solid var(--ln);border-radius:14px;padding:14px;font-size:26px;font-weight:700;min-height:64px;text-align:center}
+.inp .ph{color:var(--mu);font-size:16px;font-weight:500}
+.inp.good{border-color:var(--ok)}.inp.bad{border-color:var(--no)}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.pad button{background:var(--c2);border-radius:12px;padding:12px 0;font-size:20px;font-weight:700;min-height:48px}
+.pad .w2{grid-column:span 2}
+.rlist{background:var(--c1);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;margin-bottom:10px;display:grid;gap:4px}
+.rlist b{color:var(--lt);margin-right:8px}
+.mrow{background:var(--c1);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.ml{margin-bottom:8px}.ml b{color:var(--mu);margin-right:6px}
+.mbtns{display:flex;gap:6px}
+.mb{flex:1;background:var(--c2);border:1.5px solid transparent;border-radius:10px;padding:9px 0;font-weight:800;color:var(--mu);min-height:44px}
+.mb.sel{border-color:var(--lt);color:var(--lt)}
+.mb.good{border-color:var(--ok);color:var(--ok)}.mb.bad{border-color:var(--no);color:var(--no)}.mb.right{border-style:dashed;border-color:var(--ok);color:var(--ok)}
+.hintc{background:var(--c2);border-left:3px solid var(--lt);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15.5px}
+.fb{margin-top:14px;border-radius:16px;padding:14px;border:1px solid;animation:pop .3s ease}
+.fb.ok{border-color:#2b7a5c;background:#0f3a2e}.fb.no{border-color:#7a3a3a;background:#2e1c22}
+.fb>b{font-size:18px}
+.trap{margin-top:10px;background:rgba(255,138,122,.1);border-radius:10px;padding:10px 12px}
+.trap span{display:block;font-size:12px;color:var(--no);font-weight:800;margin-bottom:2px}
+.sol{margin-top:10px}
+details summary{cursor:pointer;color:var(--mu);font-size:14px;margin-top:8px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.88em;margin:0 2px}
+.fr>span{line-height:1.25;padding:0 3px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor}
+.ov{border-top:1.5px solid currentColor;padding:0 2px;margin-left:1px}
+.f{background:var(--c2);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:16px}
+.tb{border-collapse:collapse;width:100%;margin:8px 0;text-align:center}.tb td{border:1px solid var(--ln);padding:6px}
+.ada{display:flex;gap:12px;align-items:flex-start;margin:14px 0}
+.av{width:44px;height:44px;flex:none;border-radius:50%;background:var(--c2);display:grid;place-items:center}
+.av svg{width:30px;height:30px}
+.bubble{background:var(--c1);border:1px solid var(--ln);border-radius:4px 16px 16px 16px;padding:10px 14px;font-size:15.5px}
+.bubble b{display:block;font-size:12.5px;color:var(--lt);margin-bottom:2px}
+.stars{font-size:46px;letter-spacing:8px;color:var(--lt);text-align:center;margin:8px 0}.stars .e{color:var(--ln)}
+.center{text-align:center}
+.stack{display:grid;gap:8px;margin-top:18px}
+input.txt{width:100%;background:var(--c1);border:1.5px solid var(--ln);border-radius:14px;padding:14px;color:var(--tx);font:inherit;font-size:18px;outline:none}
+input.txt:focus{border-color:var(--lt)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stat div{background:var(--c1);border:1px solid var(--ln);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.timer{height:8px}
+.big-n{font-size:64px;font-weight:800;text-align:center;line-height:1}
+.pop{animation:pop .3s ease}@keyframes pop{0%{transform:scale(.97);opacity:.3}100%{transform:none;opacity:1}}
+.flash-ok{animation:fok .4s}@keyframes fok{0%{box-shadow:0 0 0 0 rgba(70,211,154,.7)}100%{box-shadow:0 0 0 14px rgba(70,211,154,0)}}
+.sea{position:relative;height:90px;margin:-4px -16px 6px;overflow:hidden}
+.sea svg{position:absolute;inset:0;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div id="app"><div class="center mu" style="padding-top:40vh">Запалюємо маяки…</div></div>
+<script>
+{
+/* ---------- форматування формул ---------- */
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const sq=x=>`√<span class="ov">${x}</span>`;
+const L='АБВГД';
+
+/* ---------- зміст ---------- */
+const W=[
+{id:'w1',name:'Острів Рівноваги',topic:'Рівняння й нерівності',color:'#ffd166',
+ intro:'Тут усе тримається на балансі. Рівняння — це терези: що робиш з однією чашею, те роби й з іншою.',
+ done:'Маяк Острова Рівноваги знову світить! Рівняння тепер на твоєму боці.',
+ levels:[
+ {id:'a1',name:'Лінійні рівняння',theory:`
+  <p>Мета — залишити x самого з одного боку «=».</p>
+  <div class="f">Переносиш доданок через «=» → змінюєш його знак</div>
+  <div class="f">ax = b &nbsp;⇒&nbsp; x = ${fr('b','a')} &nbsp;(a ≠ 0)</div>
+  <div class="f">Пропорція ${fr('a','b')} = ${fr('c','d')} &nbsp;⇒&nbsp; ad = bc</div>
+  <p class="mu sm">Лайфхак НМТ: підстав відповідь у рівняння — перевірка займає 10 секунд.</p>`,
+ tasks:[
+  {t:'c',q:'Розв’яжіть рівняння 3x − 7 = 11.',o:['6',fr(4,3),'18','−6','3'],a:0,
+   h:'Перенеси −7 у праву частину — зі зміною знака.',s:'3x = 11 + 7 = 18, отже x = 18 : 3 = 6.',
+   tr:{1:'Схоже, −7 перенесли без зміни знака і вийшло 3x = 4. Через «=» знак змінюється!',2:'18 — це 3x, а не x. Залишилось поділити на 3.'}},
+  {t:'c',q:'Розв’яжіть рівняння 2(x − 3) = x + 4.',o:['10','7','−2','1','2'],a:0,
+   h:'Спершу розкрий дужки: 2 множиться на КОЖЕН доданок.',s:'2x − 6 = x + 4 ⇒ 2x − x = 4 + 6 ⇒ x = 10.',
+   tr:{1:'2(x − 3) = 2x − 6, а не 2x − 3: двійка множиться і на x, і на 3.',2:'Коли −6 переносиш праворуч, воно стає +6: x = 4 + 6.'}},
+  {t:'o',q:`Розв’яжіть рівняння ${fr('x',4)} + ${fr('x',6)} = 5.`,a:[12],
+   h:'Помнож обидві частини на 12 — це спільний знаменник 4 і 6.',s:'Множимо на 12: 3x + 2x = 60 ⇒ 5x = 60 ⇒ x = 12.',
+   wr:{10:'Схоже, дроби додали як x/10. Знаменники не додаються — зведи до спільного 12.'}},
+  {t:'c',q:`Розв’яжіть рівняння ${fr('x + 2',3)} = ${fr('x − 1',2)}.`,o:['7','−7','1','5','−1'],a:0,
+   h:'Перехресне множення: 2(x + 2) = 3(x − 1).',s:'2x + 4 = 3x − 3 ⇒ 4 + 3 = 3x − 2x ⇒ x = 7.',
+   tr:{1:'Перевір знаки при перенесенні: 4 + 3 = x, тобто x = 7.'}},
+  {t:'o',q:'При якому значенні a рівняння ax = 6 має корінь x = −2?',a:[-3],
+   h:'Підстав x = −2 у рівняння і знайди a.',s:'a · (−2) = 6 ⇒ a = 6 : (−2) = −3.',
+   wr:{3:'Знак! a · (−2) = 6 можливо лише при від’ємному a.'}}
+ ]},
+ {id:'a2',name:'Квадратні рівняння',theory:`
+  <div class="f">ax² + bx + c = 0, &nbsp; D = b² − 4ac</div>
+  <div class="f">x = ${fr('−b ± '+sq('D'),'2a')}</div>
+  <div class="f">Вієта (коли a = 1): x₁ + x₂ = −b, &nbsp; x₁ · x₂ = c</div>
+  <p>D &gt; 0 — два корені, D = 0 — один, D &lt; 0 — коренів немає.</p>
+  <p class="mu sm">Неповні рівняння розв’язуй без D: x² = k або винеси x за дужки.</p>`,
+ tasks:[
+  {t:'c',q:'Знайдіть корені рівняння x² − 5x + 6 = 0.',o:['2 і 3','−2 і −3','1 і 6','−1 і 6','5 і 6'],a:0,
+   h:'Підбери два числа: сума 5, добуток 6 (теорема Вієта).',s:'x₁ + x₂ = 5, x₁ · x₂ = 6 ⇒ x = 2 і x = 3. Перевірка: 4 − 10 + 6 = 0 ✓',
+   tr:{1:'Сума коренів дорівнює −b = −(−5) = 5 — вона додатна. Знак перед b змінюється!',2:'1 · 6 = 6, але 1 + 6 = 7, а треба 5.'}},
+  {t:'o',q:'Знайдіть добуток коренів рівняння x² − 2x − 15 = 0.',a:[-15],
+   h:'За Вієтою x₁ · x₂ = c. Але спершу переконайся, що корені є (D > 0).',s:'D = 4 + 60 = 64 > 0, корені є. x₁ · x₂ = c = −15 (самі корені: 5 і −3).',
+   wr:{15:'Добуток коренів дорівнює c разом зі знаком: c = −15.',2:'2 — це сума коренів (−b). Питають добуток.'}},
+  {t:'c',q:'Розв’яжіть рівняння x² = 49.',o:['7','−7 і 7','49','−49','коренів немає'],a:1,
+   h:'Яке число в квадраті дає 49? А яке ще?',s:'x = ±√49 = ±7, бо і 7², і (−7)² дорівнюють 49.',
+   tr:{0:'(−7)² теж дорівнює 49. Не загуби від’ємний корінь!'}},
+  {t:'c',q:'Розв’яжіть рівняння 3x² − 12x = 0.',o:['4','0 і 4','0 і −4','0 і 12','−4 і 4'],a:1,
+   h:'Винеси x за дужки.',s:'x(3x − 12) = 0 ⇒ x = 0 або 3x = 12 ⇒ x = 4.',
+   tr:{0:'Ділити обидві частини на x не можна — так губиться корінь x = 0. Виноси x за дужки.'}},
+  {t:'o',q:'Скільки коренів має рівняння x² + 4x + 5 = 0?',a:[0],
+   h:'Порахуй дискримінант.',s:'D = 16 − 20 = −4 &lt; 0 ⇒ коренів немає. Відповідь: 0.',
+   wr:{2:'Перевір дискримінант: D = 4² − 4·1·5 = −4. Він від’ємний.'}}
+ ]},
+ {id:'a3',name:'Нерівності',theory:`
+  <div class="f">Множиш чи ділиш на від’ємне число → знак нерівності перевертається</div>
+  <div class="f">−2x &gt; 6 &nbsp;⇒&nbsp; x &lt; −3</div>
+  <p>Квадратна нерівність: знайди корені, уяви параболу і подивись, де вона вище чи нижче осі.</p>
+  <div class="f">( ) — кінець не входить, &nbsp; [ ] — входить</div>`,
+ tasks:[
+  {t:'c',q:'Розв’яжіть нерівність −2x > 8.',o:['x > −4','x &lt; −4','x > 4','x &lt; 4','x > −16'],a:1,
+   h:'На що ділимо? Яке це число — додатне чи від’ємне?',s:'Ділимо на −2 (від’ємне) і перевертаємо знак: x &lt; −4.',
+   tr:{0:'Ділимо на −2 — від’ємне число, тому «>» стає «&lt;».',4:'Ділимо, а не множимо: 8 : (−2) = −4.'}},
+  {t:'c',q:'Розв’яжіть нерівність x² − 9 &lt; 0.',o:['(−∞; 3)','(−3; 3)','(−∞; −3) ∪ (3; +∞)','(3; +∞)','[−3; 3]'],a:1,
+   h:'Корені ±3. Парабола гілками вгору — де вона нижче нуля?',s:'x² &lt; 9 ⇒ −3 &lt; x &lt; 3. Парабола нижче осі між коренями.',
+   tr:{4:'Нерівність строга (&lt;), тому −3 і 3 не входять: дужки круглі.',2:'Це розв’язок x² − 9 > 0. Парабола гілками вгору нижче осі — між коренями.',0:'Числа менші за −3, наприклад −5, не підходять: 25 − 9 > 0.'}},
+  {t:'o',q:'Знайдіть найменший цілий розв’язок нерівності 3x − 5 ≥ 7.',a:[4],
+   h:'Розв’яжи як рівняння, але зі знаком ≥.',s:'3x ≥ 12 ⇒ x ≥ 4. Найменше ціле — 4 (воно входить, бо знак ≥).',
+   wr:{5:'Знак ≥ означає, що 4 теж підходить: 3·4 − 5 = 7 ≥ 7 ✓'}},
+  {t:'o',q:'Скільки цілих розв’язків має нерівність x² − x − 6 ≤ 0?',a:[6],
+   h:'Знайди корені x² − x − 6 = 0 і порахуй цілі числа між ними включно.',s:'Корені −2 і 3. Розв’язок [−2; 3]: −2, −1, 0, 1, 2, 3 — шість чисел.',
+   wr:{4:'Знак ≤ — кінці −2 і 3 теж входять.',5:'Не забудь нуль: −2, −1, 0, 1, 2, 3.'}},
+  {t:'m',q:'Установіть відповідність між нерівністю (1–3) та множиною її розв’язків (А–Д).',
+   l:['x² > 0','x² ≤ 0','x² + 1 &lt; 0'],r:['∅ (розв’язків немає)','{0}','(−∞; 0) ∪ (0; +∞)','(−∞; +∞)','[0; +∞)'],a:[2,1,0],
+   h:'Квадрат числа завжди ≥ 0. Коли він дорівнює нулю?',
+   s:'1) x² > 0 для всіх x, крім 0 → В. 2) x² ≤ 0 лише при x = 0 → Б. 3) x² + 1 ≥ 1 завжди, тож розв’язків немає → А.'}
+ ]}
+]},
+{id:'w2',name:'Острів Хвиль',topic:'Функції, степені, тригонометрія',color:'#5fd4e6',
+ intro:'Острів Хвиль живе ритмом графіків. Кожна функція тут — хвиля, яку можна прочитати, якщо знати кілька знаків.',
+ done:'Маяк Острова Хвиль світить! Графіки більше не таємниця.',
+ levels:[
+ {id:'b1',name:'Графіки функцій',theory:`
+  <div class="f">y = kx + b: &nbsp;b — де графік перетинає Oy, &nbsp;k — нахил</div>
+  <div class="f">Парабола y = ax² + bx + c: &nbsp;вершина x₀ = ${fr('−b','2a')}</div>
+  <div class="f">a &gt; 0 — гілки вгору, у вершині найменше значення</div>
+  <p class="mu sm">Точка лежить на графіку, якщо після підстановки її x виходить саме її y.</p>`,
+ tasks:[
+  {t:'c',q:'У якій точці графік функції y = 2x − 3 перетинає вісь Oy?',o:['(0; −3)','(−3; 0)','(0; 2)','(1,5; 0)','(0; 3)'],a:0,
+   h:'На осі Oy x = 0.',s:'x = 0 ⇒ y = 2·0 − 3 = −3. Точка (0; −3).',
+   tr:{3:'(1,5; 0) — це перетин з віссю Ox. На осі Oy x = 0.',1:'На осі Oy першою координатою є x = 0: (0; y).'}},
+  {t:'o',q:'Знайдіть абсцису вершини параболи y = x² − 6x + 1.',a:[3],
+   h:'x₀ = −b / (2a).',s:'x₀ = −(−6) / (2·1) = 6 / 2 = 3.',
+   wr:{'-3':'b = −6, тому −b = +6, і x₀ = 6 / 2 = 3.'}},
+  {t:'c',q:'Знайдіть найменше значення функції y = x² − 4x + 7.',o:['3','2','7','−3','4'],a:0,
+   h:'Знайди вершину й підстав її x у функцію.',s:'x₀ = 4/2 = 2; y(2) = 4 − 8 + 7 = 3.',
+   tr:{1:'2 — це x вершини (де досягається мінімум), а питають саме значення y.',2:'7 — значення при x = 0, але мінімум у вершині.'}},
+  {t:'c',q:'Графіку якої функції належить точка A(2; 5)?',o:['y = 3x − 1','y = 2x + 3','y = x² + 2','y = 5x','y = x − 3'],a:0,
+   h:'Підстав x = 2 у кожну функцію.',s:'y = 3·2 − 1 = 5 ✓. Інші дають 7, 6, 10, −1.'},
+  {t:'o',q:'f(x) = 3x² − x. Знайдіть f(−2).',a:[14],
+   h:'Обережно зі знаками: (−2)² = 4, а −(−2) = +2.',s:'3·4 − (−2) = 12 + 2 = 14.',
+   wr:{10:'−(−2) = +2, а не −2. Мінус на мінус дає плюс: 12 + 2.','-10':'(−2)² = +4: квадрат завжди невід’ємний.'}}
+ ]},
+ {id:'b2',name:'Степені, корені, логарифми',theory:`
+  <div class="f">aᵐ · aⁿ = aᵐ⁺ⁿ, &nbsp; (aᵐ)ⁿ = aᵐⁿ, &nbsp; a⁻ⁿ = ${fr(1,'aⁿ')}</div>
+  <div class="f">${sq('ab')} = ${sq('a')} · ${sq('b')}, &nbsp; але ${sq('a − b')} ≠ ${sq('a')} − ${sq('b')}</div>
+  <div class="f">log<sub>a</sub> b = c &nbsp;⇔&nbsp; aᶜ = b</div>
+  <div class="f">log<sub>a</sub> x ± log<sub>a</sub> y = log<sub>a</sub> (xy) або log<sub>a</sub> (x : y)</div>
+  <p class="mu sm">Логарифм відповідає на питання: «у який степінь піднести a, щоб отримати b?»</p>`,
+ tasks:[
+  {t:'c',q:'Спростіть вираз 2³ · 2⁴.',o:['2⁷','2¹²','4⁷','4¹²','2¹'],a:0,
+   h:'Основи однакові — що робимо з показниками?',s:'2³ · 2⁴ = 2³⁺⁴ = 2⁷.',
+   tr:{1:'При множенні степенів з однаковою основою показники додаються, а не множаться.',2:'Основа не змінюється: 2 залишається 2.'}},
+  {t:'o',q:'Обчисліть log<sub>2</sub> 32.',a:[5],h:'2 у якому степені дає 32?',s:'2⁵ = 32, тому log₂ 32 = 5.',
+   wr:{16:'Логарифм — це показник степеня, а не частка 32 : 2.'}},
+  {t:'o',q:'Обчисліть log<sub>3</sub> 18 − log<sub>3</sub> 2.',a:[2],h:'Різниця логарифмів з однаковою основою — логарифм частки.',s:'log₃(18 : 2) = log₃ 9 = 2, бо 3² = 9.'},
+  {t:'c',q:`Спростіть вираз ${sq(50)} − ${sq(8)}.`,o:[sq(42),'3'+sq(2),'7'+sq(2),'2'+sq(2),'42'],a:1,
+   h:'50 = 25 · 2, а 8 = 4 · 2. Винеси множники з-під кореня.',s:`${sq(50)} = 5${sq(2)}, ${sq(8)} = 2${sq(2)}; 5${sq(2)} − 2${sq(2)} = 3${sq(2)}.`,
+   tr:{0:'Корінь з різниці ≠ різниця коренів. Спершу винеси множники з-під кореня.',2:'Тут віднімання: 5√2 − 2√2, а не додавання.'}},
+  {t:'o',q:'Розв’яжіть рівняння 2<sup>x + 1</sup> = 16.',a:[3],h:'16 — це 2 в якому степені?',s:'16 = 2⁴ ⇒ x + 1 = 4 ⇒ x = 3.',
+   wr:{4:'4 — це x + 1. Знайди сам x.',7:'Показники порівнюємо зі степенем двійки: 16 = 2⁴, а не 16 : 2.'}}
+ ]},
+ {id:'b3',name:'Тригонометрія',theory:`
+  <div class="f">sin²α + cos²α = 1, &nbsp; π рад = 180°</div>
+  <table class="tb"><tr><td></td><td>30°</td><td>45°</td><td>60°</td></tr>
+  <tr><td>sin</td><td>${fr(1,2)}</td><td>${fr(sq(2),2)}</td><td>${fr(sq(3),2)}</td></tr>
+  <tr><td>cos</td><td>${fr(sq(3),2)}</td><td>${fr(sq(2),2)}</td><td>${fr(1,2)}</td></tr>
+  <tr><td>tg</td><td>${fr(sq(3),3)}</td><td>1</td><td>${sq(3)}</td></tr></table>
+  <p class="mu sm">Для гострого кута (I чверть) усі функції додатні.</p>`,
+ tasks:[
+  {t:'c',q:'Обчисліть sin 30° + cos 60°.',o:['1',fr(1,2),sq(3),'0',fr(sq(3),2)],a:0,
+   h:'Обидва значення є в таблиці — і вони однакові.',s:'sin 30° = ½, cos 60° = ½, тож ½ + ½ = 1.'},
+  {t:'c',q:`Переведіть ${fr('3π',4)} радіан у градуси.`,o:['135°','45°','270°','120°','540°'],a:0,
+   h:'Заміни π на 180°.',s:'3 · 180° / 4 = 540° / 4 = 135°.',
+   tr:{4:'540° — це лише чисельник 3·180°. Треба ще поділити на 4.',1:'45° — це π/4. А тут три такі частини.'}},
+  {t:'o',q:'Обчисліть sin²17° + cos²17° + 4.',a:[5],h:'Основна тригонометрична тотожність.',s:'sin²17° + cos²17° = 1 для будь-якого кута, тому 1 + 4 = 5.'},
+  {t:'c',q:'cos α = 0,6, кут α гострий. Знайдіть sin α.',o:['0,4','0,8','0,64','−0,8','1,6'],a:1,
+   h:'sin²α = 1 − cos²α.',s:'sin²α = 1 − 0,36 = 0,64 ⇒ sin α = 0,8 (кут гострий, тому додатний).',
+   tr:{0:'1 − 0,6 — пастка: тотожність про КВАДРАТИ. sin²α = 1 − 0,36.',3:'Кут гострий (I чверть) — синус додатний.',2:'0,64 — це sin²α. Добудь корінь.'}},
+  {t:'o',q:'Обчисліть tg 45° · cos 0° + sin 90°.',a:[2],h:'tg 45° = 1, cos 0° = 1, sin 90° = 1.',s:'1 · 1 + 1 = 2.',
+   wr:{1:'cos 0° = 1 (а не 0) і sin 90° = 1.'}}
+ ]}
+]},
+{id:'w3',name:'Острів Форм',topic:'Геометрія',color:'#b9a6ff',
+ intro:'Вітер обточив скелі цього острова в трикутники, кола й куби. Їхні таємниці вміщаються в кілька формул.',
+ done:'Маяк Острова Форм світить! Геометрія склалася в цілісну картину.',
+ levels:[
+ {id:'c1',name:'Трикутники',theory:`
+  <div class="f">Сума кутів трикутника = 180°</div>
+  <div class="f">Піфагор: c² = a² + b² &nbsp;(c — гіпотенуза)</div>
+  <div class="f">S = ${fr(1,2)} · a · h, &nbsp; прямокутний: S = ${fr(1,2)} · a · b</div>
+  <p class="mu sm">Піфагорові трійки, які варто впізнавати з першого погляду: 3-4-5, 6-8-10, 5-12-13.</p>`,
+ tasks:[
+  {t:'o',q:'Катети прямокутного трикутника дорівнюють 6 і 8. Знайдіть гіпотенузу.',a:[10],h:'c² = 6² + 8².',s:'c² = 36 + 64 = 100 ⇒ c = 10. Це трійка 6-8-10.',
+   wr:{14:'Сторони не додаються напряму — додаються їхні квадрати.',100:'100 — це c². Добудь корінь.'}},
+  {t:'c',q:'Два кути трикутника дорівнюють 50° і 70°. Знайдіть третій кут.',o:['60°','120°','70°','50°','240°'],a:0,
+   h:'Сума кутів = 180°.',s:'180° − 50° − 70° = 60°.',tr:{1:'120° — це сума двох відомих кутів. Відніми її від 180°.'}},
+  {t:'o',q:'Знайдіть площу прямокутного трикутника з катетами 5 і 12.',a:[30],h:'S = ½ · a · b.',s:'½ · 5 · 12 = 30.',
+   wr:{60:'Не забудь ½: площа трикутника — половина прямокутника.'}},
+  {t:'c',q:'Гіпотенуза прямокутного трикутника дорівнює 13, один з катетів — 5. Знайдіть інший катет.',o:['12','8',sq(194),'18','144'],a:0,
+   h:'b² = c² − a².',s:'b² = 169 − 25 = 144 ⇒ b = 12.',
+   tr:{1:'Віднімаються квадрати, а не самі довжини: 13² − 5².',2:'Так було б, якби 13 і 5 були катетами. Але 13 — гіпотенуза.',4:'144 — це квадрат катета. Добудь корінь.'}},
+  {t:'c',q:'У рівнобедреному трикутнику кут при основі дорівнює 40°. Знайдіть кут при вершині.',o:['100°','40°','140°','80°','50°'],a:0,
+   h:'Кути при основі рівнобедреного трикутника рівні.',s:'180° − 2 · 40° = 100°.',
+   tr:{3:'80° — це сума двох кутів при основі. Кут при вершині = 180° − 80°.',2:'Кут при основі один раз відняли: два кути при основі по 40°.'}}
+ ]},
+ {id:'c2',name:'Чотирикутники й коло',theory:`
+  <div class="f">Прямокутник S = ab, &nbsp; паралелограм S = a · h</div>
+  <div class="f">Трапеція S = ${fr('a + b',2)} · h</div>
+  <div class="f">Ромб S = ${fr('d₁ · d₂',2)}; діагоналі перпендикулярні й діляться навпіл</div>
+  <div class="f">Коло: C = 2πR, &nbsp; круг: S = πR²</div>
+  <div class="f">Вписаний кут = половина центрального на ту саму дугу</div>`,
+ tasks:[
+  {t:'o',q:'Основи трапеції дорівнюють 6 і 10, висота — 4. Знайдіть площу трапеції.',a:[32],h:'Півсума основ, помножена на висоту.',s:'(6 + 10) / 2 · 4 = 8 · 4 = 32.',
+   wr:{64:'Не забудь поділити суму основ на 2.'}},
+  {t:'c',q:'Знайдіть площу круга радіуса 3.',o:['9π','6π','3π','18π','36π'],a:0,h:'S = πR².',s:'π · 3² = 9π.',
+   tr:{1:'6π — це довжина кола (2πR), а не площа.',4:'36π — це ніби радіус 6. Тут 3 — радіус, а не діаметр.'}},
+  {t:'o',q:'Центральний кут дорівнює 110°. Знайдіть вписаний кут, що спирається на ту саму дугу (у градусах).',a:[55],h:'Вписаний кут удвічі менший за центральний.',s:'110° : 2 = 55°.',
+   wr:{220:'Навпаки: вписаний кут удвічі МЕНШИЙ за центральний.'}},
+  {t:'c',q:'Діагоналі ромба дорівнюють 6 і 8. Знайдіть сторону ромба.',o:['5','7','10','14','24'],a:0,
+   h:'Половинки діагоналей — катети прямокутного трикутника, сторона — гіпотенуза.',s:'Половинки діагоналей 3 і 4 ⇒ сторона √(9 + 16) = 5.',
+   tr:{4:'24 — це площа ромба (6·8/2), а питають сторону.',2:'Діагоналі діляться навпіл: катети 3 і 4, а не 6 і 8.'}},
+  {t:'o',q:'Периметр квадрата дорівнює 20. Знайдіть його площу.',a:[25],h:'Спершу знайди сторону.',s:'Сторона 20 : 4 = 5, площа 5² = 25.',
+   wr:{400:'20 — це периметр, а не сторона. Сторона = 20 : 4.',100:'Сторона дорівнює 5, площа 5 · 5 = 25.'}}
+ ]},
+ {id:'c3',name:'Стереометрія',theory:`
+  <div class="f">Куб: V = a³, &nbsp; S<sub>пов</sub> = 6a²</div>
+  <div class="f">Прямокутний паралелепіпед: V = abc, &nbsp; d² = a² + b² + c²</div>
+  <div class="f">Циліндр: V = πR²h</div>
+  <div class="f">Конус: V = ${fr(1,3)}πR²h, &nbsp; куля: V = ${fr(4,3)}πR³</div>
+  <p class="mu sm">Конус — це рівно третина циліндра з такою самою основою й висотою.</p>`,
+ tasks:[
+  {t:'o',q:'Знайдіть об’єм куба з ребром 3.',a:[27],h:'V = a³.',s:'3³ = 3 · 3 · 3 = 27.',wr:{9:'9 — це площа однієї грані (a²). Об’єм — a³.'}},
+  {t:'c',q:'Радіус основи циліндра дорівнює 2, висота — 5. Знайдіть об’єм циліндра.',o:['20π','10π','40π',fr('20π',3),'100π'],a:0,
+   h:'V = πR²h.',s:'π · 2² · 5 = 20π.',
+   tr:{3:'Ділення на 3 — це формула конуса. У циліндра V = πR²h.',1:'Радіус треба піднести до квадрата: R² = 4.'}},
+  {t:'o',q:'Знайдіть площу поверхні куба з ребром 4.',a:[96],h:'У куба 6 однакових квадратних граней.',s:'6 · 4² = 6 · 16 = 96.',
+   wr:{64:'64 — це об’єм (4³). Площа поверхні — 6 граней по 16.',16:'16 — площа однієї грані, а граней шість.'}},
+  {t:'c',q:'Радіус основи конуса дорівнює 3, висота — 4. Знайдіть об’єм конуса.',o:['12π','36π','15π','4π','48π'],a:0,
+   h:'V = ⅓πR²h.',s:'⅓ · π · 9 · 4 = 12π.',tr:{1:'Забули ⅓: 36π — це об’єм циліндра з такими розмірами.'}},
+  {t:'o',q:'Виміри прямокутного паралелепіпеда дорівнюють 2, 3 і 6. Знайдіть його діагональ.',a:[7],h:'d² = a² + b² + c².',s:'d² = 4 + 9 + 36 = 49 ⇒ d = 7.',
+   wr:{11:'Додаються квадрати вимірів, а потім береться корінь.',49:'49 — це d². Добудь корінь.'}}
+ ]}
+]},
+{id:'w4',name:'Острів Ринку',topic:'Задачі з життя',color:'#7ee08a',
+ intro:'Найжвавіший острів: ціни, швидкості, шанси. Математика, якою люди користуються щодня — і яка дає легкі бали на НМТ.',
+ done:'Маяк Острова Ринку світить! Задачі з життя тепер — твої легкі бали.',
+ levels:[
+ {id:'d1',name:'Відсотки',theory:`
+  <div class="f">p% від a = a · ${fr('p',100)}</div>
+  <div class="f">Збільшити на p% → помножити на (1 + ${fr('p',100)})</div>
+  <div class="f">Зменшити на p% → помножити на (1 − ${fr('p',100)})</div>
+  <p>Кілька змін поспіль — множники перемножуються.</p>
+  <div class="f">Складні відсотки: A = A₀ · (1 + ${fr('p',100)})ⁿ</div>`,
+ tasks:[
+  {t:'o',q:'Знайдіть 15% від 240.',a:[36],h:'Помнож 240 на 0,15.',s:'240 · 0,15 = 36.',wr:{16:'Це 240 : 15. Відсоток — це сота частина: 240 · 15 / 100.'}},
+  {t:'c',q:'Ціна товару 800 грн зросла на 25%. Якою стала ціна?',o:['1000 грн','825 грн','200 грн','600 грн','1025 грн'],a:0,
+   h:'Помнож на 1,25.',s:'800 · 1,25 = 1000 грн.',
+   tr:{1:'Додали 25 гривень, а треба 25% від 800, тобто 200 грн.',2:'200 грн — це саме підвищення, а не нова ціна.',3:'600 — ціна після ЗНИЖЕННЯ на 25%.'}},
+  {t:'c',q:'Ціну знизили на 20%, а потім підвищили на 20%. Як змінилася ціна порівняно з початковою?',o:['не змінилася','знизилася на 4%','зросла на 4%','знизилася на 40%','зросла на 40%'],a:1,
+   h:'Візьми ціну 100 грн і порахуй крок за кроком.',s:'100 → 80 → 80 · 1,2 = 96. Ціна знизилася на 4%.',
+   tr:{0:'Найпопулярніша пастка! Другі 20% рахуються від уже меншої ціни: 0,8 · 1,2 = 0,96.'}},
+  {t:'o',q:'Сукня коштувала 1200 грн, а тепер коштує 900 грн. На скільки відсотків знизили ціну?',a:[25],
+   h:'Знижку в гривнях поділи на ПОЧАТКОВУ ціну.',s:'1200 − 900 = 300; 300 / 1200 = 0,25 = 25%.',
+   wr:{33.33:'Ділили на нову ціну (900). Відсоток рахують від початкової — 1200.',300:'300 грн — це знижка в гривнях. Переведи у відсотки від 1200.'}},
+  {t:'o',q:'На депозит поклали 10 000 грн під 10% річних; відсотки щороку нараховуються на накопичену суму. Скільки гривень буде на рахунку через 2 роки?',a:[12100],
+   h:'Двічі помнож на 1,1.',s:'10 000 · 1,1 = 11 000; 11 000 · 1,1 = 12 100 грн.',
+   wr:{12000:'Це прості відсотки. Тут другого року 10% нараховуються вже на 11 000.'}}
+ ]},
+ {id:'d2',name:'Рух і робота',theory:`
+  <div class="f">s = v · t</div>
+  <div class="f">Назустріч — швидкості додаються, навздогін — віднімаються</div>
+  <div class="f">За течією: v + v<sub>теч</sub>, &nbsp; проти течії: v − v<sub>теч</sub></div>
+  <div class="f">Продуктивність = ${fr('робота','час')}, &nbsp; уся робота = 1</div>
+  <p class="mu sm">Працюють разом → продуктивності додаються.</p>`,
+ tasks:[
+  {t:'o',q:'Автомобіль їхав 2,5 год зі швидкістю 80 км/год. Яку відстань (у км) він проїхав?',a:[200],h:'s = v · t.',s:'80 · 2,5 = 200 км.'},
+  {t:'o',q:'Перша труба наповнює басейн за 6 год, друга — за 3 год. За скільки годин наповнять басейн обидві труби разом?',a:[2],
+   h:'За 1 год перша наповнює 1/6 басейну, друга — 1/3.',s:'1/6 + 1/3 = 1/2 басейну за годину ⇒ увесь басейн за 2 год.',
+   wr:{4.5:'Середнє 6 і 3 — пастка! Разом труби працюють швидше за кожну окремо.',9:'Час не додається — додаються продуктивності.'}},
+  {t:'c',q:'Власна швидкість катера 18 км/год, швидкість течії 2 км/год. Яку відстань пройде катер за 3 год за течією?',o:['60 км','48 км','54 км','20 км','66 км'],a:0,
+   h:'Швидкість за течією = 18 + 2.',s:'(18 + 2) · 3 = 60 км.',
+   tr:{1:'48 км — це рух проти течії (16 км/год). За течією швидкості додаються.',2:'54 км — без урахування течії.'}},
+  {t:'o',q:'З двох міст, відстань між якими 90 км, одночасно назустріч одне одному вирушили два велосипедисти зі швидкостями 20 і 25 км/год. Через скільки годин вони зустрінуться?',a:[2],
+   h:'Рух назустріч: швидкість зближення = сума швидкостей.',s:'90 : (20 + 25) = 90 : 45 = 2 год.',
+   wr:{18:'Рух назустріч — швидкості додаються, а не віднімаються: 20 + 25.'}},
+  {t:'c',q:'3 робітники виконують роботу за 12 днів. За скільки днів цю роботу виконають 4 робітники з такою самою продуктивністю?',o:['9','16','13','11','8'],a:0,
+   h:'Порахуй «людино-дні»: 3 · 12.',s:'3 · 12 = 36 людино-днів; 36 : 4 = 9 днів.',
+   tr:{1:'Більше робітників — менше днів! Це обернена пропорційність, а не пряма.'}}
+ ]},
+ {id:'d3',name:'Ймовірність і статистика',theory:`
+  <div class="f">P = ${fr('сприятливі','усі можливі')}</div>
+  <div class="f">Середнє = ${fr('сума','кількість')}</div>
+  <div class="f">Медіана — число посередині ВПОРЯДКОВАНОГО ряду</div>
+  <div class="f">Мода — число, що трапляється найчастіше</div>
+  <div class="f">Обрати k з n (порядок неважливий): C<sub>n</sub><sup>k</sup> = ${fr('n!','k! · (n − k)!')}</div>`,
+ tasks:[
+  {t:'c',q:'Яка ймовірність того, що на гральному кубику випаде парне число?',o:[fr(1,2),fr(1,3),fr(1,6),fr(2,3),fr(5,6)],a:0,
+   h:'Скільки на кубику парних граней?',s:'Сприятливі: 2, 4, 6 — три з шести. P = 3/6 = 1/2.',tr:{2:'Парних граней три: 2, 4, 6. Отже 3 з 6.'}},
+  {t:'o',q:'Знайдіть середнє арифметичне чисел 4, 7, 9, 12, 8.',a:[8],h:'Сума, поділена на кількість.',s:'(4 + 7 + 9 + 12 + 8) : 5 = 40 : 5 = 8.',
+   wr:{9:'9 — це число посередині запису, а не середнє. Додай усі й поділи на 5.'}},
+  {t:'c',q:'Знайдіть медіану вибірки: 3, 9, 1, 7, 5.',o:['5','1','7','9','4'],a:0,
+   h:'Спершу впорядкуй числа за зростанням.',s:'1, 3, 5, 7, 9 — посередині 5.',tr:{1:'1 стоїть посередині запису, але ряд не впорядкований! Спершу сортуємо.'}},
+  {t:'o',q:'У коробці 5 червоних і 15 синіх кульок. Яка ймовірність навмання витягти червону? (Відповідь запиши десятковим дробом.)',a:[0.25],
+   h:'Скільки всього кульок у коробці?',s:'Усього 5 + 15 = 20, червоних 5: P = 5/20 = 0,25.',
+   wr:{0.33:'5/15 — це червоні до синіх. Ділити треба на ВСІ кульки: 20.'}},
+  {t:'o',q:'Скількома способами можна обрати двох чергових з 5 учнів?',a:[10],h:'Порядок не важливий: C₅² = (5 · 4) / 2.',s:'C₅² = (5 · 4) / (1 · 2) = 10.',
+   wr:{20:'20 — з урахуванням порядку. Але пара «Аня і Богдан» = «Богдан і Аня», тож ділимо на 2.'}},
+  {t:'m',q:'Дано вибірку 2, 2, 3, 5, 8. Установіть відповідність між характеристикою (1–3) та її значенням (А–Д).',
+   l:['мода','медіана','середнє арифметичне'],r:['2','3','4','5','8'],a:[0,1,2],
+   h:'Мода — найчастіше, медіана — посередині, середнє — сума : 5.',
+   s:'Мода 2 (трапляється двічі) → А. Медіана 3 (посередині) → Б. Середнє (2 + 2 + 3 + 5 + 8) : 5 = 20 : 5 = 4 → В.'}
+ ]}
+]}
+];
+
+/* ---------- індекси ---------- */
+const T={},LV={};
+W.forEach((w,wi)=>w.levels.forEach((l,li)=>{l.w=wi;l.i=li;LV[l.id]=l;l.tasks.forEach((t,ti)=>{t.id=l.id+'_'+ti;t.lv=l.id;T[t.id]=t})}));
+const TOTAL=Object.keys(T).length;
+const KIND={c:'Оберіть одну правильну відповідь',o:'Впишіть відповідь',m:'Установіть відповідність'};
+
+/* ---------- стан і збереження ---------- */
+const KEY='mayaky_v1';
+const DEF={v:1,name:'Аня',xp:0,streak:0,bestStreak:0,last:'',lv:{},solved:{},srs:{},sprint:0,upd:0,intro:false};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S=(()=>{try{const s=localStorage.getItem(KEY);if(s)return Object.assign(clone(DEF),JSON.parse(s))}catch(e){}return clone(DEF)})();
+let saveT;
+function save(){S.upd=Date.now();const str=JSON.stringify(S);try{localStorage.setItem(KEY,str)}catch(e){}clearTimeout(saveT);saveT=setTimeout(()=>cloudSave(str),700)}
+
+/* ---------- Telegram ---------- */
+let tg=null,backFn=null;
+function setBack(fn){backFn=fn||null;if(!tg)return;try{fn?tg.BackButton.show():tg.BackButton.hide()}catch(e){}}
+function hap(t){try{tg&&tg.HapticFeedback.notificationOccurred(t)}catch(e){}}
+function tick(){try{tg&&tg.HapticFeedback.selectionChanged()}catch(e){}}
+function cs(){try{return tg&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9')?tg.CloudStorage:null}catch(e){return null}}
+function cloudSave(str){const c=cs();if(!c)return;try{const parts=str.match(/[\s\S]{1,3800}/g)||[];parts.forEach((p,i)=>c.setItem('s'+i,p));c.setItem('sn',String(parts.length))}catch(e){}}
+function cloudLoad(cb){const c=cs();if(!c)return cb(null);try{c.getItem('sn',(e,n)=>{if(e||!n)return cb(null);const keys=Array.from({length:+n},(_,i)=>'s'+i);c.getItems(keys,(e2,v)=>{if(e2||!v)return cb(null);try{cb(JSON.parse(keys.map(k=>v[k]||'').join('')))}catch(x){cb(null)}})})}catch(e){cb(null)}}
+function initTG(){const w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.platform||w.platform==='unknown')return;tg=w;
+ try{tg.ready();tg.expand()}catch(e){}
+ try{tg.setHeaderColor('#0b222c');tg.setBackgroundColor('#0b222c')}catch(e){}
+ try{tg.BackButton.onClick(()=>backFn&&backFn())}catch(e){}
+ try{if(tg.disableVerticalSwipes)tg.disableVerticalSwipes()}catch(e){}
+ cloudLoad(c=>{if(c&&c.upd>S.upd){S=Object.assign(clone(DEF),c);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}home()}});
+ setBack(backFn);
+}
+(function(){const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';s.onload=initTG;document.head.appendChild(s)})();
+
+/* ---------- утиліти ---------- */
+const $app=document.getElementById('app');
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ds(new Date());
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return ds(new Date(y,m-1,d+n))};
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+const fmt=a=>String(a).replace('.',',').replace('-','−');
+function view(html,back){$app.innerHTML=html;window.scrollTo(0,0);setBack(back)}
+const stars=n=>[0,1,2].map(i=>i<n?'★':'<span class="e">★</span>').join('');
+const lvStars=id=>(S.lv[id]&&S.lv[id].stars)||0;
+const unlocked=l=>l.i===0||lvStars(W[l.w].levels[l.i-1].id)>0;
+const wFrac=w=>w.levels.filter(l=>lvStars(l.id)).length/w.levels.length;
+const worldDone=w=>wFrac(w)===1;
+const curStreak=()=>(S.last===today()||S.last===addDays(today(),-1))?S.streak:0;
+const dueList=()=>Object.keys(S.srs).filter(id=>T[id]&&S.srs[id].d<=today());
+function markDay(){const t=today();if(S.last===t)return;S.streak=S.last===addDays(t,-1)?S.streak+1:1;S.bestStreak=Math.max(S.bestStreak,S.streak);S.last=t}
+
+/* інтервальне повторення: 1 → 3 → 7 → 14 → 30 днів */
+const IV=[1,3,7,14,30];
+function srsWrong(id){S.srs[id]={b:0,d:addDays(today(),1)}}
+function srsRight(id){const r=S.srs[id];if(!r||r.d>today())return;const b=r.b+1;if(b>=IV.length){delete S.srs[id];return}S.srs[id]={b,d:addDays(today(),IV[b])}}
+
+/* ---------- графіка ---------- */
+function lh(frac,c){const on=frac>0,full=frac===1;
+ return `<svg viewBox="0 0 40 58" class="lh" aria-hidden="true">
+ ${on?`<circle cx="20" cy="13" r="${8+frac*9}" fill="${full?'#fff3c4':c}" opacity="${.15+frac*.25}"/>`:''}
+ <path d="M13 56 L16.5 22 H23.5 L27 56 Z" fill="${on?'#f4f7f8':'#2c5566'}"/>
+ <path d="M15.6 31 H24.4 L24.9 36 H15.1 Z M14.6 41 H25.4 L25.9 46 H14.1 Z" fill="${on?'#ff5a4e':'#1d4150'}"/>
+ <rect x="15" y="10" width="10" height="12" rx="2" fill="${full?'#fff3c4':on?c:'#1d4150'}"/>
+ <path d="M13 10 L20 3.5 L27 10 Z" fill="${on?'#ff5a4e':'#2c5566'}"/>
+ <rect x="12" y="21" width="16" height="2.5" rx="1" fill="${on?'#f4f7f8':'#2c5566'}"/></svg>`}
+const owl=`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 10 L9 4 L13 8 H19 L23 4 L26 10 V22 Q26 29 16 29 Q6 29 6 22 Z" fill="#c9a47a"/><circle cx="11.5" cy="14" r="4.2" fill="#fff3c4"/><circle cx="20.5" cy="14" r="4.2" fill="#fff3c4"/><circle cx="11.5" cy="14" r="1.8" fill="#0b222c"/><circle cx="20.5" cy="14" r="1.8" fill="#0b222c"/><path d="M14.5 18 L16 21 L17.5 18 Z" fill="#ff8a4e"/><path d="M10 23 Q16 27 22 23" stroke="#a9845c" stroke-width="1.4" fill="none"/></svg>`;
+const ada=txt=>`<div class="ada"><div class="av">${owl}</div><div class="bubble"><b>Ада, доглядачка маяків</b>${txt}</div></div>`;
+const sea=`<div class="sea"><svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 Q50 38 100 50 T200 50 T300 50 T400 50 V90 H0Z" fill="#123543"/><path d="M0 62 Q50 52 100 62 T200 62 T300 62 T400 62 V90 H0Z" fill="#0f2d39"/><path d="M0 74 Q50 66 100 74 T200 74 T300 74 T400 74 V90 H0Z" fill="#0b222c"/></svg></div>`;
+
+/* ---------- екрани ---------- */
+function intro(){
+ view(`<div style="padding-top:6vh">
+  <div class="lights">${W.map(w=>lh(0,w.color)).join('')}</div>${sea}
+  <div class="h1 center">Архіпелаг у тумані</div>
+  ${ada('Аню, привіт! Я так на тебе чекала. Туман накрив наш архіпелаг, і всі чотири маяки згасли. Кожна задача, яку ти розв’яжеш, — це іскра світла. Назбираємо достатньо — і кораблі знову знайдуть дорогу. А заразом ти будеш готова до НМТ.')}
+  <div class="stack"><button class="main" id="go">Запалити перший маяк</button></div></div>`);
+ document.getElementById('go').onclick=()=>{S.intro=true;save();home()};
+}
+
+function home(){
+ if(!S.intro)return intro();
+ const st=curStreak(),due=dueList().length,sparks=Object.keys(S.solved).filter(k=>T[k]).length,lit=W.filter(worldDone).length;
+ view(`<div class="top"><div><div class="mu sm">Привіт,</div><div class="h1">Аню</div></div>
+  <div class="chips"><span class="chip ${st?'on':''}" title="Днів поспіль">🔥 ${st}</span><span class="chip" title="Досвід">✦ ${S.xp}</span></div></div>
+  <div class="card hero"><div class="lights">${W.map(w=>lh(wFrac(w),w.color)).join('')}</div>
+   <div class="sm mu">Маяків запалено: ${lit} з 4 · іскор: ${sparks} з ${TOTAL}</div>
+   <div class="bar"><i style="width:${sparks/TOTAL*100}%"></i></div></div>
+  <button class="big" id="daily"><div><b>П’ятихвилинка</b><div class="sm">${due?`${due} ${plural(due,'задача чекає','задачі чекають','задач чекають')} на повторення`:'5 задач — коротко й по суті'}</div></div><span>→</span></button>
+  <div class="sect">Острови</div>
+  ${W.map((w,i)=>`<button class="isl" data-w="${i}">${lh(wFrac(w),w.color)}<div class="grow"><div class="nm">${w.name}</div><div class="sm mu">${w.topic}</div>
+   <div class="dots">${w.levels.map(l=>`<i style="${lvStars(l.id)?'background:'+w.color:''}"></i>`).join('')}</div></div><span class="mu">›</span></button>`).join('')}
+  <div class="sect" style="margin-top:16px">Виклик</div>
+  <button class="row" id="spr"><div><div class="nm">Спринт · 90 секунд</div><div class="sm mu">Твій рекорд: ${S.sprint}</div></div><span style="font-size:22px">⚡</span></button>
+  <button class="link" id="set">Налаштування</button>`);
+ document.getElementById('daily').onclick=startDaily;
+ document.getElementById('spr').onclick=sprintIntro;
+ document.getElementById('set').onclick=settings;
+ $app.querySelectorAll('.isl').forEach(b=>b.onclick=()=>openWorld(+b.dataset.w));
+}
+
+function openWorld(i){const w=W[i];
+ view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="grow"></div></div>
+  <div class="center"><div class="lights">${lh(wFrac(w),w.color)}</div><div class="h1">${w.name}</div><div class="mu">${w.topic}</div></div>
+  ${ada(worldDone(w)?w.done:w.intro)}
+  ${w.levels.map(l=>{const u=unlocked(l),s=lvStars(l.id);return `<button class="lvl ${u?'':'lock'}" data-l="${l.id}" ${u?'':'disabled'}>
+   <div class="num" style="${s?'background:'+w.color+';color:#0b222c':''}">${l.i+1}</div><div class="grow"><div class="nm">${l.name}</div>
+   <div class="sm ${s?'st':'mu'}">${u?(s?stars(s):l.tasks.length+' задач · шпаргалка'):'Пройди попередній рівень'}</div></div><span class="mu">${u?'›':'🔒'}</span></button>`}).join('')}`,home);
+ document.getElementById('bk').onclick=home;
+ $app.querySelectorAll('.lvl:not(.lock)').forEach(b=>b.onclick=()=>theory(b.dataset.l));
+}
+
+function theory(id){const l=LV[id],w=W[l.w];
+ view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="sm mu grow">${w.name}</div></div>
+  <div class="kind">Шпаргалка рівня</div><div class="h1" style="margin:4px 0 12px">${l.name}</div>
+  <div class="card">${l.theory}</div>
+  ${ada(rand(['Прочитай за хвилину — далі задачі. Помилки — це нормально: я поверну їх, щоб закріпити.','Не заучуй — просто глянь. Під час задач ти завжди можеш попросити підказку.','Головне тут — пастки. Я покажу, куди найчастіше потрапляють на НМТ.']))}
+  <div class="foot"><div><button class="main" id="go">Поїхали</button></div></div>`,()=>openWorld(l.w));
+ document.getElementById('bk').onclick=()=>openWorld(l.w);
+ document.getElementById('go').onclick=()=>begin('level',l.tasks.map(t=>t.id),{lv:id});
+}
+
+/* ---------- сесія задач ---------- */
+let ss=null;
+function begin(mode,ids,meta){ss=Object.assign({mode,q:ids.map(id=>({id})),i:0,first:{},xp:0,combo:0,maxC:0,right:0},meta||{});showTask()}
+function quit(){ss=null;home()}
+
+function showTask(){
+ const it=ss.q[ss.i],t=T[it.id],l=LV[t.lv],w=W[l.w];
+ ss.cur={sel:null,m:[null,null,null],inp:'',hint:false,done:false};
+ let ui='';
+ if(t.t==='c')ui=`<div class="opts">${t.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="let">${L[i]}</span><span>${o}</span></button>`).join('')}</div>`;
+ else if(t.t==='o')ui=`<div class="inp" id="inp"><span class="ph">Твоя відповідь</span></div>
+  <div class="pad">${['1','2','3','4','5','6','7','8','9','0','−',',','/','⌫'].map(k=>`<button data-k="${k}" class="${k==='⌫'?'w2':''}" aria-label="${k==='⌫'?'Стерти':k}">${k}</button>`).join('')}</div>`;
+ else ui=`<div class="rlist">${t.r.map((r,j)=>`<div><b>${L[j]}</b>${r}</div>`).join('')}</div>
+  ${t.l.map((x,n)=>`<div class="mrow"><div class="ml"><b>${n+1}</b>${x}</div><div class="mbtns">${L.split('').map((c,j)=>`<button class="mb" data-n="${n}" data-j="${j}">${c}</button>`).join('')}</div></div>`).join('')}`;
+ view(`<div class="tbar"><button class="x" id="qx" aria-label="Вийти">✕</button><div class="bar"><i style="width:${ss.i/ss.q.length*100}%;background:${w.color}"></i></div><span class="combo">${ss.combo>=2?'×'+ss.combo:''}</span></div>
+  <div class="sm mu">${it.retry?'Друга спроба · ':''}${w.name} · ${l.name}</div>
+  <div class="kind">${KIND[t.t]}</div>
+  <div class="q pop">${t.q}</div>${ui}<div id="hint"></div><div id="fb"></div>
+  <div class="foot"><div id="foot"><button class="ghost" id="hb">Підказка</button><button class="main" id="cb" disabled>Перевірити</button></div></div>`,quit);
+ document.getElementById('qx').onclick=quit;
+ document.getElementById('hb').onclick=showHint;
+ document.getElementById('cb').onclick=check;
+ $app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ss.cur.done)return;ss.cur.sel=+b.dataset.i;$app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('cb').disabled=false;tick()});
+ $app.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.k));
+ $app.querySelectorAll('.mb').forEach(b=>b.onclick=()=>{if(ss.cur.done)return;const n=+b.dataset.n,j=+b.dataset.j;ss.cur.m[n]=j;$app.querySelectorAll(`.mb[data-n="${n}"]`).forEach(x=>x.classList.toggle('sel',+x.dataset.j===j));document.getElementById('cb').disabled=ss.cur.m.slice(0,t.l.length).some(v=>v===null);tick()});
+}
+function key(k){const c=ss.cur;if(c.done)return;
+ if(k==='⌫')c.inp=c.inp.slice(0,-1);else if(c.inp.length<12)c.inp+=k;
+ const el=document.getElementById('inp');el.innerHTML=c.inp?esc(c.inp):'<span class="ph">Твоя відповідь</span>';
+ document.getElementById('cb').disabled=!c.inp;tick()}
+function showHint(){const t=T[ss.q[ss.i].id];ss.cur.hint=true;document.getElementById('hint').innerHTML=`<div class="hintc pop">💡 ${t.h}</div>`;document.getElementById('hb').style.display='none'}
+function num(s){s=s.replace(/−/g,'-').replace(/,/g,'.').trim();if(!s||s==='-')return null;
+ if(s.includes('/')){const[p,q]=s.split('/');const a=+p,b=+q;return isFinite(a)&&isFinite(b)&&b!==0?a/b:null}
+ const v=+s;return isFinite(v)?v:null}
+
+function check(){
+ const c=ss.cur;if(c.done)return;const it=ss.q[ss.i],t=T[it.id];let ok=false,trap='';
+ if(t.t==='c'){ok=c.sel===t.a;if(!ok&&t.tr&&t.tr[c.sel])trap=t.tr[c.sel];
+  $app.querySelectorAll('.opt').forEach(b=>{const i=+b.dataset.i;b.classList.remove('sel');if(i===t.a)b.classList.add('good');else if(i===c.sel)b.classList.add('bad')})}
+ else if(t.t==='o'){const v=num(c.inp);ok=v!==null&&t.a.some(a=>Math.abs(a-v)<1e-6);
+  if(!ok&&v!==null&&t.wr)for(const k in t.wr)if(Math.abs(+k-v)<0.05)trap=t.wr[k];
+  document.getElementById('inp').classList.add(ok?'good':'bad')}
+ else{ok=t.a.every((a,n)=>c.m[n]===a);
+  $app.querySelectorAll('.mb').forEach(b=>{const n=+b.dataset.n,j=+b.dataset.j;b.classList.remove('sel');if(c.m[n]===j)b.classList.add(j===t.a[n]?'good':'bad');else if(j===t.a[n]&&c.m[n]!==j)b.classList.add('right')})}
+ c.done=true;
+ if(!it.retry&&!(it.id in ss.first))ss.first[it.id]=ok;
+ if(ok){if(!it.retry){const g=c.hint?5:10;S.xp+=g;ss.xp+=g;ss.right++}ss.combo++;ss.maxC=Math.max(ss.maxC,ss.combo);S.solved[it.id]=1;srsRight(it.id);hap('success')}
+ else{ss.combo=0;srsWrong(it.id);hap('error');if(ss.mode==='level'&&!it.retry)ss.q.push({id:it.id,retry:true})}
+ save();
+ const ans=t.t==='o'?`<div class="sm" style="margin-top:4px">Правильна відповідь: <b>${fmt(t.a[0])}</b></div>`:'';
+ const sol=`<div class="sol"><div class="sm mu">Розв’язання</div><div>${t.s}</div></div>`;
+ document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?rand(['Так! Точно.','Саме так.','Чисто.','Є!','Красиво.']):'Не зовсім.'}</b>
+  ${ok?'':ans}${trap?`<div class="trap"><span>Пастка</span>${trap}</div>`:''}
+  ${ok?`<details><summary>Як розв’язати</summary>${sol}</details>`:sol}
+  ${!ok?`<div class="sm mu" style="margin-top:8px">${ss.mode==='level'&&!it.retry?'Ця задача повернеться в кінці рівня і завтра в повторенні.':'Повернемо її завтра в п’ятихвилинці.'}</div>`:''}</div>`;
+ document.getElementById('foot').innerHTML=`<button class="main" id="nx">${ss.i+1<ss.q.length?'Далі':'Завершити'}</button>`;
+ document.getElementById('nx').onclick=next;
+ const sc=document.querySelector('.combo');if(sc)sc.textContent=ss.combo>=2?'×'+ss.combo:'';
+ setTimeout(()=>document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'nearest'}),60);
+}
+function next(){ss.i++;if(ss.i>=ss.q.length)finish();else showTask()}
+
+function finish(){markDay();let body='';
+ if(ss.mode==='level'){const l=LV[ss.lv],w=W[l.w];const n=l.tasks.length,good=l.tasks.filter(t=>ss.first[t.id]).length;
+  const st=good===n?3:good/n>=0.6?2:1;const wasDone=worldDone(w);S.lv[l.id]={stars:Math.max(lvStars(l.id),st)};
+  const nowDone=worldDone(w),nl=w.levels[l.i+1];
+  body=`<div class="center" style="padding-top:4vh"><div class="lights">${lh(wFrac(w),w.color)}</div>
+   <div class="h1">${nowDone&&!wasDone?'Маяк запалено!':'Рівень пройдено'}</div><div class="stars">${stars(st)}</div></div>
+   <div class="stat"><div><b>${good}/${n}</b><span class="sm mu">з першої спроби</span></div><div><b>+${ss.xp}</b><span class="sm mu">досвіду</span></div><div><b>×${ss.maxC}</b><span class="sm mu">найкраща серія</span></div></div>
+   ${ada(nowDone&&!wasDone?w.done:good===n?'Аню, бездоганно! Цей рівень ти тримаєш міцно — повертайся до нього лише в спринті.':good<n?'Іскра є! Задачі з помилками я відклала в повторення — зустрінемось із ними завтра, і вони вже не здадуться складними.':'Вогник засвітився. Туман відступає.')}
+   <div class="stack">${nl?`<button class="main" id="nl">Далі: ${nl.name}</button>`:''}<button class="ghost" id="isl">До острова</button><button class="ghost" id="hm">Додому</button></div>`;
+  view(body,home);
+  if(nl)document.getElementById('nl').onclick=()=>theory(nl.id);
+  document.getElementById('isl').onclick=()=>openWorld(l.w);
+ }else{
+  const n=ss.q.length;
+  view(`<div class="center" style="padding-top:6vh"><div class="big-n">🔥 ${S.streak}</div><div class="sm mu" style="margin-top:6px">${plural(S.streak,'день','дні','днів')} поспіль</div>
+   <div class="h1" style="margin-top:18px">П’ятихвилинку завершено</div></div>
+   <div class="stat"><div><b>${ss.right}/${n}</b><span class="sm mu">правильно</span></div><div><b>+${ss.xp}</b><span class="sm mu">досвіду</span></div><div><b>${dueList().length}</b><span class="sm mu">ще на сьогодні</span></div></div>
+   ${ada(ss.right===n?'Усе чисто, Аню! Так і працює пам’ять: коротко, але щодня.':'Помилки — це не провал, а карта. Я запам’ятала, що повторити.')}
+   <div class="stack">${dueList().length?'<button class="main" id="more">Ще п’ять</button>':''}<button class="ghost" id="hm">Додому</button></div>`,home);
+  const m=document.getElementById('more');if(m)m.onclick=startDaily;
+ }
+ save();ss=null;
+ document.getElementById('hm').onclick=home;
+ hap('success');
+}
+
+function startDaily(){
+ const due=dueList().sort((a,b)=>S.srs[a].d<S.srs[b].d?-1:1).slice(0,5);const ids=[...due];
+ const fresh=[];W.forEach(w=>w.levels.forEach(l=>{if(unlocked(l))l.tasks.forEach(t=>{if(!S.solved[t.id]&&!ids.includes(t.id))fresh.push(t.id)})}));
+ shuffle(fresh);while(ids.length<5&&fresh.length)ids.push(fresh.shift());
+ const old=shuffle(Object.keys(S.solved).filter(id=>T[id]&&!ids.includes(id)));while(ids.length<5&&old.length)ids.push(old.shift());
+ begin('daily',shuffle(ids));
+}
+
+/* ---------- спринт ---------- */
+let sp=null;
+function sprintIntro(){
+ view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button></div>
+  <div class="center" style="padding-top:4vh"><div class="big-n">⚡</div><div class="h1" style="margin-top:10px">Спринт · 90 секунд</div><div class="mu" style="margin-top:6px">Рекорд: ${S.sprint}</div></div>
+  ${ada('Скільки задач встигнеш? Лише вибір відповіді, одне натискання. Помилка забирає 3 секунди. Задачі — з тем, які ти вже відкрила.')}
+  <div class="foot"><div><button class="main" id="go">Старт</button></div></div>`,home);
+ document.getElementById('bk').onclick=home;document.getElementById('go').onclick=runSprint;
+}
+function runSprint(){
+ let pool=Object.values(T).filter(t=>t.t==='c'&&lvStars(t.lv));
+ if(pool.length<8)pool=Object.values(T).filter(t=>t.t==='c'&&unlocked(LV[t.lv]));
+ sp={score:0,end:Date.now()+90000,pool:shuffle(pool.map(t=>t.id)),k:0,lock:false,iv:null};
+ sp.iv=setInterval(()=>{const left=sp.end-Date.now();const b=document.getElementById('tm');if(b)b.style.width=Math.max(0,left/900)+'%';if(left<=0)endSprint()},100);
+ sprintTask();
+}
+function sprintTask(){
+ if(sp.k>=sp.pool.length){shuffle(sp.pool);sp.k=0}
+ const t=T[sp.pool[sp.k++]];sp.lock=false;
+ view(`<div class="tbar"><button class="x" id="qx" aria-label="Вийти">✕</button><div class="bar timer"><i id="tm" style="width:${Math.max(0,(sp.end-Date.now())/900)}%;transition:none"></i></div><span class="combo">${sp.score}</span></div>
+  <div class="q pop" style="margin-top:18px">${t.q}</div>
+  <div class="opts">${t.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="let">${L[i]}</span><span>${o}</span></button>`).join('')}</div>`,()=>{clearInterval(sp.iv);home()});
+ document.getElementById('qx').onclick=()=>{clearInterval(sp.iv);home()};
+ $app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(sp.lock)return;sp.lock=true;const i=+b.dataset.i,ok=i===t.a;
+  $app.querySelectorAll('.opt')[t.a].classList.add('good');
+  if(ok){sp.score++;b.classList.add('flash-ok');hap('success')}else{b.classList.add('bad');sp.end-=3000;srsWrong(t.id);hap('error')}
+  setTimeout(()=>{if(sp&&Date.now()<sp.end)sprintTask()},ok?280:900)});
+}
+function endSprint(){if(!sp)return;clearInterval(sp.iv);const sc=sp.score,rec=sc>S.sprint;sp=null;
+ if(rec)S.sprint=sc;markDay();save();hap(rec?'success':'warning');
+ view(`<div class="center" style="padding-top:8vh"><div class="sm mu">Результат</div><div class="big-n">${sc}</div>
+  <div class="h1" style="margin-top:10px">${rec?'Новий рекорд!':'Рекорд: '+S.sprint}</div></div>
+  ${ada(rec?'Аню, ти щойно обігнала себе вчорашню. Це найчесніше змагання.':sc>=S.sprint-2?'Зовсім близько до рекорду. Ще одна спроба?':'Швидкість приходить з повторенням. Кожна задача тут уже трохи знайоміша.')}
+  <div class="stack"><button class="main" id="ag">Ще раз</button><button class="ghost" id="hm">Додому</button></div>`,home);
+ document.getElementById('ag').onclick=runSprint;document.getElementById('hm').onclick=home;
+}
+
+/* ---------- налаштування ---------- */
+function settings(){let arm=false;
+ view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="h1">Налаштування</div></div>
+  <div class="card" style="margin-top:18px"><div class="nm">Статистика</div><div class="sm mu" style="margin-top:4px">Досвід: ${S.xp} · найдовша серія днів: ${S.bestStreak} · рекорд спринту: ${S.sprint} · у повторенні: ${Object.keys(S.srs).length}</div></div>
+  <div class="card"><div class="nm">Як це працює</div><div class="sm mu" style="margin-top:4px">Помилки потрапляють у повторення і повертаються через 1, 3, 7, 14 і 30 днів — саме тоді, коли починаєш забувати. Так знання переходять у довгу пам’ять.</div></div>
+  <button class="ghost" id="rs" style="width:100%;color:var(--no)">Скинути весь прогрес</button>`,home);
+ document.getElementById('bk').onclick=home;
+ document.getElementById('rs').onclick=e=>{if(!arm){arm=true;e.target.textContent='Точно? Натисни ще раз';return}S=clone(DEF);save();home()};
+}
+
+home();
+}
+</script>
+</body>
+</html>
