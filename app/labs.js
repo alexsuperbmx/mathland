@@ -504,5 +504,44 @@ mount(root){
   $(root,'ng').innerHTML=g;$(root,'ni').innerHTML=info}
  root.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;sh=+b.dataset.n;ctrls()});ctrls()}};
 
-return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot,powers,nets};
+/* ---------- meeting and catching up on a road ---------- */
+const meet={name:'Назустріч і навздогін',island:3,desc:'Рухай повзунок часу й дивись на відстань між мандрівниками: вона зменшується на швидкість зближення щогодини.',
+mount(root){
+ let mode=0;
+ root.innerHTML=`<div class="seg" id="mtm"></div><svg class="lab-svg" viewBox="0 0 300 150"><g id="mtg"></g></svg>${slider('mv1','v₁ (жовтий), км/год',5,30,5,20)}${slider('mv2','v₂ (блакитний), км/год',5,30,5,25)}${slider('md','Відстань, км',10,90,10,90)}${slider('mt','Час, год',0,5,0.25,1)}<div class="lab-info" id="mti"></div>`;
+ function draw(){const v1=val(root,'mv1'),v2=val(root,'mv2'),d=val(root,'md');let t=val(root,'mt');
+  $(root,'mtm').innerHTML=['Назустріч','Навздогін'].map((n,i)=>`<button data-m="${i}" class="${i===mode?'on':''}">${n}</button>`).join('');
+  const vz=mode?v1-v2:v1+v2,tm=vz>0?d/vz:Infinity,tt=Math.min(t,tm);
+  const span=mode?d+v2*5:d,u=260/span,X=x=>20+x*u;
+  const a=v1*tt,b=mode?d+v2*tt:d-v2*tt,gap=Math.abs(b-a);
+  let g=`<rect x="14" y="88" width="272" height="14" rx="7" fill="#173a48" stroke="${C.ln}" stroke-width="2"/>`;
+  g+=`<line x1="${X(Math.min(a,b))}" y1="70" x2="${X(Math.max(a,b))}" y2="70" stroke="${C.lt}" stroke-width="2"/>`+(gap>0.01?`<text x="${(X(a)+X(b))/2}" y="62" text-anchor="middle" fill="${C.lt}" font-size="12" font-weight="800">${num(r2(gap))} км</text>`:'');
+  g+=`<circle cx="${X(a)}" cy="95" r="9" fill="${C.a}" stroke="${C.tx}" stroke-width="2"/><circle cx="${X(b)}" cy="95" r="9" fill="${C.b}" stroke="${C.tx}" stroke-width="2"/>`;
+  g+=`<text x="${X(0)}" y="128" text-anchor="middle" fill="${C.mu}" font-size="11" font-weight="800">старт</text><text x="${X(d)}" y="128" text-anchor="middle" fill="${C.mu}" font-size="11" font-weight="800">${d} км</text>`;
+  $(root,'mtg').innerHTML=g;
+  const met=vz>0&&t>=tm-1e-9,tStr=x=>`${num(r2(x))} год${Number.isInteger(x*60)&&!Number.isInteger(x)?` (${x*60} хв)`:''}`;
+  $(root,'mti').innerHTML=`Швидкість зближення: ${mode?`${v1} − ${v2}`:`${v1} + ${v2}`} = <b>${vz}</b> км/год<br>`+
+   (vz<=0?`<span style="color:${C.ac}">Жовтий не швидший за блакитного — відстань не зменшується, він не наздожене.</span>`:
+   (met?`<b style="color:${C.ok}">${mode?'Наздогнав':'Зустрілись'} через ${d} : ${vz} = ${tStr(tm)}</b>${t>tm+1e-9?`<br><span class="mu">Далі відстань уже нуль — вони разом.</span>`:''}`:`Через ${num(t)} год відстань: ${d} − ${vz} · ${num(t)} = <b>${num(r2(d-vz*t))}</b> км`))}
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=+b.dataset.m;if(mode){$(root,'mv1').value=15;$(root,'mv2').value=5;$(root,'md').value=10}else{$(root,'mv1').value=20;$(root,'mv2').value=25;$(root,'md').value=90}draw()});
+ sliders(root,['mv1','mv2','md','mt'],draw)}};
+
+/* ---------- two pipes filling a pool ---------- */
+const pool={name:'Дві труби',island:3,desc:'Кожна труба щогодини наповнює свою частинку басейну. Разом частинки додаються — і басейн повний швидше, ніж від будь-якої труби окремо.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 150"><g id="plg"></g></svg>${slider('pt1','Перша сама, год',2,12,1,6)}${slider('pt2','Друга сама, год',2,12,1,3)}${slider('ph','Минуло годин',0,6,0.5,1)}<div class="lab-info" id="pli"></div>`;
+ const gcd=(a,b)=>b?gcd(b,a%b):a,F=(p,q)=>{const g=gcd(p,q);p/=g;q/=g;return q===1?String(p):`${p}/${q}`};
+ sliders(root,['pt1','pt2','ph'],()=>{const T1=val(root,'pt1'),T2=val(root,'pt2'),h=val(root,'ph'),L=T1*T2/gcd(T1,T2);
+  const f1=h/T1,f2=h/T2,tot=f1+f2,full=tot>=1,s=full?1/tot:1,w=260,x0=20,y0=40,H=60;
+  let g=`<rect x="${x0}" y="${y0}" width="${w}" height="${H}" rx="6" fill="#173a48" stroke="${C.tx}" stroke-width="2"/>`;
+  g+=`<rect x="${x0}" y="${y0}" width="${(w*f1*s).toFixed(1)}" height="${H}" fill="${C.a}" fill-opacity=".6"/><rect x="${(x0+w*f1*s).toFixed(1)}" y="${y0}" width="${(w*f2*s).toFixed(1)}" height="${H}" fill="${C.b}" fill-opacity=".6"/>`;
+  if(L<=60)for(let i=1;i<L;i++)g+=`<line x1="${(x0+w*i/L).toFixed(1)}" y1="${y0}" x2="${(x0+w*i/L).toFixed(1)}" y2="${y0+H}" stroke="${C.ln}" stroke-width="1"/>`;
+  g+=`<text x="150" y="125" text-anchor="middle" fill="${full?C.ok:C.tx}" font-size="13" font-weight="800">${full?'басейн повний':`наповнено ${num(r2(tot*100))}%`}</text>`;
+  $(root,'plg').innerHTML=g;const tt=T1*T2/(T1+T2);
+  $(root,'pli').innerHTML=`За годину: <b style="color:${C.a}">1/${T1}</b> + <b style="color:${C.b}">1/${T2}</b> = ${L/T1}/${L} + ${L/T2}/${L} = <b>${F(L/T1+L/T2,L)}</b> басейну<br>
+   Разом увесь басейн за 1 : ${F(L/T1+L/T2,L)} = <b style="color:${C.ok}">${F(T1*T2,T1+T2)} год</b>${Number.isInteger(tt)?'':` ≈ ${num(r2(tt))} год`}
+   <br><span class="mu">Найшвидша сама — ${Math.min(T1,T2)} год. Разом швидше.</span>`});
+ }};
+
+return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot,powers,nets,meet,pool};
 })();
