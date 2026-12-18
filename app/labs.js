@@ -375,5 +375,37 @@ mount(root){
   $(root,'rdi').innerHTML=`Кут <b style="color:${C.lt}">${d}°</b> = ${d} · π / 180 = <b>${rad(d)}</b> рад ≈ ${num(t)}<br>
    <span class="mu">Дуга (світла лінія внизу) дорівнює ${num(t)} радіуса. Півколо — π ≈ 3,14 радіуса, тому 180° = π.</span>`})}};
 
-return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian};
+/* ---------- quadratic inequality on a parabola ---------- */
+const ineq={name:'Нерівність на параболі',island:0,desc:'Посунь повзунки коренів і обери знак — зеленим світиться та частина параболи, що підходить, а знизу — відповідь на числовій прямій.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 250"><g id="ig"></g></svg><div class="lab-f" id="if"></div><div class="lab-btns" id="ib"></div>${slider('ip','Корінь x₁',-5,5,1,-2)}${slider('iq','Корінь x₂',-5,5,1,3)}<div class="lab-info" id="ii"></div>`;
+ let sg='<';const S=['<','≤','>','≥'],H={'<':'&lt;','≤':'≤','>':'&gt;','≥':'≥'};
+ const fmt=v=>num(v);
+ function draw(){const a=val(root,'ip'),b=val(root,'iq'),r1=Math.min(a,b),r2=Math.max(a,b),f=x=>(x-a)*(x-b);
+  const lo=-7,hi=7,x0=15,x1=285,u=(x1-x0)/(hi-lo),X=v=>x0+(v-lo)*u,y0=95,k=3.2,Y=v=>Math.max(4,Math.min(175,y0-v*k));
+  const good=y=>sg==='<'?y<0:sg==='≤'?y<=1e-9:sg==='>'?y>0:y>=-1e-9;
+  let g=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="${C.axis}" stroke-width="1.5"/>`;
+  const pts=[];for(let v=lo;v<=hi+1e-9;v+=0.05)pts.push([v,f(v)]);
+  const flush=(run,ok)=>{if(run.length>1)g+=`<polyline points="${run.map(([p,q])=>X(p).toFixed(1)+','+Y(q).toFixed(1)).join(' ')}" fill="none" stroke="${ok?C.ok:C.mu}" stroke-width="${ok?4:2}"/>`};
+  let run=[],cur=null;pts.forEach(p=>{const ok=good(p[1]);if(cur===null)cur=ok;if(ok!==cur){run.push(p);flush(run,cur);run=[p];cur=ok}else run.push(p)});flush(run,cur);
+  [r1,r2].forEach(r=>g+=`<circle cx="${X(r)}" cy="${y0}" r="4" fill="${C.lt}"/>`);
+  /* number line with the answer */
+  const ny=215;g+=`<line x1="${x0}" y1="${ny}" x2="${x1}" y2="${ny}" stroke="${C.axis}" stroke-width="1.5"/>`;
+  for(let v=lo;v<=hi;v++)g+=`<line x1="${X(v)}" y1="${ny-4}" x2="${X(v)}" y2="${ny+4}" stroke="${C.axis}"/>`+(v%2===0||v===r1||v===r2?`<text x="${X(v)}" y="${ny+18}" text-anchor="middle" fill="${v===r1||v===r2?C.lt:C.mu}" font-size="11" font-weight="800">${fmt(v)}</text>`:'');
+  const closed=sg==='≤'||sg==='≥',inside=sg==='<'||sg==='≤';let segs=[],ans;
+  if(inside){if(r1===r2){ans=closed?`{${fmt(r1)}}`:'∅ — розв’язків немає';if(closed)segs=[[r1,r1]]}else{segs=[[r1,r2]];ans=closed?`[${fmt(r1)}; ${fmt(r2)}]`:`(${fmt(r1)}; ${fmt(r2)})`}}
+  else{if(r1===r2&&closed){segs=[[lo,hi]];ans='(−∞; +∞) — будь-яке x'}else{segs=[[lo,r1],[r2,hi]];ans=closed?`(−∞; ${fmt(r1)}] ∪ [${fmt(r2)}; +∞)`:`(−∞; ${fmt(r1)}) ∪ (${fmt(r2)}; +∞)`}}
+  segs.forEach(([p,q])=>{g+=`<line x1="${X(p)}" y1="${ny}" x2="${X(q)}" y2="${ny}" stroke="${C.ok}" stroke-width="6"/>`;
+   [p,q].filter(v=>v===r1||v===r2).forEach(v=>g+=`<circle cx="${X(v)}" cy="${ny}" r="5.5" fill="${closed?C.ok:'#0e2833'}" stroke="${C.ok}" stroke-width="2.5"/>`)});
+  $(root,'ig').innerHTML=g;
+  const ps=v=>v===0?'x':v<0?`(x + ${fmt(-v)})`:`(x − ${fmt(v)})`;
+  $(root,'if').innerHTML=a===b?`${ps(a)}² ${H[sg]} 0`:`${ps(a)}${ps(b)} ${H[sg]} 0`;
+  $(root,'ib').innerHTML=S.map(s=>`<button data-s="${s}" style="${s===sg?'border-color:var(--ok);color:var(--ok)':''}">${H[s]} 0</button>`).join('');
+  const ints=inside&&(r1<r2||closed)?(closed?r2-r1+1:Math.max(0,r2-r1-1)):null;
+  $(root,'ii').innerHTML=`Відповідь: <b style="color:${C.ok}">${ans}</b>${ints!==null?`<br>Цілих розв’язків: ${ints}`:''}<br>
+   <span class="mu">${inside?'«Менше нуля» — де парабола нижче осі: між коренями.':'«Більше нуля» — де парабола вище осі: зовні коренів.'} ${closed?'Знак нестрогий — корені входять, кружечки зафарбовані.':'Знак строгий — корені не входять.'}</span>`}
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;sg=b.dataset.s;draw()});
+ sliders(root,['ip','iq'],draw)}};
+
+return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq};
 })();

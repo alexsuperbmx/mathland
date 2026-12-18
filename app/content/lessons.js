@@ -425,5 +425,71 @@ concepts:[
  ]}
 ]};
 
-return {a1,a2,b3,c1,d1};
+/* ================= a3: Нерівності ================= */
+/* number line from lo to hi at height y; segs = [[a, b, colour, closedA, closedB]] (±Infinity = ray to the edge); marks = [[v, label, colour]] */
+function numLine(y,lo,hi,o={}){const x0=24,x1=296,u=(x1-x0)/(hi-lo),X=v=>v===-Infinity?x0:v===Infinity?x1:x0+(v-lo)*u;
+ let g=line([x0,y],[x1,y],{col:C.mu,w:1.5});for(let v=Math.ceil(lo);v<=hi;v++)g+=line([X(v),y-4],[X(v),y+4],{col:C.mu,w:v?1:2});
+ (o.segs||[]).forEach(([a,b,col,ca,cb,cls])=>{g+=`<g${cls?` class="${cls}"`:''}>`+line([X(a),y],[X(b),y],{col,w:6})+
+  [[a,ca],[b,cb]].filter(([v])=>isFinite(v)).map(([v,c])=>`<circle cx="${X(v)}" cy="${y}" r="6" fill="${c?col:'#0e2833'}" stroke="${col}" stroke-width="2.5"/>`).join('')+'</g>'});
+ (o.marks||[]).forEach(([v,l,col])=>g+=txt(X(v),y+24,l,{col:col||C.mu,size:13}));
+ (o.dots||[]).forEach(([v,col,cls])=>g+=`<circle cx="${X(v)}" cy="${y}" r="5" fill="${col}"${cls?` class="${cls}"`:''}/>`);
+ return g}
+/* parabola y = f(x) on [lo, hi]; parts where good(y) are drawn in green, the rest muted; axis at y0, k px per unit of y */
+function parab(f,lo,hi,o={}){const x0=24,x1=296,y0=o.y0||110,k=o.k||6,u=(x1-x0)/(hi-lo),X=v=>x0+(v-lo)*u,Y=v=>y0-v*k;
+ let g=line([x0,y0],[x1,y0],{col:C.mu,w:1.5});const pts=[];for(let v=lo;v<=hi+1e-9;v+=(hi-lo)/120)pts.push([v,f(v)]);
+ const flush=(run,cur)=>{if(run.length>1)g+=`<polyline points="${run.map(([a,b])=>X(a).toFixed(1)+','+Math.max(4,Math.min(196,Y(b))).toFixed(1)).join(' ')}" fill="none" stroke="${cur?C.d:C.mu}" stroke-width="${cur?4:2.5}"${cur&&o.cls?` class="${o.cls}"`:''}/>`};
+ let run=[],cur=null;pts.forEach(p=>{const ok=!!(o.good&&o.good(p[1]));if(cur===null)cur=ok;if(ok!==cur){run.push(p);flush(run,cur);run=[p];cur=ok}else run.push(p)});flush(run,cur);
+ (o.roots||[]).forEach(r=>g+=dot([X(r),y0],C.lt)+txt(X(r),y0+20,String(r).replace('-','−'),{size:13,col:C.lt}));
+ return g}
+
+const a3={intro:'Нерівність — це майже рівняння, тільки відповідь не одне число, а цілий шматок числової прямої. Три ідеї: коли перевертається знак, як читати квадратні нерівності з параболи і що робити з квадратом і модулем.',
+concepts:[
+{id:'a3.flip',name:'Мінус перевертає знак',short:'÷(−a) ⇒ знак навпаки',
+ f:'−2x &gt; 8 &nbsp;⇒&nbsp; x &lt; −4 &nbsp;&nbsp; (ділимо на від’ємне — знак перевертається)',
+ how:['Розв’язуй як рівняння: переноси доданки й діли на коефіцієнт.','Множиш чи ділиш на від’ємне число — переверни знак нерівності.','Строгий знак (<, >) — кінець не входить, кружечок порожній; ≤, ≥ — входить.'],
+ trap:'Перевертаємо знак лише при множенні чи діленні на від’ємне. Перенесення доданків знак нерівності не змінює.',
+ lab:'ineq',tasks:[0,5,2,6],
+ comic:[
+  {art:svg(numLine(110,-7,7,{dots:[[2,C.b],[5,C.a]],marks:[[2,'2',C.b],[5,'5',C.a]]})+txt(160,60,'2 &lt; 5',{size:24})),t:'Почнемо з простого: <b>2 &lt; 5</b>. На числовій прямій 2 лівіше за 5.'},
+  {art:svg(numLine(110,-7,7,{dots:[[2,C.b],[5,C.a],[-2,C.b,'cm-new'],[-5,C.a,'cm-new']],marks:[[2,'2',C.b],[5,'5',C.a],[-2,'−2',C.b],[-5,'−5',C.a]]})+
+   `<g class="cm-new"><path d="M${24+9*272/14} 98 Q160 62 ${24+5*272/14} 98" fill="none" stroke="${C.b}" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M${24+12*272/14} 98 Q160 40 ${24+2*272/14} 98" fill="none" stroke="${C.a}" stroke-width="1.5" stroke-dasharray="4 4"/></g>`+txt(160,30,'−2 &gt; −5',{size:24,col:C.lt,cls:'cm-new'})),
+   t:'Помножимо обидва на <b>−1</b>. Множення на мінус дзеркально відбиває числа відносно нуля — і порядок перевертається: тепер −5 лівіше. <b>−2 &gt; −5</b>.'},
+  {art:eq([['−2x &gt; 8',24],['x &lt; 8 : (−2)',21,C.lt,'cm-new'],['x &lt; −4',24,C.d,'cm-new']]),t:'Тому коли ділимо <b>−2x &gt; 8</b> на −2, знак перевертається: <b>x &lt; −4</b>. Перевір: x = −5 дає 10 &gt; 8 ✓, а x = 0 дає 0 &gt; 8 ✗.'},
+  {art:svg(numLine(100,-8,3,{segs:[[-Infinity,-4,C.d,false,false]],marks:[[-4,'−4',C.d],[0,'0']]})+txt(160,50,'x &lt; −4',{size:22,col:C.d})+txt(160,160,'кружечок порожній: −4 не входить',{size:14,col:C.mu})),
+   t:'Відповідь — цілий промінь. Кружечок на −4 <b>порожній</b>: нерівність строга, −4 не підходить. У записі — кругла дужка: (−∞; −4).'},
+  {art:svg(numLine(100,-1,9,{segs:[[4,Infinity,C.d,true,false]],marks:[[4,'4',C.d],[0,'0']],dots:[[5,C.lt],[6,C.lt]]})+txt(160,50,'3x − 5 ≥ 7 ⇒ x ≥ 4',{size:20,col:C.d})+txt(160,160,'найменше ціле: 4',{size:15,col:C.lt,cls:'cm-new'})),
+   ada:1,t:'Зі знаком <b>≥</b> кінець входить — кружечок зафарбований, дужка квадратна: [4; +∞). Тому найменший цілий розв’язок — саме 4.'}
+ ]},
+{id:'a3.quad',name:'Квадратні нерівності',short:'дивись на параболу',
+ f:'a &gt; 0: &nbsp; ax² + bx + c &lt; 0 — між коренями, &nbsp; &gt; 0 — зовні коренів',
+ how:['Знайди корені рівняння ax² + bx + c = 0.','Намалюй параболу: при a > 0 гілки вгору.','«&lt; 0» — де парабола нижче осі, «&gt; 0» — де вище. ≤ і ≥ додають самі корені.'],
+ trap:'Не плутай: при гілках угору «&gt; 0» — це два промені зовні коренів, а не відрізок між ними.',
+ lab:'ineq',tasks:[1,7,3,8],
+ comic:[
+  {art:svg(parab(x=>x*x-9,-5,5,{k:6,y0:120,roots:[-3,3]})+txt(160,30,'y = x² − 9',{size:18})),t:'<b>x² − 9 &lt; 0.</b> Намалюємо параболу y = x² − 9. Вона перетинає вісь у коренях −3 і 3.'},
+  {art:svg(parab(x=>x*x-9,-5,5,{k:6,y0:120,roots:[-3,3],good:y=>y<0,cls:'cm-new'})+txt(160,30,'нижче осі: (−3; 3)',{size:18,col:C.d,cls:'cm-new'})),
+   t:'«&lt; 0» означає: де парабола <b>нижче осі</b>? Між коренями. Відповідь <b>(−3; 3)</b>, кінці не входять, бо нерівність строга.'},
+  {art:svg(parab(x=>(x-1)*(x+4),-7,4,{k:5,y0:110,roots:[-4,1],good:y=>y>0,cls:'cm-new'})+txt(160,190,'(−∞; −4) ∪ (1; +∞)',{size:17,col:C.d,cls:'cm-new'})),
+   t:'<b>(x − 1)(x + 4) &gt; 0.</b> Корені — там, де дужки нульові: 1 і −4. «&gt; 0» — вище осі, тобто <b>зовні коренів</b>: два промені.'},
+  {art:svg(parab(x=>x*x-x-6,-4,5,{k:5,y0:95,roots:[],good:y=>y<=0})+numLine(160,-4,5,{segs:[[-2,3,C.d,true,true]],dots:[[-1,C.lt,'cm-new'],[0,C.lt,'cm-new'],[1,C.lt,'cm-new'],[2,C.lt,'cm-new']],marks:[[-2,'−2',C.d],[3,'3',C.d]]})),
+   t:'<b>x² − x − 6 ≤ 0.</b> Корені −2 і 3, знак ≤ — кінці входять: [−2; 3]. Цілі числа тут: −2, −1, 0, 1, 2, 3 — <b>шість</b>.'},
+  {art:eq([['гілки вгору (a &gt; 0):',17,C.mu],['&lt; 0 — між коренями',21,C.d,'cm-new'],['&gt; 0 — зовні коренів',21,C.a,'cm-new']]),ada:1,t:'Заучувати правило не обов’язково — досить швидко накидати параболу і подивитися, де вона нижче чи вище осі.'}
+ ]},
+{id:'a3.abs',name:'Квадрат і модуль',short:'|x| &lt; a ⇔ −a &lt; x &lt; a',
+ f:'|x| &lt; a &nbsp;⇔&nbsp; −a &lt; x &lt; a, &nbsp;&nbsp; |x| &gt; a — зовні; &nbsp; x² ≥ 0 завжди',
+ how:['|x| — відстань від x до нуля.','|x| < a — ближче до нуля, ніж a: відрізок (−a; a).','x² ≥ 0 для будь-якого x, і x² = 0 лише при x = 0.'],
+ trap:'|x| &lt; 3 — це не x &lt; 3: число −5 менше за 3, але воно далеко від нуля (|−5| = 5).',
+ lab:'ineq',tasks:[9,4],
+ comic:[
+  {art:svg(numLine(110,-6,6,{dots:[[3,C.a],[-3,C.a]],marks:[[3,'3',C.a],[-3,'−3',C.a],[0,'0']]})+
+   `<path d="M${24+6*272/12} 98 Q${24+7.5*272/12} 55 ${24+9*272/12} 98" fill="none" stroke="${C.a}" stroke-width="2"/><path d="M${24+6*272/12} 98 Q${24+4.5*272/12} 55 ${24+3*272/12} 98" fill="none" stroke="${C.a}" stroke-width="2"/>`+
+   txt(24+7.5*272/12,58,'3',{col:C.a})+txt(24+4.5*272/12,58,'3',{col:C.a})),t:'<b>|x|</b> — це відстань від x до нуля. І 3, і −3 стоять на відстані 3 від нуля: |3| = |−3| = 3.'},
+  {art:svg(numLine(100,-6,6,{segs:[[-3,3,C.d,false,false,'cm-new']],marks:[[3,'3',C.d],[-3,'−3',C.d],[0,'0']]})+txt(160,50,'|x| &lt; 3',{size:22})+txt(160,160,'−3 &lt; x &lt; 3',{size:20,col:C.d,cls:'cm-new'})),
+   t:'<b>|x| &lt; 3</b> — числа, які ближчі до нуля, ніж 3. Це відрізок між −3 і 3: <b>(−3; 3)</b>. А |x| &gt; 3 — навпаки, два промені зовні.'},
+  {art:svg(parab(x=>x*x,-4,4,{k:6,y0:150,roots:[0]})+txt(160,40,'y = x² ≥ 0',{size:18})),t:'Тепер квадрат. Парабола y = x² ніде не опускається нижче осі і торкається її лише в нулі. Тобто <b>x² ≥ 0 завжди</b>.'},
+  {art:eq([['x² &gt; 0 — усі, крім 0',18,C.d],['x² ≤ 0 — лише x = 0',18,C.a,'cm-new'],['x² + 1 &lt; 0 — жодного',18,C.ac,'cm-new']]),ada:1,t:'Звідси три відповіді без жодних обчислень. А x² + 1 — це парабола, піднята на 1: вона завжди вище осі, тож «&lt; 0» не буває ніколи.'}
+ ]}
+]};
+
+return {a1,a2,a3,b3,c1,d1};
 })();
