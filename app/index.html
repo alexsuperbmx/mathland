@@ -184,6 +184,20 @@ input.txt:focus{border-color:var(--lt)}
 .kdue{background:var(--c1);border:1.5px solid var(--lt);border-radius:16px;padding:12px 14px;margin:4px 0 14px}
 .kdue.calm{border-color:var(--ln)}
 .kdue-h{font-weight:800;margin-bottom:8px}
+.ksearch input{width:100%;background:var(--c1);border:1.5px solid var(--ln);border-radius:14px;padding:11px 14px;color:var(--tx);font:inherit;font-size:15px;margin-bottom:10px}
+.ksearch input:focus{outline:none;border-color:var(--lt)}
+.mm{background:var(--c1);border:1.5px solid var(--ln);border-radius:18px;padding:4px 4px 8px;margin-bottom:12px;overflow:hidden}
+.mm svg{width:100%;display:block}
+.mm .nd{cursor:pointer}.mm .nd text{font-weight:800;pointer-events:none}
+.mm .nd-c circle,.mm .nd-l circle,.mm .nd-w circle{transition:stroke-width .2s}
+.mm .searching .nd{opacity:.2!important}.mm .searching .nd.hit,.mm .searching .nd-w{opacity:1!important}
+.mm .nd.hit circle:not(.pulse){stroke:var(--lt);stroke-width:3.5}.mm .nd.hit circle:not(.pulse){filter:drop-shadow(0 0 4px var(--lt))}
+.mm .pulse{animation:mmp 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes mmp{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+.mm .lnk{stroke-dasharray:3 5;animation:mmf 5s linear infinite}
+@keyframes mmf{to{stroke-dashoffset:-80}}
+.mm-hint{text-align:center;padding:2px 8px 0}.linkbtn{color:var(--lt);font-weight:800;font-size:13px;background:none;padding:0}
+.kdot.kdue-dot{background:none;border:2px solid var(--lt);box-shadow:0 0 0 3px rgba(255,243,196,.25)}
 .trow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-top:6px;color:var(--tx)}
 .trow .nm{display:block;font-weight:700}.trow .sm{display:block}
 .tgo{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#fff;font-size:12px;flex:none}
@@ -428,21 +442,130 @@ function openComic(c,onDone){const P=c.comic,prev=backFn;let i=0;
  setBack(()=>close(false));show()}
 
 /* ---------- карта знань ---------- */
+let kMode='map',kFocus=-1,kQuery='';
+/* related ideas across topics: [concept, concept, why] */
+const KLINKS=[
+ ['a2.formula','b1.parab','добудова до квадрата дає і корені, і вершину'],
+ ['a3.quad','b1.parab','знак нерівності — де парабола над віссю чи під нею'],
+ ['a3.quad','a2.formula','спершу корені, потім знаки між ними'],
+ ['b1.line','d2.svt','s = v · t — це пряма, нахил якої — швидкість'],
+ ['b2.pow','d1.chain','відсотки поспіль — це множення на 1,1 кілька разів'],
+ ['b2.root','c1.pyth','гіпотенуза часто виходить з коренем'],
+ ['c1.pyth','b3.identity','sin² + cos² = 1 — це Піфагор в одиничному колі'],
+ ['c1.pyth','c2.rhomb','половинки діагоналей ромба — катети'],
+ ['c1.pyth','c3.surface','діагональ паралелепіпеда — Піфагор двічі'],
+ ['c1.trig','b3.table','ті самі синуси й косинуси, але в трикутнику'],
+ ['c1.trig','b3.circle','кут у колі — той самий прямокутний трикутник'],
+ ['c2.circle','b3.rad','радіан — дуга завдовжки з радіус'],
+ ['c2.circle','c3.cylinder','основа циліндра — круг площею πR²'],
+ ['c1.area','c2.area','площі шукаємо перекроюванням'],
+ ['c1.sum','c2.inscribed','зовнішній кут трикутника доводить вписаний кут'],
+ ['a1.fractions','d1.change','відсоток — це дріб із сотнею'],
+ ['a1.fractions','d3.prob','ймовірність — це дріб'],
+ ['a1.fractions','d2.work','частинки роботи — дроби з однаковою одиницею'],
+ ['a1.balance','d2.svt','текстова задача стає рівнянням'],
+ ['d3.mean','d2.meet','середня швидкість — не середнє швидкостей'],
+ ['c3.volume','b2.pow','a³ — об’єм куба']];
+const kLinks=c=>KLINKS.filter(l=>l[0]===c.id||l[1]===c.id).map(l=>({c:KC[l[0]===c.id?l[1]:l[0]],why:l[2]})).filter(x=>x.c);
+
+/* node layouts: radial overview (focus -1) or one island as a tree */
+function mmLayout(focus){const P={},deg=Math.PI/180,CX=200,CY=205;let H=410;
+ if(focus<0){P.root={x:CX,y:CY,r:22,op:1,lx:0,ly:5,la:'middle',lop:1,fs:13};
+  W.forEach((w,wi)=>{const a=(-135+90*wi)*deg,ix=CX+96*Math.cos(a),iy=CY+96*Math.sin(a),top=Math.sin(a)<0;
+   P['w'+wi]={x:ix,y:iy,r:15,op:1,lx:0,ly:top?-22:30,la:'middle',lop:1,fs:12.5};
+   w.levels.forEach((l,j)=>{const b=a+(j-1)*44*deg,lx=ix+60*Math.cos(b),ly=iy+60*Math.sin(b);
+    P[l.id]={x:lx,y:ly,r:8,op:1,lx:0,ly:0,la:'middle',lop:0,fs:10};
+    (l.concepts||[]).forEach((c,k,cs)=>{const g=b+(k-(cs.length-1)/2)*30*deg,x=lx+33*Math.cos(g),y=ly+33*Math.sin(g),right=Math.cos(g)>=0;
+     P[c.id]={x,y,r:7,op:1,lx:right?9:-9,ly:4,la:right?'start':'end',lop:0,fs:10}})})})}
+ else{const w=W[focus];let y=64;
+  W.forEach((v,wi)=>{P['w'+wi]=wi===focus?{x:24,y:28,r:13,op:1,lx:20,ly:6,la:'start',lop:1,fs:16}:{x:392-[0,1,2,3].filter(k=>k!==focus).indexOf(wi)*30,y:28,r:9,op:.9,lx:0,ly:0,la:'middle',lop:0,fs:10};
+   if(wi!==focus){const o=P['w'+wi];v.levels.forEach(l=>{P[l.id]={...o,r:0,op:0,lop:0};(l.concepts||[]).forEach(c=>P[c.id]={...o,r:0,op:0,lop:0})})}});
+  P.root={x:24,y:28,r:0,op:0,lx:0,ly:0,la:'middle',lop:0,fs:13};
+  w.levels.forEach(l=>{P[l.id]={x:56,y,r:9,op:1,lx:16,ly:5,la:'start',lop:1,fs:12};y+=26;
+   (l.concepts||[]).forEach(c=>{P[c.id]={x:84,y,r:7,op:1,lx:15,ly:5,la:'start',lop:1,fs:14};y+=29});y+=10});
+  H=y}
+ return {P,H}}
+
+function mindMap(){
+ const nodes=[{id:'root',kind:'root'}],edges=[];
+ W.forEach((w,wi)=>{nodes.push({id:'w'+wi,kind:'w',w,wi});edges.push(['root','w'+wi,w.color]);
+  w.levels.forEach(l=>{nodes.push({id:l.id,kind:'l',l,w});edges.push(['w'+wi,l.id,w.color]);
+   (l.concepts||[]).forEach(c=>{nodes.push({id:c.id,kind:'c',c,w});edges.push([l.id,c.id,w.color])})})});
+ const due=new Set(dueList().map(id=>TK[id]&&TK[id].id).filter(Boolean)),all=Object.values(KC),known=all.filter(c=>kLevel(c)>=2).length;
+ const label=n=>n.kind==='root'?`${known} / ${all.length}`:n.kind==='w'?n.w.name.replace('Острів ',''):n.kind==='l'?n.l.name+(lvStars(n.l.id)?' '+'★'.repeat(lvStars(n.l.id)):''):n.c.name;
+ const fill=n=>{if(n.kind==='root')return 'var(--c2)';if(n.kind==='w')return n.w.color;if(n.kind==='l')return 'var(--bg)';
+  return ['var(--bg)','var(--bg)','rgba(70,211,154,.35)','var(--ok)'][kLevel(n.c)]};
+ const stroke=n=>n.kind==='c'?(kLevel(n.c)===0?'var(--ln)':kLevel(n.c)===1?'var(--lt)':'var(--ok)'):n.kind==='l'?n.w.color:'var(--lt)';
+ const tcol=n=>n.kind==='w'?n.w.color:n.kind==='c'?(kLevel(n.c)?'var(--tx)':'var(--mu)'):n.kind==='l'?'var(--mu)':'var(--tx)';
+ const html=`<div class="mm"><svg id="mms" viewBox="0 0 400 410" role="img" aria-label="Карта знань">
+  <g id="mml">${KLINKS.filter(l=>KC[l[0]]&&KC[l[1]]).map((l,i)=>`<path class="lnk" data-a="${l[0]}" data-b="${l[1]}" fill="none" stroke="var(--lt)" stroke-width="1.2"/>`).join('')}</g>
+  <g id="mme">${edges.map(e=>`<path data-e="${e[0]}|${e[1]}" fill="none" stroke="${e[2]}" stroke-opacity=".55" stroke-width="${e[0]==='root'?3:2}"/>`).join('')}</g>
+  <g id="mmn">${nodes.map(n=>`<g class="nd nd-${n.kind}" data-n="${n.id}">${n.kind==='c'&&due.has(n.id)?`<circle class="pulse" r="7" fill="none" stroke="var(--lt)" stroke-width="2"/>`:''}
+   <circle r="6" fill="${fill(n)}" stroke="${stroke(n)}" stroke-width="2.2"/><text fill="${tcol(n)}">${label(n)}</text></g>`).join('')}</g></svg>
+  <div class="mm-hint sm mu" id="mmh"></div></div>`;
+ return {html,mount(){
+  const svg=document.getElementById('mms');if(!svg)return;
+  const G={};svg.querySelectorAll('[data-n]').forEach(g=>G[g.dataset.n]={g,c:g.querySelector('circle:not(.pulse)'),p:g.querySelector('.pulse'),t:g.querySelector('text')});
+  const E=[...svg.querySelectorAll('[data-e]')].map(p=>[p,...p.dataset.e.split('|')]),Lk=[...svg.querySelectorAll('.lnk')];
+  let cur=null,raf=0;
+  function paint(L,H,lnkOp){for(const id in L){const n=L[id],o=G[id];if(!o)continue;
+    o.g.setAttribute('transform',`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`);o.g.style.opacity=n.op.toFixed(2);o.c.setAttribute('r',Math.max(0,n.r).toFixed(1));
+    if(o.p)o.p.setAttribute('r',Math.max(0,n.r).toFixed(1));
+    o.t.setAttribute('x',n.lx.toFixed(1));o.t.setAttribute('y',n.ly.toFixed(1));o.t.setAttribute('text-anchor',n.la);o.t.setAttribute('font-size',n.fs.toFixed(1));o.t.style.opacity=n.lop.toFixed(2)}
+   E.forEach(([p,a,b])=>{const A=L[a],B=L[b];p.setAttribute('d',`M${A.x.toFixed(1)} ${A.y.toFixed(1)} Q${A.x.toFixed(1)} ${B.y.toFixed(1)} ${B.x.toFixed(1)} ${B.y.toFixed(1)}`);p.style.opacity=Math.min(A.op,B.op,A.r>0&&B.r>0?1:0).toFixed(2)});
+   Lk.forEach(p=>{const A=L[p.dataset.a],B=L[p.dataset.b],mx=(A.x+B.x)/2,my=(A.y+B.y)/2;p.setAttribute('d',`M${A.x.toFixed(1)} ${A.y.toFixed(1)} Q${(mx+(200-mx)*.55).toFixed(1)} ${(my+(205-my)*.55).toFixed(1)} ${B.x.toFixed(1)} ${B.y.toFixed(1)}`);p.style.opacity=(lnkOp*Math.min(A.op,B.op)).toFixed(2)});
+   svg.setAttribute('viewBox',`0 0 400 ${H.toFixed(0)}`)}
+  const NUM=['x','y','r','op','lx','ly','lop','fs'],ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function go(focus,from){const T=mmLayout(focus),to=T.P,f=from||cur,lo=focus<0?.5:0,lf=f?f.lnk:0,hf=f?f.H:T.H;cancelAnimationFrame(raf);kFocus=focus;
+   const t0=performance.now(),D=reduce||!f?0:650;
+   const step=now=>{const t=D?Math.min(1,(now-t0)/D):1,e=ease(t),L={};
+    for(const id in to){const a=f.P[id]||to[id],b=to[id],n={};NUM.forEach(k=>n[k]=a[k]+(b[k]-a[k])*e);n.la=e<.5?a.la:b.la;L[id]=n}
+    paint(L,hf+(T.H-hf)*e,lf+(lo-lf)*e);if(t<1)raf=requestAnimationFrame(step);else{cur={P:to,H:T.H,lnk:lo};hint()}};
+   if(!f){paint(to,T.H,lo);cur={P:to,H:T.H,lnk:lo};hint();return}raf=requestAnimationFrame(step)}
+  function hint(){const h=document.getElementById('mmh');if(h)h.innerHTML=kFocus<0?'Торкнись острова, щоб наблизити. Пунктир — зв’язки між ідеями з різних островів.':
+   `<button class="linkbtn" id="mmback">← уся карта</button> · торкнись ідеї — формула, комікс, повторення`;const b=document.getElementById('mmback');if(b)b.onclick=()=>go(-1)}
+  svg.addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(!g)return;const id=g.dataset.n;
+   if(id==='root'){if(kFocus>=0)go(-1);return}
+   if(id[0]==='w'&&id.length===2){go(+id[1]);tick();return}
+   if(KC[id]){kSheet(KC[id]);return}
+   if(LV[id]){if(kFocus!==LV[id].w){go(LV[id].w);tick()}else openLevel(id)}});
+  /* entrance: everything grows out of the centre */
+  const seed={P:{},H:mmLayout(kFocus).H,lnk:0},c0=mmLayout(-1).P.root;
+  Object.keys(G).forEach(id=>seed.P[id]={...c0,r:0,op:0,lop:0});
+  if(reduce)go(kFocus);else go(kFocus,seed);
+  mmFilter()}}}
+
+/* search: highlight matching ideas on the map and list them below */
+function mmFilter(){const q=kQuery.trim().toLowerCase(),res=document.getElementById('kres'),svg=document.getElementById('mms');
+ const hits=q?Object.values(KC).filter(c=>(c.name+' '+c.short+' '+LV[c.lv].name+' '+c.f.replace(/<[^>]+>/g,'')).toLowerCase().includes(q)):[],vis=hits.filter(c=>kFocus<0||LV[c.lv].w===kFocus);
+ if(svg)svg.querySelectorAll('.nd').forEach(g=>{const id=g.dataset.n;g.classList.toggle('hit',!!q&&vis.some(c=>c.id===id))});
+ if(svg)svg.classList.toggle('searching',!!q);
+ if(res){res.innerHTML=q?(hits.length?hits.map(c=>`<button class="kc k${kLevel(c)}" data-k="${c.id}">${c.name}</button>`).join(''):'<span class="sm mu">Нічого не знайшлося. Спробуй інше слово: «корінь», «площа», «відсот»…</span>'):'';
+  res.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>kSheet(KC[b.dataset.k]))}}
+
 function knowledge(){
- const all=Object.values(KC),known=all.filter(c=>kLevel(c)>=2).length;
+ const all=Object.values(KC),known=all.filter(c=>kLevel(c)>=2).length,mm=kMode==='map'?mindMap():null;
+ const back=()=>{if(kMode==='map'&&kFocus>=0){kFocus=-1;knowledge()}else{kFocus=-1;kQuery='';home()}};
  view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="grow"></div></div>
   <div class="h1">Карта знань</div>
-  ${ada(dueList().length?'Почни з того, що чекає сьогодні, — це кілька хвилин. А нижче вся карта: торкнись бульбашки, і побачиш формулу, комікс і швидке повторення.':'Тут усе, що ти вже знаєш, і як воно пов’язане. Торкнись бульбашки — побачиш формулу, комікс і зможеш швидко повторити.')}
+  ${ada(dueList().length?'Почни з того, що чекає сьогодні, — це кілька хвилин. А нижче вся карта: шукай тему або торкнись ідеї, і побачиш формулу, комікс і швидке повторення.':'Тут усе, що ти знаєш, і як воно пов’язане. Шукай тему або торкнись ідеї — побачиш формулу, комікс і зможеш швидко повторити.')}
   ${todayBlock()}
-  <div class="klegend">${[0,1,2,3].map(k=>`<span><i class="kdot k${k}"></i>${K_TXT[k]}</span>`).join('')}</div>
-  ${W.map(w=>`<div class="km" style="--c:${w.color}"><div class="km-h">${w.name}</div>
+  <div class="ksearch"><input id="ksq" type="search" placeholder="Знайти тему: парабола, відсотки, π…" value="${kQuery.replace(/"/g,'&quot;')}" autocomplete="off"></div>
+  <div id="kres" class="km-cs" style="margin:-2px 0 10px"></div>
+  <div class="seg" id="kmode"><button data-m="map" class="${kMode==='map'?'on':''}">🕸 Карта</button><button data-m="list" class="${kMode==='list'?'on':''}">☰ Списком</button></div>
+  <div class="klegend">${[0,1,2,3].map(k=>`<span><i class="kdot k${k}"></i>${K_TXT[k]}</span>`).join('')}${dueList().length?'<span><i class="kdot kdue-dot"></i>чекає повторення</span>':''}</div>
+  ${mm?mm.html:W.map(w=>`<div class="km" style="--c:${w.color}"><div class="km-h">${w.name}</div>
    ${w.levels.map(l=>`<div class="km-l"><div class="km-ln">${l.name} ${lvStars(l.id)?`<span class="st sm">${stars(lvStars(l.id))}</span>`:''}</div><div class="km-cs">
     ${l.concepts?l.concepts.map(c=>`<button class="kc k${kLevel(c)}" data-k="${c.id}">${c.short}</button>`).join(''):`<button class="kc kth" data-th="${l.id}">📖 шпаргалка</button>`}
    </div></div>`).join('')}</div>`).join('')}
-  <div class="sm mu center" style="margin-top:8px">Опановано міцно або потренувано: ${known} з ${all.length} ідей. Решта рівнів переходить у формат кроків поступово.</div>`,home);
- document.getElementById('bk').onclick=home;
+  <div class="sm mu center" style="margin-top:8px">Опановано міцно або потренувано: ${known} з ${all.length} ідей.</div>`,back);
+ document.getElementById('bk').onclick=back;
+ $app.querySelectorAll('#kmode [data-m]').forEach(b=>b.onclick=()=>{if(kMode!==b.dataset.m){kMode=b.dataset.m;knowledge()}});
+ const q=document.getElementById('ksq');q.oninput=()=>{kQuery=q.value;mmFilter()};
+ if(mm)mm.mount();else mmFilter();
  $app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const l=LV[b.dataset.th];sheet(l.name,`<div class="card">${l.theory}</div>`)});
- $app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>kSheet(KC[b.dataset.k]));
+ $app.querySelectorAll('.km [data-k]').forEach(b=>b.onclick=()=>kSheet(KC[b.dataset.k]));
  $app.querySelectorAll('[data-due]').forEach(b=>b.onclick=()=>{const g=dueGroups().find(x=>x.key===b.dataset.due);if(g)begin('review',shuffle(g.ids.slice()),{cid:g.c&&g.c.id})});
  const dall=document.getElementById('dueall');if(dall)dall.onclick=()=>begin('review',shuffle(dueList()).slice(0,10),{});
 }
@@ -464,12 +587,14 @@ function kSheet(c){const lv=kLevel(c),open=kOpen(c),solved=c.ids.filter(id=>S.so
    ${open||S.seen[c.id]?`<button class="ghost" id="ks1">🎞 Комікс: звідки це береться</button>`:''}
    ${c.lab?`<button class="ghost" id="ks2">🔭 Покрутити: ${LABS[c.lab].name}</button>`:''}
    ${solved?`<button class="main" id="ks3">🔁 Повторити ${c.ids.length} ${plural(c.ids.length,'задачу','задачі','задач')}</button>`:open?`<button class="main" id="ks4">Відкрити крок</button>`:'<div class="sm mu center">Цей крок відкриється, коли дійдеш до нього на острові.</div>'}
+   ${kLinks(c).length?`<div class="kind" style="margin:6px 0 2px">Пов’язано з</div>${kLinks(c).map(x=>`<button class="trow" data-rel="${x.c.id}"><span class="grow"><span class="nm">${x.c.name}</span><span class="sm mu">${x.why}</span></span><span class="tgo">→</span></button>`).join('')}`:''}
   </div>`);
  const on=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn};
  on('ks1',()=>openComic(c,()=>{}));
  on('ks2',()=>sheet(LABS[c.lab].name,labCard(c.lab),mountLabs));
  on('ks3',()=>{close();begin('review',shuffle(c.ids.slice()),{cid:c.id})});
  on('ks4',()=>{close();conceptView(c.id)});
+ document.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{close();setTimeout(()=>kSheet(KC[b.dataset.rel]),120)});
 }
 
 /* ---------- живі пояснення ---------- */
