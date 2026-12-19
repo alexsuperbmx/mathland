@@ -78,9 +78,12 @@ button:focus-visible{outline:2px solid var(--lt);outline-offset:2px}
 .fb.ok{border-color:#2b7a5c;background:#0f3a2e}.fb.no{border-color:#7a3a3a;background:#2e1c22}
 .fb>b{font-size:18px}
 .trap{margin-top:10px;background:rgba(255,138,122,.1);border-radius:10px;padding:10px 12px}
-.trap span{display:block;font-size:12px;color:var(--no);font-weight:800;margin-bottom:2px}
+.trap>span:first-child{display:block;font-size:12px;color:var(--no);font-weight:800;margin-bottom:2px}
 .sol{margin-top:10px}
 details summary{cursor:pointer;color:var(--mu);font-size:14px;margin-top:8px}
+.sys{display:inline-flex;flex-direction:column;vertical-align:middle;border-left:2px solid currentColor;border-radius:9px 0 0 9px;padding:1px 0 1px 8px;margin:4px 4px;line-height:1.35;white-space:nowrap}
+.lim{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.62em;line-height:1.05;margin:0 3px 0 1px;text-align:left}
+.lim sup,.lim sub{vertical-align:baseline;font-size:1em}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.88em;margin:0 2px}
 .fr>span{line-height:1.25;padding:0 3px}
 .fr>span:first-child{border-bottom:1.5px solid currentColor}
@@ -498,6 +501,17 @@ const KLINKS=[
  ['a1.fractions','d2.work','частинки роботи — дроби з однаковою одиницею'],
  ['a1.balance','d2.svt','текстова задача стає рівнянням'],
  ['d3.mean','d2.meet','середня швидкість — не середнє швидкостей'],
+ ['a4.graph','b1.line','розв’язок системи — точка перетину прямих'],
+ ['a4.sub','a2.formula','підстановка часто дає квадратне рівняння'],
+ ['d4.arith','b1.line','члени арифметичної прогресії лежать на прямій'],
+ ['d4.geom','b2.pow','bₙ = b₁ · qⁿ⁻¹ — це степінь'],
+ ['d4.geom','d1.chain','відсотки поспіль — геометрична прогресія'],
+ ['b4.slope','b1.line','похідна — це k дотичної прямої'],
+ ['b4.extr','b1.parab','вершина параболи — там, де f′ = 0'],
+ ['b4.slope','d2.svt','швидкість — похідна шляху'],
+ ['b5.area','d2.svt','шлях — площа під графіком швидкості'],
+ ['b5.anti','b4.rules','первісна — похідна навпаки'],
+ ['b5.figure','a2.formula','межі фігури — корені рівняння f(x) = 0'],
  ['c3.volume','b2.pow','a³ — об’єм куба']];
 const kLinks=c=>KLINKS.filter(l=>l[0]===c.id||l[1]===c.id).map(l=>({c:KC[l[0]===c.id?l[1]:l[0]],why:l[2]})).filter(x=>x.c);
 
@@ -506,7 +520,7 @@ function mmLayout(focus){const P={},deg=Math.PI/180,CX=200,CY=205;let H=410;
  if(focus<0){P.root={x:CX,y:CY,r:22,op:1,lx:0,ly:5,la:'middle',lop:1,fs:13};
   W.forEach((w,wi)=>{const a=(-135+90*wi)*deg,ix=CX+96*Math.cos(a),iy=CY+96*Math.sin(a),top=Math.sin(a)<0;
    P['w'+wi]={x:ix,y:iy,r:15,op:1,lx:0,ly:top?-22:30,la:'middle',lop:1,fs:12.5};
-   w.levels.forEach((l,j)=>{const b=a+(j-1)*44*deg,lx=ix+60*Math.cos(b),ly=iy+60*Math.sin(b);
+   w.levels.forEach((l,j,ls)=>{const sp=ls.length>3?32:44,b=a+(j-(ls.length-1)/2)*sp*deg,lx=ix+60*Math.cos(b),ly=iy+60*Math.sin(b);
     P[l.id]={x:lx,y:ly,r:8,op:1,lx:0,ly:0,la:'middle',lop:0,fs:10};
     (l.concepts||[]).forEach((c,k,cs)=>{const g=b+(k-(cs.length-1)/2)*30*deg,x=lx+33*Math.cos(g),y=ly+33*Math.sin(g),right=Math.cos(g)>=0;
      P[c.id]={x,y,r:7,op:1,lx:right?9:-9,ly:4,la:right?'start':'end',lop:0,fs:10}})})})}

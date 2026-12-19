@@ -672,5 +672,123 @@ mount(root){
    Мода: ${modes.length?`<b style="color:${C.a}">${modes.join(' і ')}</b> — ${mx} ${mx<5?'рази':'разів'}`:'<span class="mu">немає — усі числа різні</span>'}`}
  sliders(root,ids,D)}};
 
-return {parabola,line,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot,powers,nets,meet,pool,urn,stats};
+/* ---------- derivative: secant -> tangent ---------- */
+const TF=[{n:'x²',f:x=>x*x,d:x=>2*x,df:'2x'},{n:'x³ − 3x',f:x=>x**3-3*x,d:x=>3*x*x-3,df:'3x² − 3'},{n:'sin x',f:Math.sin,d:Math.cos,df:'cos x'}];
+const tangent={name:'Дотична',island:1,desc:'Січна через дві точки графіка. Зменшуй крок h — і вона прилипає до дотичної. Її нахил і є похідна.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 240"><g id="tg"></g></svg><div class="lab-btns" id="tb"></div>
+  ${slider('tx','x₀',-2.5,2.5,0.5,1)}${slider('th','h',0,2,0.1,1)}<div class="lab-info" id="ti"></div>`;
+ let fi=0;const u=30,ox=150,oy=165,X=x=>ox+x*u,Y=y=>oy-y*u;
+ const A=animOf(root,draw);TF.forEach((_,i)=>A.to('w'+i,i===fi?1:0,{tau:160}));
+ const mix=(k,x)=>TF.reduce((s,t,i)=>s+A.v('w'+i)*t[k](x),0);
+ const fx=v=>(Math.abs(v*100-Math.round(v*100))<1e-9?'= ':'≈ ')+num(v);
+ function draw(){const x0=val(root,'tx'),h=val(root,'th'),xs=sv(root,'tx'),hs=sv(root,'th'),t=TF[fi];
+  const F=x=>mix('f',x),D=x=>mix('d',x);let g=plane(300,240,u,ox,oy);
+  const d=curve(F,X,Y,-5.2,5.2);
+  g+=`<path d="${d}" fill="none" stroke="${C.b}" stroke-width="8" opacity=".14"/><path d="${d}" fill="none" stroke="${C.b}" stroke-width="3"/>`;
+  const y0=F(xs),k=D(xs),L=x=>y0+k*(x-xs);
+  g+=`<line x1="${X(-6)}" y1="${Y(L(-6))}" x2="${X(6)}" y2="${Y(L(6))}" stroke="${C.a}" stroke-width="2.5"/>`;
+  if(hs>0.02){const x1=xs+hs,y1=F(x1),m=(y1-y0)/hs,S=x=>y0+m*(x-xs);
+   g+=`<line x1="${X(-6)}" y1="${Y(S(-6))}" x2="${X(6)}" y2="${Y(S(6))}" stroke="${C.c}" stroke-width="2" stroke-dasharray="6 5"/>`;
+   g+=`<path d="M${X(xs)} ${Y(y0)} H${X(x1)} V${Y(y1)}" fill="none" stroke="${C.lt}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+   g+=`<circle cx="${X(x1)}" cy="${Y(y1)}" r="5" fill="${C.c}"/>`}
+  g+=`<circle cx="${X(xs)}" cy="${Y(y0)}" r="6" fill="${C.a}"/>`;
+  put(root,'tg',g);
+  put(root,'tb',TF.map((q,i)=>`<button data-f="${i}" style="${i===fi?'border-color:var(--ok);color:var(--ok)':''}">f(x) = ${q.n}</button>`).join(''));
+  const k0=t.d(x0),sec=h>0?(t.f(x0+h)-t.f(x0))/h:null,dir=Math.abs(k0)<1e-9?'<b>f′ = 0</b> — дотична горизонтальна: тут вершина, мінімум чи максимум.':k0>0?'f′ &gt; 0 — функція тут <b>зростає</b>.':'f′ &lt; 0 — функція тут <b>спадає</b>.';
+  put(root,'ti',`${h>0?`<span style="color:${C.c}">Нахил січної</span> = (f(x₀ + h) − f(x₀)) / h ${fx(sec)}<br>`:`<b style="color:${C.ok}">h = 0</b> — січна злилася з дотичною.<br>`}
+   <span style="color:${C.a}">Нахил дотичної</span>: f′(x) = ${t.df}, &nbsp;f′(${num(x0)}) ${fx(k0)}<br>${dir}`)}
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;fi=+b.dataset.f;TF.forEach((_,i)=>A.to('w'+i,i===fi?1:0,{tau:160}));draw()});
+ sliders(root,['tx','th'],draw)}};
+
+/* ---------- integral: stripes under the graph ---------- */
+const AF=[{n:'x²',f:x=>x*x,F:x=>x**3/3,Fs:'x³ / 3',top:9.5},{n:'x + 1',f:x=>x+1,F:x=>x*x/2+x,Fs:'x² / 2 + x',top:4.5},{n:'sin x',f:Math.sin,F:x=>-Math.cos(x),Fs:'−cos x',top:1.15}];
+const area={name:'Площа під графіком',island:1,desc:'Розріж площу на смужки-прямокутники. Чим більше смужок, тим точніше — а точна відповідь дає первісна: F(b) − F(0).',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 240"><g id="ag"></g></svg><div class="lab-btns" id="ab"></div>
+  ${slider('ar','b',0.5,3,0.5,3)}${slider('an','смужок n',1,40,1,3)}<div class="lab-info" id="ai"></div>`;
+ let fi=0;const ox=34,oy=212,ux=80;
+ const A=animOf(root,draw);const pick=()=>{AF.forEach((_,i)=>A.to('w'+i,i===fi?1:0,{tau:160}));A.to('uy',196/AF[fi].top,{tau:160,e:1e-3})};pick();
+ const mix=x=>AF.reduce((s,t,i)=>s+A.v('w'+i)*t.f(x),0);
+ const fx=v=>(Math.abs(v*100-Math.round(v*100))<1e-9?'= ':'≈ ')+num(v);
+ function draw(){const b=val(root,'ar'),n=val(root,'an'),bs=sv(root,'ar'),t=AF[fi],uy=A.v('uy'),X=x=>ox+x*ux,Y=y=>oy-y*uy;
+  let g='';for(let x=0;x<=3.5;x+=0.5)g+=`<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${oy}" stroke="${C.grid}"/>`+(x%1===0?`<text x="${X(x)}" y="${oy+16}" text-anchor="middle" fill="${C.mu}" font-size="11">${x}</text>`:'');
+  const yt=t.top>5?[2,4,6,8]:t.top>2?[1,2,3,4]:[0.5,1];
+  yt.forEach(y=>g+=`<line x1="${ox}" y1="${Y(y)}" x2="300" y2="${Y(y)}" stroke="${C.grid}"/><text x="${ox-6}" y="${Y(y)+4}" text-anchor="end" fill="${C.mu}" font-size="11">${num(y)}</text>`);
+  const w=bs/n;let sum=0;
+  for(let i=0;i<n;i++){const xm=(i+.5)*w,h=mix(xm);sum+=t.f((i+.5)*b/n)*b/n;
+   g+=`<rect x="${X(i*w).toFixed(1)}" y="${Math.min(Y(h),oy).toFixed(1)}" width="${(w*ux).toFixed(2)}" height="${Math.abs(h*uy).toFixed(1)}" fill="${C.a}" fill-opacity=".38" stroke="${C.a}" stroke-width="${n>20?0.5:1.2}"/>`}
+  let d='';for(let x=0;x<=bs+1e-9;x+=0.02)d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(mix(x)).toFixed(1);d+=`L${X(bs)} ${oy} L${X(0)} ${oy}Z`;
+  g+=`<path d="${d}" fill="${C.b}" fill-opacity=".14"/>`;
+  g+=`<path d="${curve(mix,X,Y,0,3.3)}" fill="none" stroke="${C.b}" stroke-width="3"/>`;
+  g+=`<line x1="${ox}" y1="${oy}" x2="300" y2="${oy}" stroke="${C.axis}" stroke-width="1.5"/><line x1="${ox}" y1="0" x2="${ox}" y2="${oy}" stroke="${C.axis}" stroke-width="1.5"/>`;
+  g+=`<line x1="${X(bs)}" y1="0" x2="${X(bs)}" y2="${oy}" stroke="${C.lt}" stroke-dasharray="4 4"/><text x="${X(bs)}" y="12" text-anchor="middle" fill="${C.lt}" font-size="12" font-weight="800">b</text>`;
+  put(root,'ag',g);
+  put(root,'ab',AF.map((q,i)=>`<button data-f="${i}" style="${i===fi?'border-color:var(--ok);color:var(--ok)':''}">f(x) = ${q.n}</button>`).join(''));
+  const ex=t.F(b)-t.F(0),err=Math.abs(sum-ex);
+  put(root,'ai',`<span style="color:${C.a}">Сума ${n} ${n%10===1&&n!==11?'смужки':'смужок'}</span> ≈ ${num(sum)}<br>
+   <span style="color:${C.b}">Точна площа</span> = F(${num(b)}) − F(0) ${fx(ex)}, &nbsp;де F(x) = ${t.Fs}<br>
+   <span class="mu">${err<0.005?'Смужки вже майже не відрізнити від площі.':'Різниця '+num(err)+' — додай смужок, і вона зникатиме.'}</span>`)}
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;fi=+b.dataset.f;pick();draw()});
+ sliders(root,['ar','an'],draw)}};
+
+/* ---------- system of two linear equations: two lines ---------- */
+const system={name:'Дві прямі — одна система',island:0,desc:'Кожне рівняння — пряма. Розв’язок системи — точка, де вони перетинаються. Зроби прямі паралельними або такими, що збігаються.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 240"><g id="yg"></g></svg><div class="lab-f" id="yf"></div>
+  ${slider('k1','k₁',-3,3,0.5,1)}${slider('b1','b₁',-6,6,1,1)}${slider('k2','k₂',-3,3,0.5,3)}${slider('b2','b₂',-6,6,1,-5)}<div class="lab-info" id="yi"></div>`;
+ const u=20,ox=150,oy=140,X=x=>ox+x*u,Y=y=>oy-y*u;
+ const fx=v=>(Math.abs(v*100-Math.round(v*100))<1e-9?'= ':'≈ ')+num(v);
+ sliders(root,['k1','b1','k2','b2'],()=>{const k1=val(root,'k1'),b1=val(root,'b1'),k2=val(root,'k2'),b2=val(root,'b2'),K1=sv(root,'k1'),B1=sv(root,'b1'),K2=sv(root,'k2'),B2=sv(root,'b2');
+  let g=plane(300,240,u,ox,oy);const same=k1===k2&&b1===b2;
+  [[K1,B1,C.a],[K2,B2,C.b]].forEach(([k,b,col],i)=>{const d=curve(x=>k*x+b,X,Y,-7.6,7.6);g+=`<path d="${d}" stroke="${col}" stroke-width="${i?3:6}" fill="none"${i&&same?' stroke-dasharray="7 6"':''} opacity="${i?1:.85}"/>`});
+  if(Math.abs(K1-K2)>1e-3){const x=(B2-B1)/(K1-K2),y=K1*x+B1;if(Math.abs(x)<8&&Math.abs(y)<8)g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="6" fill="${C.ac}" stroke="${C.tx}" stroke-width="1.5"/>`}
+  put(root,'yg',g);
+  const P1=polyStr([[k1,'x'],[b1,'']]),P2=polyStr([[k2,'x'],[b2,'']]),r1=P1.slice(4),r2=P2.slice(4);
+  put(root,'yf',`<span style="color:${C.a}">${P1}</span><br><span style="color:${C.b}">${P2}</span>`);
+  let info;
+  if(k1!==k2){const x=(b2-b1)/(k1-k2),y=k1*x+b1;
+   info=`Нахили різні — прямі перетинаються в одній точці. <b>Один розв’язок</b>.<br>Прирівнюємо праві частини: ${r1} = ${r2} ⇒ <b style="color:${C.ac}">x ${fx(x)}, y ${fx(y)}</b>`}
+  else if(b1!==b2)info=`k₁ = k₂, а b різні — прямі <b>паралельні</b>. Спільних точок немає: <b>жодного розв’язку</b>.`;
+  else info=`Прямі <b>збігаються</b> — кожна їхня точка підходить. <b>Безліч розв’язків</b>.`;
+  put(root,'yi',info)})}};
+
+/* ---------- progressions: bars, and the reversed copy for the sum ---------- */
+const prog={name:'Сходинки прогресій',island:3,desc:'Арифметична додає d, геометрична множить на q. Переверни копію сходинок — і побачиш, звідки формула суми.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 230"><g id="rg"></g></svg><div class="lab-btns" id="rb"></div>
+  ${slider('ra','a₁',1,5,1,2)}<div id="rdw">${slider('rd','d',-2,4,1,3)}</div><div id="rqw">${slider('rq','q',-2,3,0.5,2)}</div>${slider('rn','n',2,8,1,5)}<div class="lab-info" id="ri"></div>`;
+ let geo=false,flip=true;const A=animOf(root,draw);A.jump('sc',1);A.jump('fl',1);
+ const term=(a,d,q,i)=>geo?a*q**(i-1):a+d*(i-1);
+ const fx=v=>(Math.abs(v*100-Math.round(v*100))<1e-9?'':'≈ ')+num(v);
+ function draw(){const a=val(root,'ra'),d=val(root,'rd'),q=val(root,'rq'),n=val(root,'rn'),as=sv(root,'ra'),ds=sv(root,'rd'),qs=sv(root,'rq');
+  $(root,'rdw').style.display=geo?'none':'';const lb=$(root,'rav').previousSibling;if(lb)lb.textContent=(geo?'b₁':'a₁')+' = ';$(root,'rqw').style.display=geo?'':'none';
+  const T=[],Ts=[];for(let i=1;i<=n;i++){T.push(term(a,d,q,i));Ts.push(term(as,ds,qs,i))}
+  const pos=T.every(v=>v>0),canFlip=!geo&&pos,showF=canFlip&&flip;
+  A.to('fl',showF?1:0,{tau:140});const fl=A.v('fl');
+  const neg=T.some(v=>v<0),base=neg?116:200,room=neg?86:180;
+  const mx=Math.max(...T.map(Math.abs),...(showF?T.map((v,i)=>v+T[n-1-i]):[1]));A.to('sc',room/mx,{tau:140});const sc=A.v('sc');
+  const w=264/n,gap=Math.min(8,w*.2);let g=`<line x1="14" y1="${base}" x2="290" y2="${base}" stroke="${C.axis}" stroke-width="1.5"/>`;
+  Ts.forEach((v,i)=>{const x=18+i*w,h=v*sc,top=h>=0?base-h:base;
+   g+=`<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${(w-gap).toFixed(1)}" height="${Math.abs(h).toFixed(1)}" rx="3" fill="${C.a}" fill-opacity=".55" stroke="${C.a}" stroke-width="1.5"/>`;
+   if(fl>0.01){const r=Ts[n-1-i]*sc;g+=`<rect x="${x.toFixed(1)}" y="${(top-r).toFixed(1)}" width="${(w-gap).toFixed(1)}" height="${Math.max(0,r).toFixed(1)}" rx="3" fill="${C.b}" fill-opacity="${(.35*fl).toFixed(2)}" stroke="${C.b}" stroke-opacity="${fl.toFixed(2)}" stroke-dasharray="4 3"/>`}
+   const ly=h>=0?top-(fl>0.5?Ts[n-1-i]*sc:0)-5:base-h+13;
+   g+=`<text x="${(x+(w-gap)/2).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="${C.tx}" font-size="${n>6?10:12}" font-weight="800">${fx(T[i])}</text>`;
+   g+=`<text x="${(x+(w-gap)/2).toFixed(1)}" y="${base+(neg?h>=0?14:-6:16)}" text-anchor="middle" fill="${C.mu}" font-size="10">${geo?'b':'a'}${'₁₂₃₄₅₆₇₈'[i]}</text>`});
+  put(root,'rg',g);
+  put(root,'rb',`<button data-g="0" style="${!geo?'border-color:var(--ok);color:var(--ok)':''}">арифметична</button><button data-g="1" style="${geo?'border-color:var(--ok);color:var(--ok)':''}">геометрична</button>`+
+   (canFlip?`<button data-flip="1">${flip?'сховати копію':'перевернута копія'}</button>`:''));
+  const S=T.reduce((s,v)=>s+v,0),last=T[n-1],sub='₁₂₃₄₅₆₇₈'[n-1];
+  let info;
+  if(!geo){info=`a${sub} = a₁ + d(n − 1) = ${num(a)} + ${num(d).replace(/^−/,'(−')}${d<0?')':''} · ${n-1} = <b>${num(last)}</b><br>`;
+   info+=showF?`Кожен стовпчик з копією має висоту a₁ + a${sub} = ${num(a+last)}. Їх ${n}, і це <b>подвійна</b> сума: S${sub} = ${num(a+last)} · ${n} : 2 = <b style="color:${C.b}">${num(S)}</b>`:`S${sub} = (a₁ + a${sub}) / 2 · n = <b style="color:${C.b}">${num(S)}</b>`;
+   if(!pos)info+='<br><span class="mu">Є від’ємні члени — копія тут не допомагає намалювати, але формула та сама.</span>'}
+  else{info=`b${sub} = b₁ · qⁿ⁻¹ = ${num(a)} · ${q<0?'('+num(q)+')':num(q)}<sup>${n-1}</sup> = <b>${fx(last)}</b><br>`;
+   info+=q===1?`q = 1 — усі члени однакові, S${sub} = ${num(a)} · ${n} = <b style="color:${C.b}">${num(S)}</b>`:`S${sub} = b₁(qⁿ − 1) / (q − 1) = <b style="color:${C.b}">${fx(S)}</b>`;
+   if(q<0)info+='<br><span class="mu">q &lt; 0 — знаки чергуються.</span>';else if(q>0&&q<1)info+='<br><span class="mu">0 &lt; q &lt; 1 — члени зменшуються.</span>';else if(q===0)info+='<br><span class="mu">q = 0 — після першого всі нулі (для прогресії q ≠ 0).</span>'}
+  put(root,'ri',info)}
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-g],[data-flip]');if(!b)return;if(b.dataset.flip)flip=!flip;else geo=b.dataset.g==='1';A.kick();draw()});
+ sliders(root,['ra','rd','rq','rn'],draw)}};
+
+return {parabola,line,system,tangent,area,prog,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot,powers,nets,meet,pool,urn,stats};
 })();
