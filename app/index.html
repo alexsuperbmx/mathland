@@ -182,6 +182,11 @@ input.txt:focus{border-color:var(--lt)}
 .cm-new{animation:cmIn .7s ease .15s both}@keyframes cmIn{from{opacity:0}to{opacity:1}}
 .cm-cap{display:flex;gap:10px;align-items:flex-start;background:var(--c1);border:1px solid var(--ln);border-radius:4px 16px 16px 16px;padding:12px 14px;margin-top:12px;font-size:16.5px;line-height:1.55;animation:pop .35s ease}
 .cm-cap .av{width:38px;height:38px}.cm-cap .who{display:block;font-size:12.5px;color:var(--lt)}
+.gl{display:inline;padding:0;margin:0;font:inherit;color:inherit;background:none;border:0;border-bottom:1.5px dashed rgba(255,243,196,.7);border-radius:0;cursor:help;line-height:inherit}
+.gl[aria-expanded="true"]{color:var(--lt);border-bottom-style:solid}
+.gl-box{background:var(--c2);border:1px solid var(--ln);border-radius:16px;padding:10px 12px 12px;margin-top:10px;font-size:15px;line-height:1.55;animation:pop .25s ease}
+.gl-box .gl-hd{display:flex;justify-content:space-between;align-items:center;color:var(--lt)}.gl-box .gl-hd .x{font-size:15px}
+.gl-box .cm-art{background:#0e2833;border-radius:12px;margin:6px 0 8px;max-height:150px}
 .cm-nav{display:flex;gap:10px;margin-top:auto;padding-top:16px}.cm-nav .ghost{width:64px;font-size:22px}.cm-nav .ghost:disabled{opacity:.35}
 .klegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mu);margin:0 2px 12px}.klegend span{display:flex;gap:6px;align-items:center}
 .km{background:var(--c1);border:1px solid var(--ln);border-left:4px solid var(--c);border-radius:16px;padding:12px 14px;margin-bottom:12px}
@@ -418,8 +423,25 @@ function levelView(id){const l=LV[id],w=W[l.w],cs=l.concepts,done=cs.filter(kDon
  $app.querySelectorAll('.step:not(.lock)').forEach(b=>b.onclick=()=>conceptView(b.dataset.c));
 }
 
-const formulaCard=c=>`<div class="card fcard"><div class="kind" style="margin-top:0">Головне</div><div class="fbig">${c.f}</div>
- <ul class="how">${c.how.map(x=>`<li>${x}</li>`).join('')}</ul>${c.trap?`<div class="trap"><span>Обережно</span>${c.trap}</div>`:''}</div>`;
+/* словничок: перше згадування терміна (GLOSS у lessons.js) стає кнопкою; дотик — пояснення з малюнком */
+function gloss(html,used=new Set()){
+ for(const k in GLOSS){if(used.has(k))continue;const rx=GLOSS[k].rx;let inBtn=false,done=false;
+  html=html.split(/(<[^>]+>)/).map(part=>{if(done)return part;
+   if(part[0]==='<'){if(/^<button class="gl"/.test(part))inBtn=true;else if(inBtn&&part==='</button>')inBtn=false;return part}
+   if(inBtn)return part;const m=rx.exec(part);if(!m)return part;done=true;used.add(k);
+   const at=m.index+m[1].length;return part.slice(0,at)+`<button class="gl" data-g="${k}" aria-expanded="false">${m[2]}</button>`+part.slice(at+m[2].length)}).join('')}
+ return html}
+document.addEventListener('click',e=>{const b=e.target.closest('.gl');if(!b)return;e.stopPropagation();
+ const host=b.closest('.cm-cap,.fcard')||b.parentElement,open=host.nextElementSibling&&host.nextElementSibling.classList.contains('gl-box')?host.nextElementSibling:null;
+ const same=open&&open.dataset.g===b.dataset.g;
+ if(open)open.remove();document.querySelectorAll('.gl[aria-expanded="true"]').forEach(x=>x.setAttribute('aria-expanded','false'));
+ if(same)return;const g=GLOSS[b.dataset.g];tick();
+ host.insertAdjacentHTML('afterend',`<div class="gl-box" data-g="${b.dataset.g}" role="note"><div class="gl-hd"><b>${g.name}</b><button class="x" aria-label="Закрити пояснення">✕</button></div>${g.art()}<div>${g.t}</div></div>`);
+ const box=host.nextElementSibling;box.querySelector('.x').onclick=()=>{box.remove();b.setAttribute('aria-expanded','false')};b.setAttribute('aria-expanded','true');
+ box.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+
+const formulaCard=c=>{const used=new Set();return `<div class="card fcard"><div class="kind" style="margin-top:0">Головне</div><div class="fbig">${c.f}</div>
+ <ul class="how">${c.how.map(x=>`<li>${gloss(x,used)}</li>`).join('')}</ul>${c.trap?`<div class="trap"><span>Обережно</span>${gloss(c.trap,used)}</div>`:''}</div>`};
 const comicCard=c=>`<button class="card cthumb" data-comic="${c.id}">${c.comic[0].art||''}<span class="play">▶ ${S.seen[c.id]?'Переглянути комікс':'Дивитись комікс'} · ${c.comic.length} ${plural(c.comic.length,'кадр','кадри','кадрів')}</span></button>`;
 
 function conceptView(cid){const c=KC[cid],l=LV[c.lv],n=l.concepts.length;
@@ -442,13 +464,13 @@ function openComic(c,onDone){const P=c.comic,prev=backFn;let i=0;
   el.innerHTML=`<div class="cm-in"><div class="tbar"><div class="grow"><div class="kind" style="margin:0">Комікс</div><div class="nm">${c.name}</div></div><button class="x" id="cmx" aria-label="Закрити">✕</button></div>
    <div class="cm-dots">${P.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>
    <div class="cm-panel">${p.art||''}</div>
-   <div class="cm-cap ${p.ada?'is-ada':''}">${p.ada?`<div class="av">${owl}</div>`:''}<div>${p.ada?'<b class="who">Бонсай</b>':''}${p.t}</div></div>
+   <div class="cm-cap ${p.ada?'is-ada':''}">${p.ada?`<div class="av">${owl}</div>`:''}<div>${p.ada?'<b class="who">Бонсай</b>':''}${gloss(p.t)}</div></div>
    <div class="cm-nav"><button class="ghost" id="cmp" ${i?'':'disabled'} aria-label="Назад">‹</button><button class="main" id="cmn">${i<P.length-1?'Далі':'Зрозуміло ✓'}</button></div></div>`;
   el.querySelector('#cmx').onclick=()=>close(i===P.length-1);
   el.querySelector('#cmp').onclick=()=>{if(i){i--;show();tick()}};
   el.querySelector('#cmn').onclick=()=>{if(i<P.length-1){i++;show();tick()}else{hap('success');close(true)}};
   el.scrollTop=0}
- let x0=null;el.addEventListener('pointerdown',e=>{x0=e.clientX});
+ let x0=null;el.addEventListener('pointerdown',e=>{x0=e.target.closest('.gl,.gl-box')?null:e.clientX});
  el.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)<60)return;if(dx<0&&i<P.length-1){i++;show();tick()}else if(dx>0&&i){i--;show();tick()}});
  setBack(()=>close(false));show()}
 
