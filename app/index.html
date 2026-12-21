@@ -512,6 +512,19 @@ const KLINKS=[
  ['b5.area','d2.svt','шлях — площа під графіком швидкості'],
  ['b5.anti','b4.rules','первісна — похідна навпаки'],
  ['b5.figure','a2.formula','межі фігури — корені рівняння f(x) = 0'],
+ ['a5.exp','b2.pow','звести до однієї основи — властивості степенів'],
+ ['a5.log','b2.log','логарифм — це показник степеня'],
+ ['a5.ineq','a3.flip','ще один випадок, коли знак перевертається'],
+ ['a5.exp','a2.formula','заміна t = 2ˣ дає квадратне рівняння'],
+ ['b6.reduce','b3.circle','формули зведення — дзеркала одиничного кола'],
+ ['b6.sincos','b3.table','корені беруться з таблиці значень'],
+ ['b6.double','c1.area','sin 2α — з площі трикутника, порахованої двічі'],
+ ['c4.dist','c1.pyth','відстань між точками — гіпотенуза'],
+ ['c4.circle','c2.circle','коло — усі точки на відстані R від центру'],
+ ['c5.cos','c1.pyth','теорема косинусів — Піфагор з поправкою'],
+ ['c5.cos','c4.dist','виводиться формулою відстані між точками'],
+ ['c5.sin','c2.inscribed','2R — з вписаного кута, що спирається на діаметр'],
+ ['c5.sim','c1.mid','середня лінія відтинає подібний трикутник, k = 2'],
  ['c3.volume','b2.pow','a³ — об’єм куба']];
 const kLinks=c=>KLINKS.filter(l=>l[0]===c.id||l[1]===c.id).map(l=>({c:KC[l[0]===c.id?l[1]:l[0]],why:l[2]})).filter(x=>x.c);
 
@@ -520,7 +533,7 @@ function mmLayout(focus){const P={},deg=Math.PI/180,CX=200,CY=205;let H=410;
  if(focus<0){P.root={x:CX,y:CY,r:22,op:1,lx:0,ly:5,la:'middle',lop:1,fs:13};
   W.forEach((w,wi)=>{const a=(-135+90*wi)*deg,ix=CX+96*Math.cos(a),iy=CY+96*Math.sin(a),top=Math.sin(a)<0;
    P['w'+wi]={x:ix,y:iy,r:15,op:1,lx:0,ly:top?-22:30,la:'middle',lop:1,fs:12.5};
-   w.levels.forEach((l,j,ls)=>{const sp=ls.length>3?32:44,b=a+(j-(ls.length-1)/2)*sp*deg,lx=ix+60*Math.cos(b),ly=iy+60*Math.sin(b);
+   w.levels.forEach((l,j,ls)=>{const sp=ls.length>5?27:ls.length>3?32:44,b=a+(j-(ls.length-1)/2)*sp*deg,lx=ix+60*Math.cos(b),ly=iy+60*Math.sin(b);
     P[l.id]={x:lx,y:ly,r:8,op:1,lx:0,ly:0,la:'middle',lop:0,fs:10};
     (l.concepts||[]).forEach((c,k,cs)=>{const g=b+(k-(cs.length-1)/2)*30*deg,x=lx+33*Math.cos(g),y=ly+33*Math.sin(g),right=Math.cos(g)>=0;
      P[c.id]={x,y,r:7,op:1,lx:right?9:-9,ly:4,la:right?'start':'end',lop:0,fs:10}})})})}
