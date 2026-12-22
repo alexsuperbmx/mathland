@@ -81,6 +81,7 @@ button:focus-visible{outline:2px solid var(--lt);outline-offset:2px}
 .trap>span:first-child{display:block;font-size:12px;color:var(--no);font-weight:800;margin-bottom:2px}
 .sol{margin-top:10px}
 details summary{cursor:pointer;color:var(--mu);font-size:14px;margin-top:8px}
+.q-art{display:block;width:100%;max-width:340px;margin:12px auto 0}
 .sys{display:inline-flex;flex-direction:column;vertical-align:middle;border-left:2px solid currentColor;border-radius:9px 0 0 9px;padding:1px 0 1px 8px;margin:4px 4px;line-height:1.35;white-space:nowrap}
 .lim{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.62em;line-height:1.05;margin:0 3px 0 1px;text-align:left}
 .lim sup,.lim sub{vertical-align:baseline;font-size:1em}
@@ -377,7 +378,7 @@ function home(){
 
 /* ---------- острів: стежка рівнів ---------- */
 function openWorld(i){const w=W[i];
- const xs=[50,27,70,36,66,30,60],step=128,n=w.levels.length+1,X=k=>xs[k%xs.length],Yc=k=>k*step+33;
+ const xs=[50,27,70,36,66,30,62,34,68,30,66],step=128,n=w.levels.length+1,X=k=>xs[k%xs.length],Yc=k=>k*step+33;
  let paths='';
  for(let k=1;k<n;k++){const lit=lvStars(w.levels[k-1].id)>0,a=X(k-1),b=Yc(k-1),c=X(k),d=Yc(k);
   paths+=`<path d="M${a} ${b}C${a} ${b+70} ${c} ${d-70} ${c} ${d}" stroke="${lit?w.color:'#21495a'}" stroke-width="${lit?6:4}" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="${lit?.85:1}"/>`}
@@ -539,18 +540,69 @@ const KLINKS=[
  ['b7.mono','b4.extr','де функція зростає, підкаже і знак похідної'],
  ['b7.mono','b6.sincos','період 2π — звідси «+ 2πn» у відповідях'],
  ['b7.parity','b6.reduce','cos(−α) = cos α: косинус парний, синус — непарний'],
- ['c3.volume','b2.pow','a³ — об’єм куба']];
+ ['c6.adj','c1.sum','розгорнутий кут 180° — і зовнішній кут трикутника'],
+ ['c6.par','c1.sum','сума кутів трикутника — через пряму, паралельну основі'],
+ ['c6.thales','c1.mid','пряма через середину сторони паралельно іншій — середня лінія'],
+ ['c6.thales','c5.sim','паралельні прямі ділять сторони пропорційно — подібність'],
+ ['c6.perp','c1.pyth','похила — гіпотенуза, перпендикуляр і проекція — катети'],
+ ['c7.lines','c1.area','медіана ділить площу навпіл: рівні основи, спільна висота'],
+ ['c7.lines','c1.mid','чому медіани діляться 2 : 1 — через середню лінію'],
+ ['c7.circ','c2.inscribed','вписаний кут на діаметр — 90°, тож гіпотенуза — діаметр'],
+ ['c7.circ','c5.sin','a / sin α = 2R — діаметр описаного кола'],
+ ['c7.tan','b4.slope','дотична до графіка й дотична до кола: торкається в одній точці'],
+ ['c7.tan','c5.sim','хорди, що перетинаються: подібні трикутники'],
+ ['c8.trap','c2.area','площа трапеції = середня лінія · висота'],
+ ['c8.trap','c6.par','кути при бічній стороні — односторонні'],
+ ['c8.inscr','c2.inscribed','протилежні кути — половини двох дуг, разом 360°'],
+ ['c8.inscr','c7.tan','рівні відрізки дотичних дають AB + CD = BC + AD'],
+ ['c8.poly','c1.sum','многокутник ріжеться на трикутники по 180°'],
+ ['c8.sector','c2.circle','сектор — частина круга, дуга — частина кола'],
+ ['c8.move','b7.shift','зсув графіка — це паралельне перенесення'],
+ ['c8.move','b7.parity','графік парної функції симетричний відносно Oy'],
+ ['c8.move','c4.vec','перенесення на вектор додає його координати'],
+ ['c9.pos','a4.graph','прямі без спільної точки: на площині — лише паралельні, у просторі — ще й мимобіжні'],
+ ['c9.perp','c6.perp','та сама похила, перпендикуляр і проекція, тільки до площини'],
+ ['c9.perp','c8.trap','відстань від середини відрізка — середня лінія трапеції'],
+ ['c9.tpp','c6.perp','найкоротша відстань до прямої — перпендикуляр'],
+ ['c9.tpp','c1.pyth','відстань до прямої — гіпотенуза трикутника SOM'],
+ ['c9.angle','c1.trig','синус і тангенс у трикутнику «похила — проекція»'],
+ ['c9.angle','b3.table','кути 30°, 45°, 60° — з таблиці'],
+ ['c10.prism','c3.cylinder','циліндр — та сама призма, лише з круглою основою'],
+ ['c10.pyrv','c3.cone','⅓ для піраміди і ⅓ для конуса — одна причина'],
+ ['c10.pyrv','b5.area','об’єм складається з тонких шарів, як площа зі смужок'],
+ ['c10.pyrs','c9.tpp','апофема перпендикулярна до сторони — три перпендикуляри'],
+ ['c10.sec','c5.sim','подібність: площі × k², а в просторі ще й об’єми × k³'],
+ ['c4.space','c3.surface','відстань у просторі — діагональ паралелепіпеда'],
+ ['c4.sphere','c4.circle','сфера — коло з третьою координатою'],
+ ['c3.volume','b2.pow','a³ — об’єм куба'],
+ ['a8.gcd','a6.factor','спільний множник виносять так само: у чисел і в многочленів'],
+ ['a8.rem','d4.arith','числа з однаковою остачею йдуть через рівні кроки'],
+ ['a8.line','a3.quad','відповідь нерівності записують проміжком'],
+ ['a9.disc','a2.formula','той самий дискримінант, але залежить від a'],
+ ['a9.graph','b1.parab','один корінь — коли пряма проходить через вершину'],
+ ['a9.odz','a7.irr','корінь перевіряємо за областю допустимих значень'],
+ ['d5.rules','d3.count','правило множення — дерево варіантів'],
+ ['d5.prob','d3.prob','комбінації рахують і всі наслідки, і сприятливі'],
+ ['d3.charts','d1.base','сектор діаграми — це відсоток від 360°'],
+ ['d3.charts','c8.sector','сектор — та сама частина круга'],
+ ['b4.eq','c4.line','точка й нахил задають пряму'],
+ ['c4.line','b1.line','k і b з формули — нахил і висота на осі Oy'],
+ ['b6.add','b6.double','подвійний кут — це сума двох однакових'],
+ ['b6.add','c5.cos','формулу косинуса різниці можна вивести з теореми косинусів'],
+ ['c7.equal','c5.sim','рівні трикутники — подібні з k = 1']];
 const kLinks=c=>KLINKS.filter(l=>l[0]===c.id||l[1]===c.id).map(l=>({c:KC[l[0]===c.id?l[1]:l[0]],why:l[2]})).filter(x=>x.c);
 
 /* node layouts: radial overview (focus -1) or one island as a tree */
 function mmLayout(focus){const P={},deg=Math.PI/180,CX=200,CY=205;let H=410;
- if(focus<0){P.root={x:CX,y:CY,r:22,op:1,lx:0,ly:5,la:'middle',lop:1,fs:13};
-  W.forEach((w,wi)=>{const a=(-135+90*wi)*deg,ix=CX+96*Math.cos(a),iy=CY+96*Math.sin(a),top=Math.sin(a)<0;
+ if(focus<0){P.root={x:CX,y:CY,r:26,op:1,lx:0,ly:4,la:'middle',lop:1,fs:11.5};
+  /* every island keeps to its own corner: ideas fan out evenly on three rings, a level sits at the middle of its ideas */
+  W.forEach((w,wi)=>{const a=(-135+90*wi)*deg,ix=CX+104*Math.cos(a),iy=CY+104*Math.sin(a),top=Math.sin(a)<0;
    P['w'+wi]={x:ix,y:iy,r:15,op:1,lx:0,ly:top?-22:30,la:'middle',lop:1,fs:12.5};
-   w.levels.forEach((l,j,ls)=>{const sp=ls.length>5?27:ls.length>3?32:44,b=a+(j-(ls.length-1)/2)*sp*deg,lx=ix+60*Math.cos(b),ly=iy+60*Math.sin(b);
-    P[l.id]={x:lx,y:ly,r:8,op:1,lx:0,ly:0,la:'middle',lop:0,fs:10};
-    (l.concepts||[]).forEach((c,k,cs)=>{const g=b+(k-(cs.length-1)/2)*30*deg,x=lx+33*Math.cos(g),y=ly+33*Math.sin(g),right=Math.cos(g)>=0;
-     P[c.id]={x,y,r:7,op:1,lx:right?9:-9,ly:4,la:right?'start':'end',lop:0,fs:10}})})})}
+   const n=w.levels.reduce((s,l)=>s+Math.max(1,(l.concepts||[]).length),0),st=Math.min(8,160/Math.max(1,n-1))*deg;let k=0;
+   w.levels.forEach(l=>{const cs=l.concepts||[],m=Math.max(1,cs.length),b=a+(k+(m-1)/2-(n-1)/2)*st;
+    P[l.id]={x:ix+54*Math.cos(b),y:iy+54*Math.sin(b),r:6,op:1,lx:0,ly:0,la:'middle',lop:0,fs:10};
+    cs.forEach((c,q)=>{const g=a+(k+q-(n-1)/2)*st,R=82+14*((k+q)%3),right=Math.cos(g)>=0;
+     P[c.id]={x:ix+R*Math.cos(g),y:iy+R*Math.sin(g),r:5.5,op:1,lx:right?9:-9,ly:4,la:right?'start':'end',lop:0,fs:10}});k+=m})})}
  else{const w=W[focus];let y=64;
   W.forEach((v,wi)=>{P['w'+wi]=wi===focus?{x:24,y:28,r:13,op:1,lx:20,ly:6,la:'start',lop:1,fs:16}:{x:392-[0,1,2,3].filter(k=>k!==focus).indexOf(wi)*30,y:28,r:9,op:.9,lx:0,ly:0,la:'middle',lop:0,fs:10};
    if(wi!==focus){const o=P['w'+wi];v.levels.forEach(l=>{P[l.id]={...o,r:0,op:0,lop:0};(l.concepts||[]).forEach(c=>P[c.id]={...o,r:0,op:0,lop:0})})}});
@@ -719,11 +771,13 @@ let ss=null;
 function begin(mode,ids,meta){ss=Object.assign({mode,q:ids.map(id=>({id})),i:0,first:{},xp:0,combo:0,maxC:0,right:0,r0:rankIdx(),g0:dayXp()>=GOAL},meta||{});guard(true);showTask()}
 function quit(){ss=null;guard(false);home()}
 
+/* options are shown in random order; data-i keeps the index from islands.js, so answers and traps still match */
+const optBtns=t=>shuffle(t.o.map((_,i)=>i)).map((i,p)=>`<button class="opt" data-i="${i}"><span class="let">${L[p]}</span><span>${t.o[i]}</span></button>`).join('');
 function showTask(){
  const it=ss.q[ss.i],t=T[it.id],l=LV[t.lv],w=W[l.w];
  ss.cur={sel:null,m:[null,null,null],inp:'',hint:false,done:false};
  let ui='';
- if(t.t==='c')ui=`<div class="opts">${t.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="let">${L[i]}</span><span>${o}</span></button>`).join('')}</div>`;
+ if(t.t==='c')ui=`<div class="opts">${optBtns(t)}</div>`;
  else if(t.t==='o')ui=`<div class="inp" id="inp"><span class="ph">Твоя відповідь</span></div>
   <div class="pad">${['1','2','3','4','5','6','7','8','9','0','−',',','/','⌫'].map(k=>`<button data-k="${k}" class="${k==='⌫'?'w2':''}" aria-label="${k==='⌫'?'Стерти':k}">${k}</button>`).join('')}</div>`;
  else ui=`<div class="rlist">${t.r.map((r,j)=>`<div><b>${L[j]}</b>${r}</div>`).join('')}</div>
@@ -857,10 +911,10 @@ function sprintTask(){
  const t=T[sp.pool[sp.k++]];sp.lock=false;
  view(`<div class="tbar"><button class="x" id="qx" aria-label="Вийти">✕</button><div class="bar timer"><i id="tm" style="width:${Math.max(0,(sp.end-Date.now())/900)}%;transition:none"></i></div><span class="combo">${sp.score}</span></div>
   <div class="q pop" style="margin-top:18px">${t.q}</div>
-  <div class="opts">${t.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="let">${L[i]}</span><span>${o}</span></button>`).join('')}</div>`,()=>{clearInterval(sp.iv);sp=null;home()});
+  <div class="opts">${optBtns(t)}</div>`,()=>{clearInterval(sp.iv);sp=null;home()});
  document.getElementById('qx').onclick=()=>{clearInterval(sp.iv);sp=null;home()};
  $app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(sp.lock)return;sp.lock=true;const i=+b.dataset.i,ok=i===t.a;
-  $app.querySelectorAll('.opt')[t.a].classList.add('good');
+  $app.querySelector(`.opt[data-i="${t.a}"]`).classList.add('good');
   if(ok){sp.score++;b.classList.add('flash-ok');hap('success')}else{b.classList.add('bad');sp.end-=3000;srsWrong(t.id);hap('error')}
   setTimeout(()=>{if(sp&&Date.now()<sp.end)sprintTask()},ok?280:900)});
 }

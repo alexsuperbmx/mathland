@@ -696,8 +696,10 @@ mount(root){
   put(root,'tg',g);
   put(root,'tb',TF.map((q,i)=>`<button data-f="${i}" style="${i===fi?'border-color:var(--ok);color:var(--ok)':''}">f(x) = ${q.n}</button>`).join(''));
   const k0=t.d(x0),sec=h>0?(t.f(x0+h)-t.f(x0))/h:null,dir=Math.abs(k0)<1e-9?'<b>f′ = 0</b> — дотична горизонтальна: тут вершина, мінімум чи максимум.':k0>0?'f′ &gt; 0 — функція тут <b>зростає</b>.':'f′ &lt; 0 — функція тут <b>спадає</b>.';
+  const y0e=t.f(x0),be=y0e-k0*x0,ex=[y0e,k0].every(v=>Math.abs(v*100-Math.round(v*100))<1e-9),q3=v=>v<0?` − ${num(-v)}`:` + ${num(v)}`,
+   teq=`Рівняння дотичної: y ${ex?'=':'≈'} ${num(y0e)}${q3(k0)} · (x${x0?q3(-x0):''}) <b style="color:${C.a}">${ex?'=':'≈'} ${r2(k0)?(r2(k0)===1?'':r2(k0)===-1?'−':num(k0))+'x'+(r2(be)?q3(be):''):num(be)}</b>`;
   put(root,'ti',`${h>0?`<span style="color:${C.c}">Нахил січної</span> = (f(x₀ + h) − f(x₀)) / h ${fx(sec)}<br>`:`<b style="color:${C.ok}">h = 0</b> — січна злилася з дотичною.<br>`}
-   <span style="color:${C.a}">Нахил дотичної</span>: f′(x) = ${t.df}, &nbsp;f′(${num(x0)}) ${fx(k0)}<br>${dir}`)}
+   <span style="color:${C.a}">Нахил дотичної</span>: f′(x) = ${t.df}, &nbsp;f′(${num(x0)}) ${fx(k0)}<br>${teq}<br>${dir}`)}
  root.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;fi=+b.dataset.f;TF.forEach((_,i)=>A.to('w'+i,i===fi?1:0,{tau:160}));draw()});
  sliders(root,['tx','th'],draw)}};
 
@@ -1114,5 +1116,406 @@ mount(root){
   if(bb)bi=+bb.dataset.b;if(bs){s=-s;A.to('s',s,{tau:140})}if(br){r=-r;A.to('r',r,{tau:140})}if(bb||bs||br)draw()});
  sliders(root,['tp','tq'],draw)}};
 
-return {parabola,line,system,tangent,area,prog,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot,powers,nets,meet,pool,urn,stats,expo,trigeq,vec,cosine,fsm,interval,transform};
+/* ---------- two lines and a transversal ---------- */
+const transversal={name:'Паралельні прямі й січна',island:2,desc:'Крути січну й нахиляй другу пряму. Поки прямі паралельні, відповідні й різносторонні кути рівні, а односторонні разом дають 180°.',
+mount(root){
+ const P=[['corr','Відповідні'],['alt','Різносторонні'],['co','Односторонні'],['vert','Вертикальні']];
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 230"><g id="tvg"></g></svg>
+  <div class="lab-btns" id="tvb" style="margin:0 0 8px">${P.map(([k,n],i)=>`<button data-k="${k}">${n}</button>`).join('')}</div>
+  ${slider('tt','кут січної',35,145,1,62)}${slider('tb','нахил прямої b',-20,20,1,0)}<div class="lab-info" id="tvi"></div>`;
+ let mode='corr';
+ const pt=(P,a,r)=>[P[0]+r*Math.cos(a*Math.PI/180),P[1]-r*Math.sin(a*Math.PI/180)];
+ const wedge=(P,a1,a2,r,col,op)=>{const p=pt(P,a1,r),q=pt(P,a2,r);return `<path d="M${P[0].toFixed(1)} ${P[1].toFixed(1)} L${p[0].toFixed(1)} ${p[1].toFixed(1)} A${r} ${r} 0 0 0 ${q[0].toFixed(1)} ${q[1].toFixed(1)}Z" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="${op>.3?2:1}"/>`};
+ /* 4 angles at a crossing: line direction f, transversal up-direction t (degrees) */
+ const four=(f,t)=>({UR:[f,t],UL:[t,f+180],DL:[f+180,t+180],DR:[t+180,f+360]});
+ function draw(){const th=sv(root,'tt'),ph=sv(root,'tb'),T=val(root,'tt'),F=val(root,'tb');
+  const O=[150,120],d=[Math.cos(th*Math.PI/180),-Math.sin(th*Math.PI/180)];
+  const Pa=[O[0]+d[0]*(70-O[1])/d[1],70];
+  const B0=[150,172],e=[Math.cos(ph*Math.PI/180),-Math.sin(ph*Math.PI/180)];
+  /* O + s·d = B0 + u·e */
+  const det=d[0]*(-e[1])-d[1]*(-e[0]),s=((B0[0]-O[0])*(-e[1])-(B0[1]-O[1])*(-e[0]))/det,Pb=[O[0]+s*d[0],O[1]+s*d[1]];
+  let g=`<line x1="0" y1="70" x2="300" y2="70" stroke="${C.b}" stroke-width="3"/><text x="290" y="62" fill="${C.b}" font-size="13" font-weight="800" text-anchor="end">a</text>`;
+  g+=`<line x1="${B0[0]-200*e[0]}" y1="${B0[1]-200*e[1]}" x2="${B0[0]+200*e[0]}" y2="${B0[1]+200*e[1]}" stroke="${F?C.ac:C.b}" stroke-width="3"/><text x="${(B0[0]+140*e[0]).toFixed(1)}" y="${(B0[1]+140*e[1]+18).toFixed(1)}" fill="${F?C.ac:C.b}" font-size="13" font-weight="800" text-anchor="end">b</text>`;
+  g+=`<line x1="${O[0]-220*d[0]}" y1="${O[1]-220*d[1]}" x2="${O[0]+220*d[0]}" y2="${O[1]+220*d[1]}" stroke="${C.tx}" stroke-width="2.5"/>`;
+  const A4=four(0,th),B4=four(ph,th),sel={corr:[['a','UR'],['b','UR']],alt:[['a','DR'],['b','UL']],co:[['a','DR'],['b','UR']],vert:[['a','UR'],['a','DL']]}[mode];
+  const isSel=(w,k)=>sel.some(([x,y])=>x===w&&y===k);
+  ['UR','UL','DL','DR'].forEach(k=>{g+=wedge(Pa,A4[k][0],A4[k][1],isSel('a',k)?26:18,isSel('a',k)?(sel[0][0]==='a'&&sel[0][1]===k?C.a:C.c):C.mu,isSel('a',k)?.5:.12);
+   g+=wedge(Pb,B4[k][0],B4[k][1],isSel('b',k)?26:18,isSel('b',k)?C.c:C.mu,isSel('b',k)?.5:.12)});
+  g+=`<circle cx="${Pa[0]}" cy="${Pa[1]}" r="3.5" fill="${C.tx}"/><circle cx="${Pb[0]}" cy="${Pb[1]}" r="3.5" fill="${C.tx}"/>`;
+  root.querySelector('#tvg').innerHTML=g;
+  /* exact values from the snapped sliders */
+  const v={a:{UR:T,UL:180-T,DL:T,DR:180-T},b:{UR:T-F,UL:180-T+F,DL:T-F,DR:180-T+F}};
+  const x=v[sel[0][0]][sel[0][1]],y=v[sel[1][0]][sel[1][1]];
+  const why={corr:'займають однакове місце біля кожної прямої: січна перетинає паралельні прямі під тим самим кутом.',alt:'лежать між прямими «навхрест», по різні боки від січної.',co:'лежать між прямими з одного боку від січної.',vert:'утворені двома тими самими прямими, просто «дивляться» в протилежні боки.'}[mode];
+  let res;if(mode==='co')res=`<span style="color:${C.a}">${x}°</span> + <span style="color:${C.c}">${y}°</span> = <b>${x+y}°</b>`;else res=`<span style="color:${C.a}">${x}°</span> ${x===y?'=':'≠'} <span style="color:${C.c}">${y}°</span>`;
+  const note=mode==='vert'?'Вертикальні кути рівні завжди — паралельні прямі тут ні до чого.':F?`<span style="color:${C.ac}">Пряма b нахилена на ${num(Math.abs(F))}° — прямі не паралельні, і рівність ламається.</span> Поверни нахил на 0.`:mode==='co'?'Прямі паралельні — односторонні кути разом дають рівно 180°. Це й ознака: сума 180° ⇒ прямі паралельні.':'Прямі паралельні — кути рівні. Це й ознака: кути рівні ⇒ прямі паралельні.';
+  put(root,'tvi',`<b>${P.find(p=>p[0]===mode)[1]}</b> кути ${why}<br>${res}<br><span class="mu">${note}</span>`);
+  root.querySelectorAll('#tvb [data-k]').forEach(b=>{const on=b.dataset.k===mode;b.style.borderColor=on?'var(--ok)':'';b.style.color=on?'var(--ok)':''})}
+ root.querySelector('#tvb').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;mode=b.dataset.k;draw()});
+ sliders(root,['tt','tb'],draw)}};
+
+/* ---------- medians, bisectors, altitudes, circumcircle ---------- */
+const tricenters={name:'Чудові точки трикутника',island:2,desc:'Тягни вершини. Медіани, бісектриси, висоти й серединні перпендикуляри завжди сходяться в одній точці.',
+mount(root){
+ const M=[['med','Медіани'],['bis','Бісектриси'],['alt','Висоти'],['circ','Описане коло']];
+ root.innerHTML=`<svg class="lab-svg drag" viewBox="0 0 300 240"><g id="tcg"></g></svg>
+  <div class="lab-btns" id="tcb" style="margin:0 0 8px">${M.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('')}</div><div class="lab-info" id="tci"></div>`;
+ const svg=root.querySelector('svg'),U=20,V={A:{x:60,y:160},B:{x:240,y:160},C:{x:120,y:40}};let mode='med';
+ const P=n=>[V[n].x,V[n].y],L=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]),mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+ const ln=(p,q,col,w=2,dash)=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${col}" stroke-width="${w}"${dash?' stroke-dasharray="5 4"':''} stroke-linecap="round"/>`;
+ const dt=(p,col,r=4)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${col}"/>`;
+ const foot=(p,a,b)=>{const d=[b[0]-a[0],b[1]-a[1]],t=((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/(d[0]*d[0]+d[1]*d[1]);return [a[0]+t*d[0],a[1]+t*d[1],t]};
+ const n2=x=>num(x/U);
+ function draw(){const A=P('A'),B=P('B'),Cc=P('C'),a=L(B,Cc),b=L(A,Cc),c=L(A,B);
+  const S2=Math.abs((B[0]-A[0])*(Cc[1]-A[1])-(B[1]-A[1])*(Cc[0]-A[0]));/* 2·area in px² */
+  let g='';for(let x=0;x<=300;x+=U)g+=`<line x1="${x}" y1="0" x2="${x}" y2="240" stroke="${C.grid}"/>`;for(let y=0;y<=240;y+=U)g+=`<line x1="0" y1="${y}" x2="300" y2="${y}" stroke="${C.grid}"/>`;
+  g+=`<polygon points="${A} ${B} ${Cc}" fill="#173a48" stroke="${C.tx}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  let info='';
+  if(S2<1){info='Вершини на одній прямій — це вже не трикутник. Посунь будь-яку вершину.'}
+  else if(mode==='med'){const Ma=mid(B,Cc),Mb=mid(A,Cc),Mc=mid(A,B),G=[(A[0]+B[0]+Cc[0])/3,(A[1]+B[1]+Cc[1])/3];
+   g+=ln(A,Ma,C.a,2.5)+ln(B,Mb,C.b,2)+ln(Cc,Mc,C.c,2)+dt(Ma,C.a)+dt(Mb,C.b)+dt(Mc,C.c)+dt(G,C.lt,5)+`<text x="${G[0]+8}" y="${G[1]-6}" fill="${C.lt}" font-size="12" font-weight="800">G</text><text x="${Ma[0]+6}" y="${Ma[1]-4}" fill="${C.a}" font-size="12" font-weight="800">M</text>`;
+   info=`Медіана йде з вершини в <b>середину</b> протилежної сторони. Усі три сходяться в точці G.<br><span style="color:${C.a}">AG ≈ ${n2(L(A,G))}, GM ≈ ${n2(L(G,Ma))}</span> — рівно 2 : 1 від вершини.<br><span class="mu">Кожна медіана ділить трикутник на дві частини однакової площі.</span>`}
+  else if(mode==='bis'){const per=a+b+c,I=[(a*A[0]+b*B[0]+c*Cc[0])/per,(a*A[1]+b*B[1]+c*Cc[1])/per],r=S2/per;
+   const fa=[(b*B[0]+c*Cc[0])/(b+c),(b*B[1]+c*Cc[1])/(b+c)],fb=[(a*A[0]+c*Cc[0])/(a+c),(a*A[1]+c*Cc[1])/(a+c)],fc=[(a*A[0]+b*B[0])/(a+b),(a*A[1]+b*B[1])/(a+b)];
+   g+=`<circle cx="${I[0].toFixed(1)}" cy="${I[1].toFixed(1)}" r="${r.toFixed(1)}" fill="${C.d}" fill-opacity=".12" stroke="${C.d}" stroke-width="2.5"/>`+ln(A,fa,C.a)+ln(B,fb,C.b)+ln(Cc,fc,C.c)+dt(I,C.d,5)+`<text x="${I[0]+8}" y="${I[1]-6}" fill="${C.d}" font-size="12" font-weight="800">I</text>`;
+   const ft=foot(I,A,B);g+=ln(I,ft,C.d,1.5,1);
+   info=`Бісектриса ділить кут <b>навпіл</b>. Три бісектриси сходяться в точці I — центрі <span style="color:${C.d}">вписаного кола</span>: вона однаково далеко від усіх сторін.<br>S = ${num(S2/2/U/U)}, p = ${n2(per/2)}, r = S / p ≈ ${n2(r)}`}
+  else if(mode==='alt'){const fa=foot(A,B,Cc),fb=foot(B,A,Cc),fc=foot(Cc,A,B);
+   /* orthocenter: intersection of altitudes from A and B */
+   const d1=[fa[0]-A[0],fa[1]-A[1]],d2=[fb[0]-B[0],fb[1]-B[1]],den=d1[0]*d2[1]-d1[1]*d2[0];
+   const s=((B[0]-A[0])*d2[1]-(B[1]-A[1])*d2[0])/den,H=[A[0]+s*d1[0],A[1]+s*d1[1]];
+   const ext=(V0,f,p,q)=>(f[2]<0?ln(p,f,C.mu,1.5,1):f[2]>1?ln(q,f,C.mu,1.5,1):'');
+   g+=ext(A,fa,B,Cc)+ext(B,fb,A,Cc)+ext(Cc,fc,A,B)+ln(A,fa,C.a)+ln(B,fb,C.b)+ln(Cc,fc,C.c);
+   [H].forEach(h=>{g+=ln(A,h,C.a,1,1)+ln(B,h,C.b,1,1)+ln(Cc,h,C.c,1,1)});
+   g+=dt(fa,C.a,3)+dt(fb,C.b,3)+dt(fc,C.c,3)+dt(H,C.ac,5)+`<text x="${H[0]+8}" y="${H[1]-6}" fill="${C.ac}" font-size="12" font-weight="800">H</text>`;
+   const cosMax=Math.min((b*b+c*c-a*a)/(2*b*c),(a*a+c*c-b*b)/(2*a*c),(a*a+b*b-c*c)/(2*a*b));
+   const kind=Math.abs(cosMax)<1e-6?'прямокутний — дві висоти збігаються з катетами, H у вершині прямого кута':cosMax<0?'тупокутний — висоти падають на продовження сторін (пунктир), H поза трикутником':'гострокутний — H усередині';
+   info=`Висота — <b>перпендикуляр</b> з вершини на пряму, що містить протилежну сторону. Прямі, на яких лежать висоти, сходяться в одній точці H.<br><span class="mu">Зараз трикутник ${kind}.</span>`}
+  else{const D=2*(A[0]*(B[1]-Cc[1])+B[0]*(Cc[1]-A[1])+Cc[0]*(A[1]-B[1])),q=p=>p[0]*p[0]+p[1]*p[1];
+   const O=[(q(A)*(B[1]-Cc[1])+q(B)*(Cc[1]-A[1])+q(Cc)*(A[1]-B[1]))/D,(q(A)*(Cc[0]-B[0])+q(B)*(A[0]-Cc[0])+q(Cc)*(B[0]-A[0]))/D],R=L(O,A);
+   g+=`<circle cx="${O[0].toFixed(1)}" cy="${O[1].toFixed(1)}" r="${R.toFixed(1)}" fill="none" stroke="${C.b}" stroke-width="2.5"/>`;
+   [[A,B],[B,Cc],[A,Cc]].forEach(([p,s])=>{const m=mid(p,s);g+=ln(O,m,C.mu,1.5,1)+dt(m,C.mu,3)});
+   g+=ln(O,A,C.b,1.5)+ln(O,B,C.b,1.5)+ln(O,Cc,C.b,1.5)+dt(O,C.b,5)+`<text x="${O[0]+8}" y="${O[1]-6}" fill="${C.b}" font-size="12" font-weight="800">O</text>`;
+   const hyp=[[a,'BC'],[b,'AC'],[c,'AB']].find(([s])=>Math.abs(s*s-(a*a+b*b+c*c-s*s))<1e-3);
+   info=`Центр <span style="color:${C.b}">описаного кола</span> O однаково далеко від усіх вершин: R ≈ ${n2(R)}. Він лежить на серединних перпендикулярах до сторін (пунктир).<br><span class="mu">${hyp?`Трикутник прямокутний: O — середина гіпотенузи ${hyp[1]}, R = ${hyp[1]} / 2.`:'Зроби прямий кут — O стане серединою гіпотенузи.'}</span>`}
+  ['A','B','C'].forEach(n=>{const [x,y]=P(n);g+=`<circle data-h="${n}" cx="${x}" cy="${y}" r="12" fill="${C.tx}" fill-opacity=".18" stroke="${C.tx}" stroke-width="1.5" style="cursor:grab"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="${C.tx}" pointer-events="none">${n}</text>`});
+  root.querySelector('#tcg').innerHTML=g;put(root,'tci',info);
+  root.querySelectorAll('#tcb [data-k]').forEach(b=>{const on=b.dataset.k===mode;b.style.borderColor=on?'var(--ok)':'';b.style.color=on?'var(--ok)':''})}
+ root.querySelector('#tcb').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;mode=b.dataset.k;draw()});
+ drag(svg,(h,p)=>{V[h]={x:clamp(Math.round(p.x/U)*U,U,300-U),y:clamp(Math.round(p.y/U)*U,U,240-U)};draw()});draw()}};
+
+/* ---------- polygon: sum of angles ---------- */
+const polygon={name:'Кути многокутника',island:2,desc:'Діагоналі з однієї вершини ріжуть многокутник на трикутники. Звідси сума кутів — і кут правильного многокутника.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 230"><g id="pgg"></g></svg>
+  <div class="lab-btns" style="margin:0 0 8px"><button id="pgx">Показати зовнішні кути</button></div>
+  ${slider('pn','кількість сторін n',3,12,1,6)}<div class="lab-info" id="pgi"></div>`;
+ let ext=false;const cols=[C.a,C.b,C.c,C.d];
+ function draw(){const n=val(root,'pn'),O=[150,118],R=92,ex=root._A.v('e');
+  const V=[...Array(n)].map((_,k)=>{const t=Math.PI/2+Math.PI/n+2*Math.PI*k/n;return [O[0]+R*Math.cos(t),O[1]+R*Math.sin(t)]});
+  let g='';for(let k=1;k<n-1;k++)g+=`<polygon points="${[V[0],V[k],V[k+1]].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${cols[(k-1)%4]}" fill-opacity="${.35*(1-ex)+.06}" stroke="${cols[(k-1)%4]}" stroke-width="1.5"/>`;
+  g+=`<polygon points="${V.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${C.tx}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(ex>0.01)V.forEach((p,k)=>{const q=V[(k+1)%n],pr=V[(k-1+n)%n],d=[p[0]-pr[0],p[1]-pr[1]],L=Math.hypot(...d),u=[d[0]/L,d[1]/L];
+   const e2=[p[0]+u[0]*34,p[1]+u[1]*34],a1=Math.atan2(u[1],u[0]),a2=Math.atan2(q[1]-p[1],q[0]-p[0]),r=16;
+   g+=`<g opacity="${ex.toFixed(2)}"><line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${e2[0].toFixed(1)}" y2="${e2[1].toFixed(1)}" stroke="${C.mu}" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)} L${(p[0]+r*Math.cos(a1)).toFixed(1)} ${(p[1]+r*Math.sin(a1)).toFixed(1)} A${r} ${r} 0 0 1 ${(p[0]+r*Math.cos(a2)).toFixed(1)} ${(p[1]+r*Math.sin(a2)).toFixed(1)}Z" fill="${C.ac}" fill-opacity=".5" stroke="${C.ac}"/></g>`});
+  g+=`<circle cx="${V[0][0].toFixed(1)}" cy="${V[0][1].toFixed(1)}" r="5" fill="${C.lt}"/>`;
+  root.querySelector('#pgg').innerHTML=g;
+  const sum=(n-2)*180,one=sum/n,oneS=Number.isInteger(one)?`${one}°`:`${sum}° / ${n} ≈ ${num(one)}°`,exS=Number.isInteger(360/n)?`${360/n}°`:`360° / ${n} ≈ ${num(360/n)}°`;
+  put(root,'pgi',ext?`<span style="color:${C.ac}">Зовнішній кут</span> правильного ${n}-кутника: ${exS}. Обійди многокутник по колу — повернешся на повний оберт: усі зовнішні кути разом <b>360°</b> за будь-якого n.<br><span class="mu">Тому кут правильного многокутника = 180° − зовнішній: ${oneS}.</span>`:
+   `З однієї вершини діагоналі ріжуть ${n}-кутник на <b>${n-2}</b> ${n-2===1?'трикутник':n-2<5?'трикутники':'трикутників'}. У кожному 180°, тож сума кутів:<br>(${n} − 2) · 180° = <b>${sum}°</b><br><span class="mu">У правильного ${n}-кутника всі кути рівні: кожен ${oneS}.</span>`);
+  const b=root.querySelector('#pgx');b.textContent=ext?'Сховати зовнішні кути':'Показати зовнішні кути';b.style.borderColor=ext?'var(--ok)':'';b.style.color=ext?'var(--ok)':''}
+ const A=animOf(root,draw);A.jump('e',0);sliders(root,['pn'],draw);
+ root.querySelector('#pgx').addEventListener('click',()=>{ext=!ext;A.to('e',ext?1:0,{tau:140})});draw()}};
+
+/* ---------- arc length and sector area ---------- */
+const arc={name:'Дуга й сектор',island:2,desc:'Сектор — частина круга, дуга — частина кола. Яка частина — каже кут: α / 360°.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 220"><g id="arg"></g></svg>${slider('aa','кут α',15,345,15,120)}${slider('ar','радіус R',1,6,1,5)}<div class="lab-info" id="ari"></div>`;
+ const gcd=(x,y)=>y?gcd(y,x%y):x;
+ const pi=(n,d)=>{const k=gcd(n,d);n/=k;d/=k;return d===1?`${n===1?'':n}π`:`${n===1?'':n}π / ${d}`};
+ function draw(){const a=sv(root,'aa'),r=sv(root,'ar'),A=val(root,'aa'),R=val(root,'ar'),u=16,O=[150,110],rr=r*u;
+  const p=t=>[O[0]+rr*Math.cos(t*Math.PI/180),O[1]-rr*Math.sin(t*Math.PI/180)],s=p(0),e=p(a),big=a>180?1:0;
+  let g=`<circle cx="${O[0]}" cy="${O[1]}" r="${rr.toFixed(1)}" fill="${C.ln}" fill-opacity=".5" stroke="${C.mu}" stroke-width="1.5"/>`;
+  g+=`<path d="M${O[0]} ${O[1]} L${s[0].toFixed(1)} ${s[1].toFixed(1)} A${rr.toFixed(1)} ${rr.toFixed(1)} 0 ${big} 0 ${e[0].toFixed(1)} ${e[1].toFixed(1)}Z" fill="${C.b}" fill-opacity=".35" stroke="${C.b}" stroke-width="1.5"/>`;
+  g+=`<path d="M${s[0].toFixed(1)} ${s[1].toFixed(1)} A${rr.toFixed(1)} ${rr.toFixed(1)} 0 ${big} 0 ${e[0].toFixed(1)} ${e[1].toFixed(1)}" fill="none" stroke="${C.a}" stroke-width="5" stroke-linecap="round"/>`;
+  const m=Math.min(18,rr*.6),q1=[O[0]+m,O[1]],q2=[O[0]+m*Math.cos(a*Math.PI/180),O[1]-m*Math.sin(a*Math.PI/180)];
+  g+=`<path d="M${q1[0].toFixed(1)} ${q1[1].toFixed(1)} A${m} ${m} 0 ${big} 0 ${q2[0].toFixed(1)} ${q2[1].toFixed(1)}" fill="none" stroke="${C.lt}" stroke-width="2"/><circle cx="${O[0]}" cy="${O[1]}" r="3.5" fill="${C.tx}"/>`;
+  root.querySelector('#arg').innerHTML=g;
+  const k=gcd(A,360);
+  put(root,'ari',`Кут ${A}° — це <b>${A/k}/${360/k}</b> повного оберту, тож беремо таку саму частину кола й круга.<br><span style="color:${C.a}">Дуга</span> l = 2π · ${R} · ${A/k}/${360/k} = <b>${pi(2*R*A,360)}</b><br><span style="color:${C.b}">Сектор</span> S = π · ${R}² · ${A/k}/${360/k} = <b>${pi(R*R*A,360)}</b><br><span class="mu">Усе коло 2πR = ${pi(2*R,1)}, увесь круг πR² = ${pi(R*R,1)}.</span>`)}
+ sliders(root,['aa','ar'],draw)}};
+
+/* ---------- moves: symmetry, rotation, translation ---------- */
+const moves={name:'Переміщення на площині',island:2,desc:'Тягни точку й обирай переміщення: симетрію, поворот чи перенесення. Дивись, що стається з координатами.',
+mount(root){
+ const K=[['ox','Відносно Ox'],['oy','Відносно Oy'],['o','Відносно O'],['rot','Поворот 90°'],['tr','Перенесення (3; −2)']];
+ root.innerHTML=`<svg class="lab-svg drag" viewBox="0 0 300 240"><g id="mvg"></g></svg>
+  <div class="lab-btns" id="mvb" style="margin:0 0 8px">${K.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('')}</div><div class="lab-info" id="mvi"></div>`;
+ const svg=root.querySelector('svg'),u=20,O=[150,120];let P=[3,2],mode='ox';
+ const img=([x,y])=>({ox:[x,-y],oy:[-x,y],o:[-x,-y],rot:[-y,x],tr:[x+3,y-2]})[mode];
+ const X=x=>O[0]+x*u,Y=y=>O[1]-y*u,f=v=>(v<0?'−':'')+Math.abs(v),cs=p=>`(${f(p[0])}; ${f(p[1])})`;
+ function draw(){const A=animOf(root,draw),t=A.v('t'),Q=img(P);
+  let cur;if(mode==='rot'){const r=Math.hypot(...P),a0=Math.atan2(P[1],P[0]),a=a0+t*Math.PI/2;cur=[r*Math.cos(a),r*Math.sin(a)]}else cur=[P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t];
+  let g=plane(300,240,u,O[0],O[1]);
+  if(mode==='ox')g+=`<line x1="0" y1="${O[1]}" x2="300" y2="${O[1]}" stroke="${C.c}" stroke-width="3"/>`;
+  if(mode==='oy')g+=`<line x1="${O[0]}" y1="0" x2="${O[0]}" y2="240" stroke="${C.c}" stroke-width="3"/>`;
+  if(mode==='o'||mode==='rot')g+=`<circle cx="${O[0]}" cy="${O[1]}" r="5" fill="${C.c}"/>`;
+  if(mode==='rot'){const r=Math.hypot(...P)*u;if(r>0){const a0=Math.atan2(P[1],P[0]);g+=`<path d="M${X(P[0])} ${Y(P[1])} A${r} ${r} 0 0 0 ${X(Q[0])} ${Y(Q[1])}" fill="none" stroke="${C.mu}" stroke-width="1.5" stroke-dasharray="5 4"/>`+`<line x1="${O[0]}" y1="${O[1]}" x2="${X(P[0])}" y2="${Y(P[1])}" stroke="${C.a}" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="${O[0]}" y1="${O[1]}" x2="${X(cur[0]).toFixed(1)}" y2="${Y(cur[1]).toFixed(1)}" stroke="${C.b}" stroke-width="1.5" stroke-dasharray="4 3"/>`}}
+  else g+=`<line x1="${X(P[0])}" y1="${Y(P[1])}" x2="${X(Q[0])}" y2="${Y(Q[1])}" stroke="${C.mu}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  g+=`<circle cx="${X(cur[0]).toFixed(1)}" cy="${Y(cur[1]).toFixed(1)}" r="7" fill="${C.b}"/><text x="${(X(cur[0])+10).toFixed(1)}" y="${(Y(cur[1])-8).toFixed(1)}" fill="${C.b}" font-size="12" font-weight="800">P′</text>`;
+  g+=`<circle data-h="P" cx="${X(P[0])}" cy="${Y(P[1])}" r="12" fill="${C.a}" fill-opacity=".3" stroke="${C.a}" stroke-width="2" style="cursor:grab"/><text x="${X(P[0])+12}" y="${Y(P[1])-10}" fill="${C.a}" font-size="12" font-weight="800" pointer-events="none">P</text>`;
+  root.querySelector('#mvg').innerHTML=g;
+  const rule={ox:'змінюється лише знак y: (x; y) → (x; −y)',oy:'змінюється лише знак x: (x; y) → (−x; y)',o:'змінюються знаки обох координат: (x; y) → (−x; −y)',rot:'проти годинникової стрілки: (x; y) → (−y; x). Відстань до O та сама',tr:'до координат додаємо вектор: (x; y) → (x + 3; y − 2)'}[mode];
+  put(root,'mvi',`<span style="color:${C.a}">P${cs(P)}</span> → <span style="color:${C.b}">P′${cs(Q)}</span><br>${K.find(k=>k[0]===mode)[1]}: ${rule}.<br><span class="mu">Будь-яке переміщення зберігає відстані: фігура не розтягується й не стискається.</span>`);
+  root.querySelectorAll('#mvb [data-k]').forEach(b=>{const on=b.dataset.k===mode;b.style.borderColor=on?'var(--ok)':'';b.style.color=on?'var(--ok)':''})}
+ const A=animOf(root,draw);A.jump('t',1);
+ const go=()=>{A.jump('t',0);A.to('t',1,{tau:170})};
+ root.querySelector('#mvb').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;mode=b.dataset.k;go()});
+ drag(svg,(h,p)=>{const np=[clamp(Math.round((p.x-O[0])/u),-6,6),clamp(Math.round((O[1]-p.y)/u),-5,5)];if(np[0]!==P[0]||np[1]!==P[1]){P=np;A.jump('t',1);draw()}});draw()}};
+
+/* ---------- shared 3D camera for the space labs ----------
+   World: x right, y up, z toward the viewer. Drag turns the picture; a short press without moving calls onTap(target). */
+function cam3(svg,draw,o={}){let yaw=o.yaw??-.5,pitch=o.pitch??.38,last=null,moved=0,hit=null;const cx=o.cx||150,cy=o.cy||125,sc=o.sc||20;
+ const rot=([x,y,z])=>{const c=Math.cos(yaw),s=Math.sin(yaw),X=x*c+z*s,Z=-x*s+z*c,C2=Math.cos(pitch),S2=Math.sin(pitch);return [X,y*C2-Z*S2,y*S2+Z*C2]};
+ const pr=v=>{const r=rot(v);return [cx+r[0]*sc,cy-r[1]*sc]},f=n=>n.toFixed(1);
+ svg.addEventListener('pointerdown',e=>{last=[e.clientX,e.clientY];moved=0;hit=e.target;try{svg.setPointerCapture(e.pointerId)}catch(x){}});
+ svg.addEventListener('pointermove',e=>{if(!last)return;const dx=e.clientX-last[0],dy=e.clientY-last[1];moved+=Math.abs(dx)+Math.abs(dy);last=[e.clientX,e.clientY];if(moved<6)return;yaw+=dx*.011;pitch=clamp(pitch+dy*.011,-.2,1.35);draw()});
+ svg.addEventListener('pointerup',()=>{if(last&&moved<6&&o.onTap)o.onTap(hit);last=null});svg.addEventListener('pointercancel',()=>{last=null});
+ const seg=(p,q,col,w=2,dash,extra='')=>{const a=pr(p),b=pr(q);return `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${col}" stroke-width="${w}"${dash?' stroke-dasharray="4 4"':''} stroke-linecap="round"${extra}/>`};
+ const face=(P,col,op,st)=>`<polygon points="${P.map(v=>pr(v).map(f).join(',')).join(' ')}" fill="${col}" fill-opacity="${op}" stroke="${st||'none'}" stroke-width="2" stroke-linejoin="round"/>`;
+ const text=(p,t,col,dx=0,dy=0,size=13)=>{const a=pr(p);return `<text x="${f(a[0]+dx)}" y="${f(a[1]+dy)}" text-anchor="middle" fill="${col}" font-size="${size}" font-weight="800" pointer-events="none">${t}</text>`};
+ const dot=(p,col,r=4)=>{const a=pr(p);return `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="${r}" fill="${col}"/>`};
+ const right=(P,Q,R,s)=>{const un=T=>{const v=T.map((t,i)=>t-P[i]),n=Math.hypot(...v)||1;return v.map(t=>t/n*s)},a=un(Q),b=un(R);
+  return `<polyline points="${[P.map((t,i)=>t+a[i]),P.map((t,i)=>t+a[i]+b[i]),P.map((t,i)=>t+b[i])].map(v=>pr(v).map(f).join(',')).join(' ')}" fill="none" stroke="${C.tx}" stroke-width="1.5"/>`};
+ /* convex solid: edges between two back faces are dashed */
+ const solid=(V,F,col,op=.16)=>{const m=[0,1,2].map(i=>V.reduce((s,v)=>s+v[i],0)/V.length),E={};let g='';
+  const vis=F.map(q=>{const [a,b,c]=q.map(i=>V[i]),u=b.map((t,i)=>t-a[i]),w=c.map((t,i)=>t-a[i]);let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];if(n.reduce((s,t,i)=>s+t*(a[i]-m[i]),0)<0)n=n.map(t=>-t);
+   const k=rot(n)[2]>1e-9;q.forEach((i,j)=>{const e=q[(j+1)%q.length],key=Math.min(i,e)+'_'+Math.max(i,e);E[key]=E[key]||k});return k});
+  F.forEach((q,i)=>{if(vis[i])g+=face(q.map(j=>V[j]),col,op)});
+  for(const e in E){const [i,j]=e.split('_');g+=seg(V[i],V[j],col,E[e]?2:1.4,!E[e])}return g};
+ return {pr,seg,face,text,dot,right,solid}}
+
+/* ---------- two lines in a cube ---------- */
+const spacelines={name:'Прямі в кубі',island:2,desc:'Торкнись двох ребер чи діагоналей і дізнайся, як розташовані прямі. Куб можна крутити пальцем.',
+mount(root){
+ const V={A:[-1,-1,1],B:[1,-1,1],C:[1,-1,-1],D:[-1,-1,-1],'A₁':[-1,1,1],'B₁':[1,1,1],'C₁':[1,1,-1],'D₁':[-1,1,-1]};
+ const E=[['A','B'],['B','C'],['C','D'],['A','D'],['A₁','B₁'],['B₁','C₁'],['C₁','D₁'],['A₁','D₁'],['A','A₁'],['B','B₁'],['C','C₁'],['D','D₁']];
+ const DG=[['A','C'],['A','B₁'],['A','D₁'],['B','C₁'],['A','C₁']];
+ const PRE=[['Паралельні',0,4],['Перетинаються',0,1],['Мимобіжні',0,10],['Мимобіжні, 60°',13,15]];
+ root.innerHTML=`<svg class="lab-svg drag" viewBox="0 0 300 240"><g id="slg"></g></svg><div class="lab-btns" id="slb" style="margin:0 0 8px">${PRE.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('')}</div>
+  <label class="chk"><input type="checkbox" id="sld"> діагоналі, яких теж можна торкнутися</label><div class="lab-info" id="sli"></div>`;
+ const svg=root.querySelector('svg'),L=[...E,...DG];let sel=[0,10],diag=false;
+ const sub=(a,b)=>a.map((t,i)=>t-b[i]),dt=(a,b)=>a.reduce((s,t,i)=>s+t*b[i],0),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const nm=i=>L[i].join('');
+ /* exact relation: all coordinates are ±1, so every product is an integer */
+ function rel(i,j){const [a,b]=L[i].map(k=>V[k]),[c,d]=L[j].map(k=>V[k]),u=sub(b,a),v=sub(d,c),n=cr(u,v),cos=Math.abs(dt(u,v))/Math.sqrt(dt(u,u)*dt(v,v)),ang=deg(Math.acos(Math.min(1,cos)));
+  const kind=dt(n,n)===0?'par':dt(n,sub(c,a))===0?'cross':'skew';return {kind,ang}}
+ const cam=cam3(svg,()=>draw(),{sc:51,yaw:-.45,pitch:.36,cy:122,onTap:t=>{const e=t&&t.closest&&t.closest('[data-e]');if(!e)return;const i=+e.dataset.e;if(sel.includes(i)){if(sel.length>1)sel=sel.filter(x=>x!==i)}else sel=[...sel,i].slice(-2);draw()}});
+ function draw(){let g='';const cols=[C.a,C.ac],K=Object.keys(V),ix=k=>K.indexOf(k);
+  g+=cam.solid(K.map(k=>V[k]),[['A','B','C','D'],['A₁','B₁','C₁','D₁'],['A','B','B₁','A₁'],['B','C','C₁','B₁'],['C','D','D₁','C₁'],['D','A','A₁','D₁']].map(f=>f.map(ix)),C.axis,.07);
+  const on=L.map((_,i)=>i).filter(i=>i<12||diag||sel.includes(i));
+  on.forEach(i=>{if(i>=12&&!sel.includes(i))g+=cam.seg(V[L[i][0]],V[L[i][1]],C.c,1.6,true)});
+  if(sel.length===2){const r=rel(...sel);if(r.kind!=='skew'){const P=[...new Set([...L[sel[0]],...L[sel[1]]])];if(P.length>2){const Q=P.length===4?[L[sel[0]][0],L[sel[0]][1],...(dt(sub(V[L[sel[0]][1]],V[L[sel[0]][0]]),sub(V[L[sel[1]][1]],V[L[sel[1]][0]]))>0?[L[sel[1]][1],L[sel[1]][0]]:L[sel[1]])]:P;g+=cam.face(Q.map(k=>V[k]),C.d,.22)}}}
+  sel.forEach((i,k)=>{const [p,q]=L[i].map(n=>V[n]),e=(s,t)=>s.map((x,m)=>x+(x-t[m])*.12);g+=cam.seg(e(p,q),e(q,p),cols[k],5)});
+  K.forEach(k=>{g+=cam.text(V[k].map(t=>t*1.23),k,C.lt,0,4)});
+  on.forEach(i=>{g+=cam.seg(V[L[i][0]],V[L[i][1]],'transparent',22,false,` data-e="${i}" pointer-events="stroke" style="cursor:pointer"`)});
+  $(root,'slg').innerHTML=g;
+  let h;if(sel.length<2)h=`Обрано <b style="color:${cols[0]}">${nm(sel[0])}</b>. Торкнись другої прямої.`;
+  else{const r=rel(...sel),ra=Math.round(r.ang),ex=Math.abs(r.ang-ra)<1e-6,a=ex?`${ra}°`:`≈ ${num(r.ang)}°`,[x,y]=sel.map(nm);
+   h=`<b style="color:${cols[0]}">${x}</b> і <b style="color:${cols[1]}">${y}</b> — <b>${{par:'паралельні',cross:'перетинаються',skew:'мимобіжні'}[r.kind]}</b>${r.kind==='par'?'':`, кут ${a}`}<br><span class="mu">${{par:'Напрямок однаковий, спільних точок немає. Зелена площина містить обидві.',cross:'Мають спільну точку, тож лежать в одній площині — вона зелена.',skew:'Спільної точки немає, напрямки різні. Площини, що містить обидві, не існує.'}[r.kind]}</span>`}
+  put(root,'sli',h)}
+ $(root,'sld').onchange=e=>{diag=e.target.checked;if(!diag)sel=sel.filter(i=>i<12);if(!sel.length)sel=[0];draw()};
+ root.querySelector('#slb').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRE[+b.dataset.p];sel=[p[1],p[2]];draw()});
+ draw()}};
+
+/* ---------- distance to a plane and to a line in it ---------- */
+const threeperp={name:'Похила й три перпендикуляри',island:2,desc:'S висить над площиною, M ковзає по прямій a. Знайди положення, де SM найкоротша, і подивись на кути.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg drag" viewBox="0 0 300 230"><g id="tpg"></g></svg>${slider('th','SO',1,6,1,4)}${slider('td','відстань від O до прямої a',1,6,1,3)}${slider('tm','зсув точки M уздовж a',-4,4,1,3)}<div class="lab-info" id="tpi"></div>`;
+ const svg=root.querySelector('svg'),cam=cam3(svg,()=>draw(),{sc:21,yaw:-.55,pitch:.42,cy:158});
+ const rt=n=>{const r=Math.sqrt(n);return Number.isInteger(r)?`${r}`:`√${n} ≈ ${num(r)}`};
+ function draw(){const h=sv(root,'th'),d=sv(root,'td'),m=sv(root,'tm'),H=val(root,'th'),D=val(root,'td'),Mm=val(root,'tm');
+  const X=-2.5,O=[X,0,0],S=[X,h,0],K=[X+d,0,0],M=[X+d,0,m];let g=cam.face([[-4,0,-4.6],[4.4,0,-4.6],[4.4,0,4.6],[-4,0,4.6]],C.b,.13,C.b);
+  g+=cam.seg([X+d,0,-4.6],[X+d,0,4.6],C.c,4)+cam.text([X+d,0,-4.6],'a',C.c,6,-6);
+  if(Mm)g+=cam.seg(O,K,C.mu,1.5,true)+cam.seg(S,K,C.mu,1.5,true);
+  g+=cam.face([S,O,M],C.a,.12)+cam.seg(O,S,C.ac,3.5)+cam.seg(O,M,C.d,3.5)+cam.seg(S,M,C.a,3.5)+cam.right(O,S,M,.5);
+  if(!Mm&&Math.abs(m)<.02)g+=cam.right(M,O,[X+d,0,4],.55)+cam.right(M,S,[X+d,0,-4],.55);
+  g+=cam.dot(S,C.lt)+cam.dot(O,C.lt)+cam.dot(M,C.lt,5)+cam.text(S,'S',C.lt,-11,0)+cam.text(O,'O',C.lt,-11,10)+cam.text(M,'M',C.lt,13,13);
+  $(root,'tpg').innerHTML=g;
+  const om=D*D+Mm*Mm,sm=om+H*H,a1=deg(Math.acos(Math.abs(Mm)/Math.sqrt(om))),a2=deg(Math.acos(Math.abs(Mm)/Math.sqrt(sm))),fi=deg(Math.atan(H/Math.sqrt(om)));const dg=x=>Math.abs(x-Math.round(x))<1e-9?`${Math.round(x)}°`:`≈ ${num(Math.round(x*10)/10)}°`;
+  put(root,'tpi',`<b style="color:${C.d}">OM</b> = ${rt(om)}, &nbsp; <b style="color:${C.a}">SM</b> = √(${H*H} + ${om}) = ${rt(sm)}<br>Кут між OM і a: <b>${dg(a1)}</b>, між SM і a: <b>${dg(a2)}</b><br>`+
+   (Mm?`<span class="mu">SM ще не найкоротша. Посунь M так, щоб зсув став 0.</span>`:`<b style="color:${C.ok}">Обидва кути прямі одночасно.</b> Це і є відстань від S до прямої a.`)+
+   `<br><span class="mu">Кут між SM і площиною (∠SMO): ${dg(fi)}</span>`)}
+ sliders(root,['th','td','tm'],draw)}};
+
+/* ---------- prism, pyramid and a section parallel to the base ---------- */
+const prismpyr={name:'Призма, піраміда і переріз',island:2,desc:'Зміни основу, висоту й положення ножа. Порівняй призму з пірамідою: та сама основа й висота, а об’єм утричі різний.',
+mount(root){
+ root.innerHTML=`<div class="seg" id="ppk"><button data-k="0">Призма</button><button data-k="1">Піраміда</button></div><div class="seg" id="ppn">${[[3,'Трикутник'],[4,'Квадрат'],[6,'Шестикутник']].map(([n,t])=>`<button data-n="${n}">${t}</button>`).join('')}</div>
+  <svg class="lab-svg drag" viewBox="0 0 300 240"><g id="ppg"></g></svg>${slider('pa','сторона основи a',1,6,1,6)}${slider('ph','висота h',1,8,1,4)}${slider('pk','переріз: частка висоти від вершини k',.25,1,.25,.5)}<div class="lab-f" id="ppf"></div><div class="lab-info" id="ppi"></div>`;
+ let py=1,n=4;const svg=root.querySelector('svg'),cam=cam3(svg,()=>draw(),{sc:16.5,yaw:-.42,pitch:.34,cy:126});
+ const R={3:1/Math.sqrt(3),4:Math.SQRT1_2,6:1};
+ /* base area = q·a² (square) or q·a²·√3; inradius² = w·a² */
+ const q={3:1/4,4:1,6:3/2},w={3:1/12,4:1/4,6:3/4};
+ const is=x=>Math.abs(x*100-Math.round(x*100))<1e-7;
+ const ar=(k,s)=>{/* k or k√3 */const t=s?'√3':'',c=is(k)?(k===1&&s?'':num(k)):null,v=k*(s?Math.sqrt(3):1);return c!==null?`${c}${t}`+(s?` ≈ ${num(v)}`:''):`≈ ${num(v)}`};
+ const eq=t=>t[0]==='≈'?t:'= '+t;
+ function draw(){const a=sv(root,'pa'),h=sv(root,'ph'),k=sv(root,'pk'),A=val(root,'pa'),H=val(root,'ph'),Kx=val(root,'pk'),s=n!==4;
+  const ring=(r,y)=>[...Array(n).keys()].map(i=>{const t=(i+.5)/n*2*Math.PI+Math.PI/2;return [r*Math.cos(t),y,r*Math.sin(t)]}),y0=-h/2,y1=h/2,I=[...Array(n).keys()],B=ring(a*R[n],y0);let g='';
+  if(py)g+=cam.solid([...B,[0,y1,0]],[I,...I.map(i=>[i,(i+1)%n,n])],C.a,.14);else g+=cam.solid([...B,...ring(a*R[n],y1)],[I,I.map(i=>i+n),...I.map(i=>[i,(i+1)%n,(i+1)%n+n,i+n])],C.b,.14);
+  if(k<.99)g+=cam.face(ring(a*R[n]*(py?k:1),y1-h*k),C.d,.5,C.d);
+  g+=cam.seg([0,y0,0],[0,y1,0],C.ac,2,true);
+  if(py){const M=[0,1,2].map(i=>(B[0][i]+B[n-1][i])/2);g+=cam.seg([0,y0,0],M,C.lt,2)+cam.seg([0,y1,0],M,C.lt,3)+cam.right([0,y0,0],M,[0,y1,0],.45)+cam.text(M,'m',C.lt,12,-10)}
+  $(root,'ppg').innerHTML=g;
+  const Sb=q[n]*A*A,P=n*A,m2=H*H+w[n]*A*A,m=Math.sqrt(m2),mi=Math.abs(m-Math.round(m))<1e-9,sec=Sb*(py?Kx*Kx:1),V=py?Sb*H/3:Sb*H;
+  put(root,'ppf',`V ${py?'= ⅓·S·h':'= S·h'} ${eq(ar(V,s))}`);
+  let t=`Основа: S ${eq(ar(Sb,s))}, P = ${P}<br>`;
+  if(py){const side=P*m/2;t+=`Апофема <b>m</b> ${mi?'= '+Math.round(m):'≈ '+num(m)}, бічна поверхня ½·P·m ${mi?'= '+num(side):'≈ '+num(side)}<br>`;
+   t+=Kx<1?`<span style="color:${C.d}">Переріз</span>: k = ${num(Kx)}, площа k²·S ${eq(ar(sec,s))}. Мала піраміда вгорі — k³ = ${String(Kx**3).replace('.',',')} від об’єму.`:`<span class="mu">k = 1 — це сама основа. Зменш k, щоб відрізати верхівку.</span>`;
+   t+=`<br><span class="mu">Призма з тією самою основою й висотою: V ${eq(ar(Sb*H,s))} — утричі більше.</span>`}
+  else t+=`Бічна поверхня P·h = ${P*H}<br><span class="mu">У призми кожен переріз, паралельний основі, такий самий, як основа. Тому V = S·h.</span>`;
+  put(root,'ppi',t);
+  root.querySelectorAll('#ppk button').forEach(b=>b.classList.toggle('on',+b.dataset.k===py));root.querySelectorAll('#ppn button').forEach(b=>b.classList.toggle('on',+b.dataset.n===n))}
+ root.querySelector('#ppk').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){py=+b.dataset.k;draw()}});
+ root.querySelector('#ppn').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){n=+b.dataset.n;draw()}});
+ sliders(root,['pa','ph','pk'],draw)}};
+
+/* ---------- a point in space ---------- */
+const coord3={name:'Точка в просторі',island:2,desc:'Три повзунки — три координати. Подивись, де точка, яка її тінь на підлозі й звідки береться √(x² + y² + z²).',
+mount(root){
+ const MR=[['','Без дзеркала'],['xy','Площина xy'],['z','Вісь z'],['o','Точка O']];
+ root.innerHTML=`<svg class="lab-svg drag" viewBox="0 0 300 240"><g id="c3g"></g></svg><div class="lab-btns" id="c3b" style="margin:0 0 8px">${MR.map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('')}</div>${slider('cx','x',-4,4,1,2)}${slider('cy','y',-4,4,1,3)}${slider('cz','z',-4,4,1,4)}<div class="lab-info" id="c3i"></div>`;
+ let mode='';const svg=root.querySelector('svg'),cam=cam3(svg,()=>draw(),{sc:19,yaw:-.55,pitch:.36,cy:122}),W3=(x,y,z)=>[y,z,x]; /* school axes -> camera world */
+ const rt=v=>{const r=Math.sqrt(v);return Number.isInteger(r)?`${r}`:`√${v} ≈ ${num(r)}`},cs=p=>`(${p.map(num).join('; ')})`,par=v=>v<0?`(${num(v)})²`:`${v}²`;
+ const img=([x,y,z])=>({xy:[x,y,-z],z:[-x,-y,z],o:[-x,-y,-z]})[mode];
+ function draw(){const p=['cx','cy','cz'].map(i=>sv(root,i)),X=['cx','cy','cz'].map(i=>val(root,i)),[x,y,z]=p;let g=cam.face([W3(-4,-4,0),W3(4,-4,0),W3(4,4,0),W3(-4,4,0)],C.b,.12,C.ln);
+  [['x',5,0,0],['y',0,5,0],['z',0,0,5]].forEach(([n,a,b,c])=>{g+=cam.seg(W3(-a*.9,-b*.9,-c*.9),W3(a,b,c),C.axis,1.6)+cam.text(W3(a*1.08,b*1.08,c*1.08),n,C.mu,0,4)});
+  g+=cam.seg(W3(0,0,0),W3(x,0,0),C.a,4)+cam.seg(W3(x,0,0),W3(x,y,0),C.b,4)+cam.seg(W3(x,y,0),W3(x,y,z),C.ac,4)+cam.seg(W3(0,0,0),W3(x,y,0),C.mu,1.5,true)+cam.seg(W3(0,0,0),W3(x,y,z),C.d,2.5);
+  if(mode){const q=img(p);g+=cam.seg(W3(x,y,z),W3(...q),C.c,1.5,true)+cam.dot(W3(...q),C.c,6)+cam.text(W3(...q),'A′',C.c,14,4)}
+  g+=cam.dot(W3(x,y,z),C.d,6)+cam.text(W3(x,y,z),'A',C.d,12,-6);$(root,'c3g').innerHTML=g;
+  const [a,b,c]=X,s=a*a+b*b;
+  put(root,'c3i',`<b style="color:${C.d}">A${cs(X)}</b>: OA = √(${par(a)} + ${par(b)} + ${par(c)}) = ${rt(s+c*c)}<br>До площини xy: |z| = ${Math.abs(c)}, до осі z: √(x² + y²) = ${rt(s)}`+
+   (mode?`<br><b style="color:${C.c}">A′${cs(img(X))}</b> — <span class="mu">${{xy:'симетрія відносно площини xy змінює лише знак z',z:'симетрія відносно осі z змінює знаки x і y',o:'симетрія відносно O змінює всі три знаки'}[mode]}</span>`:''));
+  root.querySelectorAll('#c3b [data-k]').forEach(b=>{const on=b.dataset.k===mode;b.style.borderColor=on?'var(--ok)':'';b.style.color=on?'var(--ok)':''})}
+ root.querySelector('#c3b').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){mode=b.dataset.k;draw()}});
+ sliders(root,['cx','cy','cz'],draw)}};
+
+/* ---------- gcd: cut the largest squares off a rectangle ---------- */
+const tiles={name:'Плитка без різання',island:0,desc:'Відкладай від прямокутника найбільші квадрати, поки він не скінчиться. Сторона останнього квадрата — НСД.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 190"><g id="tlg"></g></svg>${slider('tla','a',2,48,1,36)}${slider('tlb','b',2,48,1,24)}<div class="lab-btns"><button id="tlm"></button></div><div class="lab-info" id="tli"></div>`;
+ let grid=false;const gcd=(a,b)=>b?gcd(b,a%b):a,COL=[C.b,C.a,C.c,C.d,C.ac];
+ function draw(){const a=val(root,'tla'),b=val(root,'tlb'),g=gcd(a,b),u=Math.min(270/a,160/b),x0=150-a*u/2,y0=95-b*u/2;let s='';
+  const sq=(x,y,z,col,t)=>`<rect x="${(x0+x*u).toFixed(1)}" y="${(y0+y*u).toFixed(1)}" width="${(z*u).toFixed(1)}" height="${(z*u).toFixed(1)}" fill="${col}" fill-opacity=".4" stroke="${C.tx}" stroke-width="1"/>`+(t&&z*u>17?`<text x="${(x0+(x+z/2)*u).toFixed(1)}" y="${(y0+(y+z/2)*u+5).toFixed(1)}" text-anchor="middle" fill="${C.tx}" font-size="13" font-weight="800">${z}</text>`:'');
+  if(grid)for(let i=0;i<a/g;i++)for(let j=0;j<b/g;j++)s+=sq(i*g,j*g,g,(i+j)%2?C.a:C.b,true);
+  else{let x=0,y=0,w=a,h=b,k=0;while(w>0&&h>0){const z=Math.min(w,h);if(w>=h)while(w>=z){s+=sq(x,y,z,COL[k%5],true);x+=z;w-=z}else while(h>=z){s+=sq(x,y,z,COL[k%5],true);y+=z;h-=z}k++}}
+  put(root,'tlg',s+`<rect x="${x0}" y="${y0}" width="${a*u}" height="${b*u}" fill="none" stroke="${C.tx}" stroke-width="2.5"/>`);
+  put(root,'tlm',grid?'Показати ділення з остачею':'Викласти однаковою плиткою');
+  const st=[];let p=Math.max(a,b),q=Math.min(a,b);while(q){st.push(`${p} = ${q} · ${Math.floor(p/q)}${p%q?' + '+p%q:''}`);[p,q]=[q,p%q]}
+  put(root,'tli',(grid?`Однакові квадрати ${g} × ${g}: ${a/g} на ${b/g}.`:st.join('<br>'))+`<br>НСД(${a}; ${b}) = <b style="color:${C.ok}">${g}</b>${g===1?' — числа взаємно прості':''}, НСК = ${a} · ${b} : ${g} = <b style="color:${C.a}">${a*b/g}</b>`)}
+ root.querySelector('#tlm').onclick=()=>{grid=!grid;draw()};
+ sliders(root,['tla','tlb'],draw)}};
+
+/* ---------- division with remainder and divisibility tests ---------- */
+const remain={name:'Ряди й остача',island:0,desc:'Розклади кульки рядами. Що не вмістилося в повний ряд — остача.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 190"><g id="rmg"></g></svg>${slider('rma','Кульок',1,99,1,47)}${slider('rmb','У ряду',2,10,1,6)}<div class="lab-info" id="rmi"></div>`;
+ function draw(){const a=val(root,'rma'),b=val(root,'rmb'),q=Math.floor(a/b),r=a%b,rows=Math.ceil(a/b);let s='';
+  /* long piles go into several columns of rows */
+  const per=rows>30?17:rows>20?15:rows>10?10:rows,cols=Math.ceil(rows/per),d=Math.min(18,176/per,276/(cols*b+(cols-1)*.8)),x0=150-(cols*b+(cols-1)*.8)*d/2,y0=95-per*d/2;
+  for(let i=0;i<a;i++){const row=Math.floor(i/b),c=Math.floor(row/per);s+=`<circle cx="${(x0+(c*(b+.8)+i%b+.5)*d).toFixed(1)}" cy="${(y0+(row%per+.5)*d).toFixed(1)}" r="${(d*.41).toFixed(1)}" fill="${row<q?C.b:C.ac}" fill-opacity=".85"/>`}
+  put(root,'rmg',s);const ds=String(a).split('').map(Number),sum=ds.reduce((x,y)=>x+y,0);
+  const why=b===3||b===9?`Сума цифр: ${ds.join(' + ')}${ds.length>1?' = '+sum:''} — на ${b} ${sum%b?'не ділиться':'ділиться'}.`:b===2||b===5||b===10?`Остання цифра ${ds[ds.length-1]} — на ${b} ${r?'не ділиться':'ділиться'}.`:'';
+  put(root,'rmi',`${a} = ${b} · ${q} + <b style="color:${r?C.ac:C.ok}">${r}</b> &nbsp;<span class="mu">повних рядів ${q}, остача ${r}</span><br>${r?`Остача менша за ${b}, тож ще один ряд не зібрати.`:`<b style="color:${C.ok}">${a} ділиться на ${b}</b> без остачі.`}${why?`<br><span class="mu">${why}</span>`:''}`)}
+ sliders(root,['rma','rmb'],draw)}};
+
+/* ---------- arrangements vs combinations ---------- */
+const choose={name:'Обрати k з n',island:3,desc:'Усі варіанти перед очима. Увімкни й вимкни порядок — побачиш, чому ділимо на k!.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 200"><g id="chg"></g></svg>${slider('chn','n',2,6,1,4)}${slider('chk','k',1,4,1,2)}<div class="lab-btns"><button data-o="1">Порядок важливий</button><button data-o="0">Порядок неважливий</button></div><div class="lab-info" id="chi"></div>`;
+ let ord=true;const L='АБВГДЕ',COL=[C.a,C.b,C.c,C.d,C.ac,C.lt];
+ const perms=(a,k)=>k?a.flatMap((x,i)=>perms(a.filter((_,j)=>j!==i),k-1).map(p=>[x,...p])):[[]];
+ function draw(){const n=val(root,'chn'),k=val(root,'chk');
+  if(k>n){put(root,'chg',`<text x="150" y="105" text-anchor="middle" fill="${C.mu}" font-size="15" font-weight="800">З ${n} не обрати ${k}</text>`);put(root,'chi','Обрати можна щонайбільше всі n предметів: зменш k або збільш n.');return}
+  const all=perms([...Array(n).keys()],k),key=p=>[...p].sort().join(''),keys=[...new Set(all.map(key))];
+  /* with order: arrangements of one set stand next to each other and share a colour */
+  const list=ord?keys.flatMap((q,i)=>all.filter(p=>key(p)===q).map(p=>[p,i])):keys.map((q,i)=>[q.split('').map(Number),i]);
+  let best=null;for(let c=1;c<=list.length;c++){const r=Math.ceil(list.length/c),w=284/c,h=188/r,f=Math.min(26,h*.72,w/(k*.78+.5));if(!best||f>best.f)best={c,r,f}}
+  const {c,r,f}=best,w=Math.min(284/c,f*(k*.78+1)),h=Math.min(188/r,f*1.7);let s='';
+  list.forEach(([p,i],m)=>{const x=150+(m%c-(c-1)/2)*w,y=100+(Math.floor(m/c)-(r-1)/2)*h;s+=`<text x="${x.toFixed(1)}" y="${(y+f*.35).toFixed(1)}" text-anchor="middle" font-size="${f.toFixed(1)}" font-weight="800" fill="${COL[i%6]}">${p.map(t=>L[t]).join('')}</text>`});
+  put(root,'chg',s);const pr=Array.from({length:k},(_,i)=>n-i).join(' · '),kf=Array.from({length:k},(_,i)=>k-i).reduce((x,y)=>x*y,1);
+  put(root,'chi',ord?`Розміщень: ${pr}${k>1?' = ':' '}<b style="color:${C.a}">${k>1?all.length:''}</b>${k===n&&k>1?` — це ${n}!, усі перестановки`:''}<br><span class="mu">${kf>1?`Поруч і одним кольором — той самий набір у різному порядку, по ${kf}.`:'Один предмет — порядку ще немає.'}</span>`
+   :`Комбінацій: ${all.length} : ${kf} = <b style="color:${C.ok}">${keys.length}</b><br><span class="mu">${kf>1?`З порядком кожен набір траплявся ${kf} ${kf<5?'рази':'разів'}, тому ділимо на ${k}! = ${kf}.`:'Один предмет — порядку немає, ділити нічого.'}</span>`);
+  root.querySelectorAll('[data-o]').forEach(b=>{const on=(b.dataset.o==='1')===ord;b.style.borderColor=on?'var(--ok)':'';b.style.color=on?'var(--ok)':''})}
+ root.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ord=b.dataset.o==='1';draw()});
+ sliders(root,['chn','chk'],draw)}};
+
+/* ---------- bar chart <-> pie chart ---------- */
+const chart={name:'Стовпчики й круг',island:3,desc:'Ті самі числа — двома способами. Зміни одне й подивись, як перерозподіляються сектори.',
+mount(root){
+ const ids=['ct1','ct2','ct3','ct4'],COL=[C.b,C.a,C.c,C.d];
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 150"><g id="ctg"></g></svg>${ids.map((id,i)=>slider(id,`<i class="dot" style="background:${COL[i]}"></i>Група ${i+1}`,0,10,1,[5,8,3,4][i])).join('')}<div class="lab-info" id="cti"></div>`;
+ function draw(){const v=ids.map(i=>val(root,i)),w=ids.map(i=>sv(root,i)),S=v.reduce((a,b)=>a+b,0),Q=w.reduce((a,b)=>a+b,0);let g='';
+  for(let k=0;k<=10;k+=2)g+=`<line x1="22" y1="${135-k*12}" x2="140" y2="${135-k*12}" stroke="${C.ln}"/><text x="17" y="${139-k*12}" text-anchor="end" font-size="10" fill="${C.mu}">${k}</text>`;
+  w.forEach((x,i)=>g+=`<rect x="${28+i*28}" y="${135-x*12}" width="21" height="${x*12}" rx="3" fill="${COL[i]}" fill-opacity=".8"/>`);
+  const cx=222,cy=75,r=62;let a=-Math.PI/2;
+  if(Q>1e-6)w.forEach((x,i)=>{if(x<1e-6)return;const f=x/Q;if(f>.9999){g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${COL[i]}" fill-opacity=".8"/>`;return}const b=a+f*2*Math.PI;g+=`<path d="M${cx} ${cy}L${cx+r*Math.cos(a)} ${cy+r*Math.sin(a)}A${r} ${r} 0 ${f>.5?1:0} 1 ${cx+r*Math.cos(b)} ${cy+r*Math.sin(b)}Z" fill="${COL[i]}" fill-opacity=".8" stroke="#0f2f3c" stroke-width="2"/>`;a=b});
+  else g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.mu}" stroke-dasharray="5 4"/>`;
+  put(root,'ctg',g);const ap=(x,d)=>(Math.abs(x*100-Math.round(x*100))<1e-9?'= ':'≈ ')+num(x)+d;
+  put(root,'cti',S?`Усього ${S}. `+v.map((x,i)=>`<br><span style="color:${COL[i]}">${x} : ${S}</span> ${ap(x/S*100,'%')}, кут ${ap(x/S*360,'°')}`).join('')+`<br>Розмах: ${Math.max(...v)} − ${Math.min(...v)} = <b>${Math.max(...v)-Math.min(...v)}</b>, середнє ${ap(S/4,'')}`:'Усі групи порожні — ділити нічого.')}
+ sliders(root,ids,draw)}};
+
+/* ---------- how many roots: y = a against a fixed graph ---------- */
+const param={name:'Рухома пряма',island:0,desc:'Рухай пряму y = a вгору й униз. Спільні точки з графіком — це корені рівняння f(x) = a.',
+mount(root){
+ /* roots(a) is exact: list of [value, label] */
+ const rt=(m,v)=>{const r=Math.sqrt(v);return Math.abs(r-Math.round(r))<1e-9?null:`√${num(v)}`};
+ const pm=(c,v)=>{if(v<0)return [];if(v===0)return [[c,num(c)]];const r=Math.sqrt(v),t=rt(c,v);return [[c-r,t?(c?num(c)+' − ':'−')+t:num(c-r)],[c+r,t?(c?num(c)+' + ':'')+t:num(c+r)]]};
+ const FS=[{n:'x² − 4x + 1',f:x=>x*x-4*x+1,r:a=>pm(2,a+3),c:2},{n:'|x|',f:x=>Math.abs(x),r:a=>a<0?[]:a===0?[[0,'0']]:[[-a,num(-a)],[a,num(a)]],c:0},{n:'|x² − 4|',f:x=>Math.abs(x*x-4),r:a=>a<0?[]:a===0?pm(0,4):[...pm(0,4+a),...pm(0,4-a)],c:0}];
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 240"><g id="pmg"></g></svg><div class="lab-btns">${FS.map((q,i)=>`<button data-f="${i}">${q.n}</button>`).join('')}</div>${slider('pma','a',-4,6,0.5,2)}<div class="lab-info" id="pmi"></div>`;
+ let fi=0;const u=22,oy=145;
+ const A=animOf(root,draw);A.jump('ox',106);
+ function draw(){const q=FS[fi],a=val(root,'pma'),as=sv(root,'pma');A.to('ox',150-q.c*u);const ox=A.v('ox'),X=x=>ox+x*u,Y=y=>oy-y*u;
+  const R=q.r(a).sort((p,s)=>p[0]-s[0]),cs=q.r(Math.abs(as-a)<1e-6?a:as);
+  let g=plane(300,240,u,ox,oy)+`<path d="${curve(q.f,X,Y,-8,10)}" fill="none" stroke="${C.b}" stroke-width="3"/><line x1="0" y1="${Y(as)}" x2="300" y2="${Y(as)}" stroke="${C.a}" stroke-width="2.5"/><text x="292" y="${Y(as)-6}" text-anchor="end" fill="${C.a}" font-size="13" font-weight="800">y = a</text>`;
+  cs.forEach(([x])=>g+=`<circle cx="${X(x)}" cy="${Y(as)}" r="5.5" fill="${C.ok}"/>`);
+  put(root,'pmg',g);const n=R.length;
+  put(root,'pmi',`${q.n} = ${num(a)}: &nbsp;<b style="color:${n?C.ok:C.ac}">${['коренів немає','один корінь','два корені','три корені','чотири корені'][n]}</b>${n?`<br>x = ${R.map(r=>r[1]).join('; &nbsp;')}`:''}`);
+  root.querySelectorAll('[data-f]').forEach(b=>{const on=+b.dataset.f===fi;b.style.borderColor=on?'var(--ok)':'';b.style.color=on?'var(--ok)':''})}
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){fi=+b.dataset.f;draw()}});
+ sliders(root,['pma'],draw)}};
+
+/* ---------- sin(α + β) cut into two heights ---------- */
+const addang={name:'Синус суми',island:1,desc:'Висота точки P — це sin(α + β). Вона складається з двох частин: зеленої й фіолетової.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 220"><g id="aag"></g></svg>${slider('aaa','α',5,60,5,30)}${slider('aab','β',5,60,5,35)}<div class="lab-info" id="aai"></div>`;
+ const D=Math.PI/180,f3=x=>{const v=Math.round(x*1000)/1000;return (Math.abs(v)<5e-4?0:v).toString().replace('.',',').replace('-','−')};
+ function draw(){const a=sv(root,'aaa')*D,b=sv(root,'aab')*D,L=175,ox=105,oy=200,p=(x,y)=>[+(ox+x*L).toFixed(1),+(oy-y*L).toFixed(1)];
+  const O=p(0,0),Q=p(Math.cos(b)*Math.cos(a),Math.cos(b)*Math.sin(a)),P=p(Math.cos(a+b),Math.sin(a+b)),G=[Q[0],oy],H=[P[0],Q[1]],F=[P[0],oy];
+  const ln=(s,t,c,w,d)=>`<line x1="${s[0]}" y1="${s[1]}" x2="${t[0]}" y2="${t[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${d?' stroke-dasharray="4 4"':''}/>`,pg=(q,c)=>`<polygon points="${q.map(t=>t.join()).join(' ')}" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="2"/>`,t=(x,y,s,c)=>`<text x="${x}" y="${y}" fill="${c}" font-size="14" font-weight="800" text-anchor="middle">${s}</text>`;
+  const m=(r,an)=>[ox+r*Math.cos(an),oy-r*Math.sin(an)+5];
+  put(root,'aag',ln([10,oy],[292,oy],C.axis,1.5)+pg([O,G,Q],C.b)+pg([O,Q,P],C.a)+ln(H,Q,C.mu,1.5,1)+ln(G,Q,C.ok,3)+ln(F,H,C.ok,5)+ln(H,P,C.c,5)+t(...m(40,a/2),'α',C.b)+t(...m(40,a+b/2),'β',C.a)+t(P[0]-12,P[1]+2,'P',C.tx));
+  const A0=val(root,'aaa'),B0=val(root,'aab'),x=A0*D,y=B0*D,s1=Math.sin(x)*Math.cos(y),s2=Math.cos(x)*Math.sin(y),c1=Math.cos(x)*Math.cos(y),c2=Math.sin(x)*Math.sin(y);
+  put(root,'aai',`<span style="color:${C.ok}">sin α cos β ≈ ${f3(s1)}</span>, <span style="color:${C.c}">cos α sin β ≈ ${f3(s2)}</span><br>sin(α + β) = sin ${A0+B0}° ≈ <b>${f3(Math.sin(x+y))}</b><br>cos(α + β) = cos α cos β − sin α sin β ≈ <b>${f3(Math.cos(x+y))}</b><br><span class="mu">А sin α + sin β ≈ ${f3(Math.sin(x)+Math.sin(y))} — це інше число.</span>`)}
+ sliders(root,['aaa','aab'],draw)}};
+
+/* ---------- line through two points ---------- */
+const twopts={name:'Пряма через дві точки',island:2,desc:'Тягни точки A і B. Нахил — підйом поділити на крок, а b видно на осі Oy.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg drag" viewBox="0 0 300 240"><g id="t2g"></g></svg><div class="lab-info" id="t2i"></div>`;
+ const svg=root.querySelector('svg'),u=20,ox=140,oy=120,X=x=>ox+x*u,Y=y=>oy-y*u,P={A:{x:-1,y:-1},B:{x:2,y:5}};
+ const A=animOf(root,draw);for(const k in P){A.jump(k+'x',P[k].x);A.jump(k+'y',P[k].y)}
+ const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),frac=(a,b)=>{if(b<0){a=-a;b=-b}const g=gcd(a,b)||1;a/=g;b/=g;return b===1?num(a):`${a<0?'−':''}${Math.abs(a)}/${b}`},sg=v=>v<0?`(${num(v)})`:num(v);
+ function draw(){const a=[A.v('Ax'),A.v('Ay')],b=[A.v('Bx'),A.v('By')],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,e=[(b[0]-a[0])/d*30,(b[1]-a[1])/d*30];let g=plane(300,240,u,ox,oy);
+  g+=`<line x1="${X(a[0]-e[0])}" y1="${Y(a[1]-e[1])}" x2="${X(a[0]+e[0])}" y2="${Y(a[1]+e[1])}" stroke="${C.a}" stroke-width="3"/><path d="M${X(a[0])} ${Y(a[1])}H${X(b[0])}V${Y(b[1])}" fill="none" stroke="${C.lt}" stroke-width="2" stroke-dasharray="4 4"/>`;
+  [['A',a,C.b],['B',b,C.d]].forEach(([n,p,c])=>g+=`<circle data-h="${n}" cx="${X(p[0])}" cy="${Y(p[1])}" r="20" fill="transparent"/><circle data-h="${n}" cx="${X(p[0])}" cy="${Y(p[1])}" r="8" fill="${c}"/><text x="${X(p[0])+12}" y="${Y(p[1])-10}" fill="${c}" font-size="15" font-weight="800">${n}</text>`);
+  $(root,'t2g').innerHTML=g;const p=P.A,q=P.B,dx=q.x-p.x,dy=q.y-p.y;
+  const head=`A(${num(p.x)}; ${num(p.y)}), B(${num(q.x)}; ${num(q.y)})<br>`;
+  if(!dx){put(root,'t2i',head+`x однаковий — пряма вертикальна: <b style="color:${C.a}">x = ${num(p.x)}</b>. Нахилу в неї немає.`);return}
+  const bn=p.y*dx-dy*p.x,k=frac(dy,dx),kx=dy===0?'':k==='1'?'x':k==='−1'?'−x':k.includes('/')?`${k} · x`:k+'x',bs=frac(bn,dx),eqn=dy===0?num(p.y):kx+(bn===0?'':bs[0]==='−'?' − '+bs.slice(1):' + '+bs);
+  put(root,'t2i',head+`k = (${num(q.y)} − ${sg(p.y)}) : (${num(q.x)} − ${sg(p.x)}) = ${num(dy)} : ${sg(dx)} = <b>${k}</b><br>b = ${num(p.y)} − ${k.includes('/')||k[0]==='−'?`(${k})`:k} · ${sg(p.x)} = <b>${bs}</b><br><b style="color:${C.a}">y = ${eqn}</b>`)}
+ drag(svg,(n,pt)=>{const x=clamp(Math.round((pt.x-ox)/u),-6,7),y=clamp(Math.round((oy-pt.y)/u),-5,5),o=P[n==='A'?'B':'A'];if(o.x===x&&o.y===y)return;P[n]={x,y};A.to(n+'x',x,{tau:60});A.to(n+'y',y,{tau:60});draw()});
+ draw()}};
+
+return {parabola,line,system,tangent,area,prog,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot,powers,nets,meet,pool,urn,stats,expo,trigeq,vec,cosine,fsm,interval,transform,transversal,tricenters,polygon,arc,moves,spacelines,threeperp,prismpyr,coord3,tiles,remain,choose,chart,param,addang,twopts};
 })();
