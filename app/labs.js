@@ -17,7 +17,18 @@ function scales(L,R,o={}){const t=(o.tilt||0)*Math.PI/180,cx=160,cy=30,arm=96;
    const ix=x-inRow*step/2+col*step+1,iy=py-z-1-row*step;h+=kind==='x'?box(ix,iy,null,gh,z):weight(ix,iy,gh,z)});
   return h};
  return g+pan(lx,ly,L)+pan(rx,ry,R)}
-return {box,weight,scales};
+/* the "snake" of the interval method: a wavy line through the zeros. xs — zeros in px, left → right; amp — one number per stretch, left → right (1 hill, −1 valley).
+   Returns the stretches left → right; the points of each run right → left, the way the line is drawn. */
+function snake(xs,amp,y,H,x0,x1){const B=(a,b,c,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d};
+ return amp.map((s,i)=>{const a=i?xs[i-1]:null,b=i<xs.length?xs[i]:null,l=a===null?x0:a,r=b===null?x1:b,w=r-l,d=Math.min(16,w*.4),top=y-s*H,end=y-s*H*.72;
+  const P=[b===null?[r,end]:[r,y],b===null?[r-w*.35,end]:[r-d,top],a===null?[l+w*.35,end]:[l+d,top],a===null?[l,end]:[l,y]];
+  return Array.from({length:25},(_,k)=>[0,1].map(c=>B(P[0][c],P[1][c],P[2][c],P[3][c],k/24)))})}
+const path=p=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
+/* a condition drawn as a bracket over the number line: from the point up and then along the line, like x > 3 in a notebook.
+   a, b — ends in px, null = goes on to the edge (x0 or x1); drawn from the point outwards. */
+function arch(a,b,y,h,x0,x1){const w=(b===null?x1:b)-(a===null?x0:a),r=Math.min(24,w*.45),up=(x,k)=>`M${x.toFixed(1)} ${y}C${x.toFixed(1)} ${(y-h*.75).toFixed(1)} ${(x+k*r*.35).toFixed(1)} ${y-h} ${(x+k*r).toFixed(1)} ${y-h}`;
+ return a===null?up(b,-1)+`H${x0}`:b===null?up(a,1)+`H${x1}`:up(a,1)+`H${(b-r).toFixed(1)}C${(b-r*.35).toFixed(1)} ${y-h} ${b.toFixed(1)} ${(y-h*.75).toFixed(1)} ${b.toFixed(1)} ${y}`}
+return {box,weight,scales,snake,path,arch};
 })();
 
 const LABS=(()=>{
@@ -1032,50 +1043,150 @@ mount(root){
   if(bx){moved=!moved;A.to('m',moved?1:0,{tau:160});draw()}});
  sliders(root,['fa','fb'],draw)}};
 
-/* ---------- method of intervals ---------- */
-const interval={name:'Метод інтервалів',island:0,desc:'Кожен множник змінює знак лише у своєму нулі. Тягни пробну точку — побачиш знаки множників і всього виразу. Нуль знаменника завжди виколотий.',
+/* ---------- method of intervals: the snake ----------
+   Built the way the tutor draws it: zeros of the brackets → x = a million → the wavy line goes right to left → hills or valleys.
+   A bracket is {r: its zero, neg: 1 for "r − x", den: 1 if it is in the denominator, k: 1 | 2 | 3 | 'm' (power or modulus)}. */
+const snakeLab=o=>({name:o.name,island:0,desc:o.desc,
 mount(root){
- const P=[{n:[1,-3],d:[]},{n:[-2],d:[4]},{n:[5],d:[-1]},{n:[-1,2,5],d:[]}];let pi=0,sg='<';
- root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 240"><g id="ig"></g></svg><div class="lab-f" id="if"></div><div class="lab-btns" id="ip"></div><div class="lab-btns" id="is"></div>
-  ${slider('it','пробна точка x',-6,8,0.5,3)}<div class="lab-info" id="ii"></div>`;
- const L=20,R=290,lo=-6,hi=8,X=x=>L+(x-lo)*(R-L)/(hi-lo);let yl=200;
- const fac=r=>r<0?`x + ${num(-r)}`:`x − ${num(r)}`;
- const label=p=>{const nm=p.n.map(r=>`(${fac(r)})`).join(''),dn=p.d.map(r=>`(${fac(r)})`).join('');return dn?`${nm} / ${dn}`:nm};
- const sgn=v=>v>0?'+':v<0?'−':'0';
- function draw(){const p=P[pi],t=val(root,'it'),T=sv(root,'it'),all=[...p.n.map(r=>({r,den:0})),...p.d.map(r=>({r,den:1}))].sort((a,b)=>a.r-b.r);
-  const strict=sg==='<'||sg==='>',want=sg==='>'||sg==='≥'?1:-1;let g='';
-  yl=22+all.length*26+62;root.querySelector('svg').setAttribute('viewBox',`0 0 300 ${yl+30}`);
-  /* one row per factor: red where it is negative, blue where positive; then the whole expression */
-  const rows=all.map(o=>({lab:fac(o.r),f:x=>x-o.r,den:o.den,r:o.r}));
-  rows.forEach((o,i)=>{const y=22+i*26,xr=X(o.r);
-   g+=`<text x="${L}" y="${y-5}" fill="${o.den?C.c:C.mu}" font-size="11" font-weight="800">${o.lab}${o.den?' (знаменник)':''}</text>`;
-   g+=`<line x1="${L}" y1="${y+4}" x2="${xr}" y2="${y+4}" stroke="${C.ac}" stroke-width="5" stroke-linecap="round" opacity=".75"/><line x1="${xr}" y1="${y+4}" x2="${R}" y2="${y+4}" stroke="${C.b}" stroke-width="5" stroke-linecap="round" opacity=".75"/>`;
-   g+=`<text x="${(L+xr)/2}" y="${y+18}" text-anchor="middle" fill="${C.ac}" font-size="11" font-weight="800">−</text><text x="${(xr+R)/2}" y="${y+18}" text-anchor="middle" fill="${C.b}" font-size="11" font-weight="800">+</text>`});
-  /* number line */
-  g+=`<line x1="${L-8}" y1="${yl}" x2="${R+6}" y2="${yl}" stroke="${C.axis}" stroke-width="2"/>`;
-  for(let x=lo;x<=hi;x++)g+=`<line x1="${X(x)}" y1="${yl-4}" x2="${X(x)}" y2="${yl+4}" stroke="${C.axis}"/>`;
-  const cuts=[-Infinity,...all.map(o=>o.r),Infinity];
-  for(let i=0;i<cuts.length-1;i++){const k=cuts.length-2-i,s=k%2===0?1:-1,a=Math.max(lo,cuts[i]),b=Math.min(hi,cuts[i+1]),xa=X(a),xb=X(b);
-   if(s===want)g+=`<line x1="${xa}" y1="${yl}" x2="${xb}" y2="${yl}" stroke="${C.ok}" stroke-width="7" stroke-linecap="round" opacity=".85"/>`;
-   g+=`<path d="M${xa+4} ${yl-6} Q${(xa+xb)/2} ${yl-34} ${xb-4} ${yl-6}" fill="none" stroke="${s>0?C.b:C.ac}" stroke-width="1.5" opacity=".8"/>`+
-    `<text x="${(xa+xb)/2}" y="${yl-22}" text-anchor="middle" fill="${s>0?C.b:C.ac}" font-size="15" font-weight="800">${s>0?'+':'−'}</text>`}
-  all.forEach(o=>{const inc=!o.den&&!strict;g+=`<circle cx="${X(o.r)}" cy="${yl}" r="5.5" fill="${inc?C.ok:'#0b222c'}" stroke="${o.den?C.c:C.ok}" stroke-width="2.5"/><text x="${X(o.r)}" y="${yl+20}" text-anchor="middle" fill="${C.tx}" font-size="12" font-weight="800">${num(o.r)}</text>`});
-  /* probe */
-  const xt=X(T),top=10,bot=yl+6;g+=`<line x1="${xt}" y1="${top}" x2="${xt}" y2="${bot}" stroke="${C.lt}" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${xt}" cy="${yl}" r="4" fill="${C.lt}"/>`;
-  put(root,'ig',g);
-  put(root,'if',`${label(p)} ${sg} 0`);
-  put(root,'ip',P.map((q,i)=>`<button data-p="${i}" style="${i===pi?'border-color:var(--ok);color:var(--ok)':''}">${label(q)}</button>`).join(''));
-  put(root,'is',['>','≥','<','≤'].map(s=>`<button data-s="${s}" style="${s===sg?'border-color:var(--ok);color:var(--ok)':''}">${s}</button>`).join(''));
-  /* exact answer */
-  const parts=[];for(let i=0;i<cuts.length-1;i++){const k=cuts.length-2-i,s=k%2===0?1:-1;if(s!==want)continue;
-   const a=cuts[i],b=cuts[i+1],inc=r=>!strict&&p.n.includes(r);
-   parts.push((a===-Infinity?'(−∞':(inc(a)?'[':'(')+num(a))+'; '+(b===Infinity?'+∞)':num(b)+(inc(b)?']':')')))}
-  const vals=rows.map(o=>t-o.r),zeroDen=rows.some((o,i)=>o.den&&vals[i]===0),tot=zeroDen?NaN:vals.reduce((m,v)=>m*v,1);
-  const probe=`При x = ${num(t)}: `+rows.map((o,i)=>`<span style="color:${vals[i]>0?C.b:vals[i]<0?C.ac:C.lt}">${o.lab} = ${num(vals[i])}</span>`).join(', ')+
-   `<br>${zeroDen?`<b style="color:${C.c}">знаменник дорівнює 0 — вираз не існує</b>, точку виколюємо`:tot===0?`вираз дорівнює <b>0</b> — ${strict?'строга нерівність, точку не беремо':'нерівність нестрога, точку беремо'}`:`мінусів ${vals.filter(v=>v<0).length} — вираз <b style="color:${tot>0?C.b:C.ac}">${tot>0?'додатний':'від’ємний'}</b>`}`;
-  put(root,'ii',`${probe}<br><span class="mu">Праворуч від усіх нулів кожен множник додатний — там «+». Перейшла через нуль — один множник змінив знак, і весь вираз теж.</span><br>Відповідь: <b style="color:${C.ok}">${parts.join(' ∪ ')||'розв’язків немає'}</b>`)}
- root.addEventListener('click',e=>{const bp=e.target.closest('[data-p]'),bs=e.target.closest('[data-s]');if(bp)pi=+bp.dataset.p;if(bs)sg=bs.dataset.s;if(bp||bs)draw()});
- sliders(root,['it'],draw)}};
+ const L=20,R=286,y0=104,H=62,STEPS=['Точки','Мільйон','Змійка','Відповідь'],POW=[1,2,3,'m'];
+ let step=o.step,sg=o.sg,pi=0,F=[];
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 204"><g id="ng"></g></svg><div class="lab-f" id="nf"></div><div class="lab-btns four" id="nt"></div><div class="lab-info" id="ni"></div>
+  ${o.tap?'<div class="sm mu" style="margin-top:12px">Торкнись дужки — зміниться її степінь або з’явиться модуль:</div><div class="lab-btns" id="nb"></div>':''}
+  <div class="sm mu" style="margin-top:12px">Знак нерівності:</div><div class="lab-btns" id="ns"></div><div class="sm mu" style="margin-top:12px">Інший приклад:</div><div class="lab-btns" id="np"></div>`;
+ const A=animOf(root,draw),even=f=>f.k==='m'||f.k%2===0,on='border-color:var(--ok);color:var(--ok)';
+ const inner=f=>f.neg?`${num(f.r)} − x`:f.r<0?`x + ${num(-f.r)}`:`x − ${num(f.r)}`;
+ const br=f=>f.k==='m'?`|${inner(f)}|`:`(${inner(f)})${f.k===2?'²':f.k===3?'³':''}`;
+ const expr=fs=>{const up=fs.filter(f=>!f.den).map(br).join(''),dn=fs.filter(f=>f.den).map(br).join('');return dn?`<span class="fr"><span>${up}</span><span>${dn}</span></span>`:up};
+ const load=i=>{pi=i;F=o.sets[i].map(f=>({k:1,...f}))};
+ const sorted=()=>[...F].sort((a,b)=>a.r-b.r),start=()=>F.reduce((s,f)=>s*(f.neg&&!even(f)?-1:1),1);
+ /* sign on every stretch, left → right: walk from the right end, a bracket with an even power or a modulus keeps the sign */
+ const signs=()=>{const p=sorted(),s=[start()];for(let i=p.length-1;i>=0;i--)s.unshift(even(p[i])?s[0]:-s[0]);return s};
+ const sync=jump=>signs().forEach((s,i)=>jump?A.jump('a'+i,s):A.to('a'+i,s,{tau:140}));
+ /* aims past the end, so the line keeps an even pace instead of creeping up to it */
+ const run=()=>{A.jump('p',0);A.to('p',1.25,{tau:650})};
+ load(0);sync(1);A.jump('p',step>2?1.25:0);A.jump('f',step>3?1.25:0);
+ function draw(){const p=sorted(),S=signs(),n=p.length,strict=sg==='<'||sg==='>',want=sg==='>'||sg==='≥'?1:-1,s0=S[n],P=Math.min(1,A.v('p')),Fd=Math.min(1,A.v('f'));
+  const lo=p[0].r-3,hi=p[n-1].r+3.4,X=x=>L+(x-lo)*(R-L)/(hi-lo),xs=p.map(f=>X(f.r)),arcs=DRAW.snake(xs,S.map((_,i)=>A.v('a'+i)),y0,H,L,R),inc=f=>!strict&&!f.den;
+  let g='';
+  /* answer: hills or valleys are painted from right to left */
+  let paint='';if(Fd>0.005){const xf=R-Fd*(R-L);arcs.forEach((q,i)=>{if(S[i]!==want)return;const c=q.filter(z=>z[0]>=xf-0.01);if(c.length<2)return;const a=c[c.length-1][0],b=c[0][0];
+   g+=`<path d="${DRAW.path([[b,y0],...c,[a,y0]])}Z" fill="${C.ok}" opacity=".26"/>`;
+   paint+=`<line x1="${a.toFixed(1)}" y1="${y0}" x2="${b.toFixed(1)}" y2="${y0}" stroke="${C.ok}" stroke-width="6"/><path d="${DRAW.path(c)}" fill="none" stroke="${C.ok}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`})}
+  g+=`<line x1="8" y1="${y0}" x2="290" y2="${y0}" stroke="${C.mu}" stroke-width="2"/><path d="M290 ${y0-5}L298 ${y0}L290 ${y0+5}Z" fill="${C.mu}"/>`;
+  g+=`<text x="6" y="${y0+(S[0]>0?18:-10)}" fill="${C.mu}" font-size="12" font-weight="700">−∞</text><text x="296" y="${y0+(s0>0?18:-10)}" text-anchor="end" fill="${C.mu}" font-size="12" font-weight="700">+∞</text>`;
+  /* a million: far to the right of every point */
+  if(step===2)g+=`<circle cx="268" cy="${y0}" r="5" fill="${C.a}"/><text x="292" y="${y0+(s0>0?44:-32)}" text-anchor="end" fill="${C.a}" font-size="12.5" font-weight="800">x = 1 000 000</text><text x="268" y="${y0-(s0>0?22:-38)}" text-anchor="middle" fill="${s0>0?C.b:C.ac}" font-size="26" font-weight="800">${s0>0?'+':'−'}</text>`;
+  /* the wavy line, as far as it has been drawn */
+  if(P>0.005){const all=arcs.slice().reverse().flat(),xc=R-P*(R-L),cut=all.filter(q=>q[0]>=xc-0.01);
+   if(cut.length>1)g+=[[12,.15],[4,1]].map(([w,op])=>`<path d="${DRAW.path(cut)}" fill="none" stroke="${C.a}" stroke-width="${w}" opacity="${op}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+   g+=paint;
+   S.forEach((s,i)=>{const m=((i?xs[i-1]:L)+(i<n?xs[i]:R))/2;if(m>xc)g+=`<text x="${m}" y="${y0-s*19+6}" text-anchor="middle" fill="${s>0?C.b:C.ac}" font-size="18" font-weight="800">${s>0?'+':'−'}</text>`})}
+  /* points; the number steps aside from the snake */
+  p.forEach((f,i)=>{const x=xs[i],up=S[i]>0&&S[i+1]>0,dn=S[i]<0&&S[i+1]<0,dx=up||dn?0:(S[i+1]>0?15:-15)*P,alone=Fd>0.5&&inc(f)&&S[i]!==want&&S[i+1]!==want;
+   if(alone)g+=`<circle cx="${x}" cy="${y0}" r="11" fill="none" stroke="${C.ok}" stroke-width="2" stroke-dasharray="3 3"/>`;
+   g+=`<circle cx="${x}" cy="${y0}" r="6" fill="${inc(f)?C.ok:'#0e2833'}" stroke="${f.den?C.c:C.ok}" stroke-width="2.5"/><text x="${(x+dx).toFixed(1)}" y="${dn?y0-14:y0+23}" text-anchor="middle" fill="${f.den?C.c:C.tx}" font-size="14" font-weight="800">${num(f.r)}</text>`});
+  put(root,'ng',g);
+  put(root,'nf',`${expr(F)} ${sg.replace('<','&lt;')} 0`);
+  put(root,'nt',STEPS.map((t,i)=>`<button data-t="${i+1}" aria-pressed="${step===i+1}" style="${step===i+1?on:''}"><b>${i+1}</b>${t}</button>`).join(''));
+  if(o.tap)put(root,'nb',F.map((f,i)=>`<button data-b="${i}" style="font-size:17px">${br(f)}</button>`).join(''));
+  put(root,'ns',['>','≥','<','≤'].map(s=>`<button data-s="${s}" style="min-width:48px;${s===sg?on:''}">${s}</button>`).join(''));
+  put(root,'np',o.sets.map((q,i)=>`<button data-p="${i}" style="${i===pi?on:''}">${expr(q.map(f=>({k:1,...f})))}</button>`).join(''));
+  put(root,'ni',[tPoints,tMillion,tSnake,tAnswer][step-1](p,S,strict,want,inc))}
+ const pm=s=>`<b style="color:${s>0?C.b:C.ac}">${s>0?'+':'−'}</b>`,pt=f=>`<b style="color:${f.den?C.c:C.lt}">${num(f.r)}</b>`;
+ const tPoints=(p,S,strict)=>'До кожної дужки добираємо x, щоб вона стала <b>нулем</b>:<br>'+F.map(f=>`${inner(f)} = 0 &nbsp;⇒&nbsp; x = ${pt(f)} ${f.den||strict?'○':'●'}`).join('<br>')+
+  `<br><span class="mu">${strict?'Знак строгий — точки порожні.':'Знак нестрогий — точки зафарбовані.'}${F.some(f=>f.den)?` А ${F.filter(f=>f.den).map(pt).join(', ')} — зі знаменника: порожня завжди, бо на нуль не ділимо.`:''}</span>`;
+ const tMillion=()=>'Замість x підставляємо <b>мільйон</b>. Важливий лише знак:<br>'+F.map(f=>{const s=f.neg?-1:1,raw=f.neg?`${num(f.r)} − 1 000 000`:`1 000 000 ${f.r<0?'+':'−'} ${num(Math.abs(f.r))}`;
+   return `${br(f)}: &nbsp;${raw} — це ${pm(s)}${f.k===2?`, у квадраті ${pm(1)}`:f.k===3?`, у кубі ${pm(s)}`:f.k==='m'?`, під модулем ${pm(1)}`:''}`}).join('<br>')+
+  `<br>Разом: ${F.map(f=>pm(f.neg&&!even(f)?-1:1)).join(' · ')} = ${pm(start())}`;
+ const tSnake=(p,S)=>{const s=S[S.length-1],bn=p.filter(even).reverse();
+  return `Загальний знак ${pm(s)}, тому змійка починається справа <b>${s>0?'над прямою':'під прямою'}</b> і йде наліво.<br>`+(bn.length?p.slice().reverse().map(f=>`У точці ${pt(f)} ${even(f)?`<b>відбивається</b>: ${f.k==='m'?'модуль':'квадрат'} не буває від’ємним, знак той самий`:`<b>проходить</b> на інший бік: дужка${f.k===3?' в кубі':''} змінює знак`}.`).join('<br>')
+   :`У кожній точці вона переходить на інший бік: там рівно одна дужка змінює знак, а з нею — і весь вираз.`)};
+ const tAnswer=(p,S,strict,want,inc)=>{const ans=answer(p,S,want,inc),dn=p.filter(f=>f.den),lone=p.filter((f,i)=>inc(f)&&S[i]!==want&&S[i+1]!==want),gap=p.filter((f,i)=>!inc(f)&&S[i]===want&&S[i+1]===want);
+  return `Знак ${sg.replace('<','&lt;')} 0 — беремо <b>${want>0?'гірки (де змійка над прямою)':'западинки (де змійка під прямою)'}</b>.<br>`+
+   (dn.length?`${dn.map(pt).join(', ')} — зі знаменника: точка порожня за будь-якого знака.<br>`:'')+
+   lone.map(f=>`У точці ${pt(f)} вираз дорівнює 0, а знак ${sg.replace('<','&lt;')} дозволяє нуль — беремо й саму точку.<br>`).join('')+
+   gap.filter(f=>!f.den).map(f=>`Точку ${pt(f)} викидаємо: там вираз дорівнює 0, а знак строгий.<br>`).join('')+
+   `Відповідь: <b style="color:${C.ok}">${ans}</b>`};
+ /* exact answer: stretches with the needed sign plus the filled points, neighbours glued together */
+ function answer(p,S,want,inc){const it=[];S.forEach((s,i)=>{it.push({on:s===want,a:i?p[i-1].r:-Infinity,b:i<p.length?p[i].r:Infinity});if(i<p.length)it.push({on:inc(p[i]),a:p[i].r,b:p[i].r,pt:1})});
+  const out=[];for(let i=0;i<it.length;i++){if(!it[i].on)continue;let j=i;while(j+1<it.length&&it[j+1].on)j++;const a=it[i],b=it[j];
+   if(i===j&&a.pt){const k=out.length-1;if(k>=0&&out[k][0]==='{')out[k]=out[k].slice(0,-1)+`; ${num(a.a)}}`;else out.push(`{${num(a.a)}}`);continue}
+   out.push((a.a===-Infinity?'(−∞':(a.pt?'[':'(')+num(a.a))+'; '+(b.b===Infinity?'+∞)':num(b.b)+(b.pt?']':')')));i=j}
+  return out.join(' ∪ ')||'розв’язків немає'}
+ root.addEventListener('click',e=>{const q=k=>e.target.closest(`[data-${k}]`),t=q('t'),s=q('s'),b=q('b'),i=q('p');
+  if(t){const was=step;step=+t.dataset.t;if(step<3)A.jump('p',0);else if(was<3||step===3)run()}
+  else if(s)sg=s.dataset.s;
+  else if(b){const f=F[+b.dataset.b];f.k=POW[(POW.indexOf(f.k)+1)%POW.length];sync()}
+  else if(i){load(+i.dataset.p);sync(1);if(step>2)run()}
+  else return;
+  if(step<4)A.jump('f',0);else{if(!b)A.jump('f',0);A.to('f',1.25,{tau:420})}
+  draw()});
+ draw()}});
+const interval=snakeLab({name:'Метод інтервалів',step:1,sg:'<',desc:'Чотири кроки: точки на прямій, мільйон замість x, хвиляста лінія-змійка справа наліво, гірки або западинки. Натискай кроки по черзі.',
+ sets:[[{r:1},{r:-3}],[{r:-2},{r:4,den:1}],[{r:3,neg:1},{r:-1}],[{r:-1},{r:2},{r:5}]]});
+const bounce=snakeLab({name:'Змійка відбивається',step:3,sg:'>',tap:1,desc:'Що робить змійка, коли дужка у квадраті, в кубі чи під модулем? Торкайся дужок і дивись, де вона проходить, а де відбивається.',
+ sets:[[{r:2,k:2},{r:-1}],[{r:1,k:'m'},{r:5}],[{r:-4},{r:1,den:1,k:2}],[{r:-1},{r:2,k:2},{r:4}]]});
+
+/* ---------- domain (ОДЗ) and solution as brackets over one number line ----------
+   log_b(px + q) ⋈ n, or log_b(px + q) ⋈ log_b(rx + s). Switching the base to 1/b also negates n, so the compared number stays bⁿ
+   and only the direction of the sign changes. All bounds in the presets are integers, so every number shown is exact. */
+const odz={name:'ОДЗ і розв’язок на прямій',island:0,desc:'Кожна умова — дужечка над прямою. Відповідь там, де накладаються всі дужечки. Натискай кроки по черзі, змінюй знак і основу.',
+mount(root){
+ const P=[{f:[1,-3],n:2,b:2},{f:[-1,6],n:1,b:3},{f:[2,-4],g:[1,1],b:2},{f:[1,-4],g:[2,-2],b:2},{f:[1,-4],g:[-1,2],b:2}];
+ const STEPS=['ОДЗ','Розв’язок','Накладання'],FL={'>':'<','<':'>','≥':'≤','≤':'≥','=':'='},L=14,R=286,y0=148,on='border-color:var(--ok);color:var(--ok)';
+ let pi=0,sg='<',inv=false,step=1;
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 190"><g id="og"></g></svg><div class="lab-f" id="of"></div><div class="lab-btns four" style="grid-template-columns:repeat(3,1fr)" id="ot"></div><div class="lab-info" id="oi"></div>
+  <div class="sm mu" style="margin-top:12px">Знак:</div><div class="lab-btns" id="os"></div><div class="sm mu" style="margin-top:12px">Основа логарифма:</div><div class="lab-btns" id="ob"></div><div class="sm mu" style="margin-top:12px">Інший приклад:</div><div class="lab-btns" id="op"></div>`;
+ const A=animOf(root,draw),h=s=>s.replace('<','&lt;').replace('>','&gt;');
+ const lin=([p,q])=>{const x=(Math.abs(p)===1?'':num(Math.abs(p)))+'x';return p<0?`${num(q)} − ${x}`:x+(q?(q<0?' − ':' + ')+num(Math.abs(q)):'')};
+ const base=p=>inv?`1/${p.b}`:String(p.b),lg=(p,f)=>`log<sub>${base(p)}</sub>(${lin(f)})`,nn=p=>num(inv?-p.n:p.n);
+ const expr=(p,s)=>`${lg(p,p.f)} ${h(s)} ${p.g?lg(p,p.g):nn(p)}`;
+ /* exact solution: domain rays, then the ray (or root) of the inequality without logarithms */
+ const ray=(s,v)=>s==='>'||s==='≥'?{a:v,b:Infinity,s,v}:{a:-Infinity,b:v,s,v};
+ function solve(p){const dom=[p.f,p.g].filter(Boolean).map(([k,q])=>ray(k>0?'>':'<',-q/k));
+  const c=p.g||[0,p.b**p.n],s1=inv?FL[sg]:sg,k=p.f[0]-c[0],v=(c[1]-p.f[1])/k,s2=k<0?FL[s1]:s1,all=sg==='='?dom:[...dom,ray(s2,v)];
+  const cut=r=>({a:Math.max(...r.map(x=>x.a)),b:Math.min(...r.map(x=>x.b))}),d=cut(dom),t=cut(all);
+  return {dom,s1,s2,v,c,d,t,empty:t.a>=t.b,dEmpty:d.a>=d.b,rootOk:v>d.a&&v<d.b,sol:sg==='='?null:ray(s2,v)}}
+ const go=from=>{if(from<=1){A.jump('o',0);A.to('o',1.2,{tau:380})}
+  if(step<2)A.jump('s',0);else if(from<=2){A.jump('s',from<=1?-1.2:0);A.to('s',1.2,{tau:from<=1?520:380})}
+  if(step<3)A.jump('f',0);else{A.jump('f',from<=1?-3:from===2?-1.4:0);A.to('f',1.25,{tau:420})}};
+ A.jump('o',1.2);A.jump('s',0);A.jump('f',0);
+ function draw(){const p=P[pi],Z=solve(p),pts=[...Z.dom.map(d=>d.v),Z.v],lo=Math.min(...pts)-3,hi=Math.max(...pts)+3,X=x=>L+(x-lo)*(R-L)/(hi-lo),pr=n=>clamp(A.v(n),0,1),px=v=>isFinite(v)?X(v):null;
+  let g='';const cols=[C.c,C.b],rows=Z.dom.map((d,i)=>({...d,col:cols[i],k:pr('o'),lab:`ОДЗ: x ${h(d.s)} ${num(d.v)}`}));
+  if(Z.sol)rows.push({...Z.sol,col:C.a,k:pr('s'),lab:`розв’язок: x ${h(Z.s2)} ${num(Z.v)}`});
+  const F=pr('f');
+  if(F>0.005&&sg!=='='&&!Z.empty){const a=isFinite(Z.t.a)?X(Z.t.a):L,b=isFinite(Z.t.b)?X(Z.t.b):R,e=a+(b-a)*F;
+   g+=`<rect x="${a.toFixed(1)}" y="${y0-32}" width="${(e-a).toFixed(1)}" height="32" fill="${C.ok}" opacity=".28"/><line x1="${a.toFixed(1)}" y1="${y0}" x2="${e.toFixed(1)}" y2="${y0}" stroke="${C.ok}" stroke-width="7"/>`}
+  g+=`<line x1="8" y1="${y0}" x2="290" y2="${y0}" stroke="${C.mu}" stroke-width="2"/><path d="M290 ${y0-5}L298 ${y0}L290 ${y0+5}Z" fill="${C.mu}"/><text x="4" y="${y0+19}" fill="${C.mu}" font-size="12" font-weight="700">−∞</text><text x="296" y="${y0+19}" text-anchor="end" fill="${C.mu}" font-size="12" font-weight="700">+∞</text>`;
+  if(F>0.005&&sg!=='='&&!Z.empty){const a=isFinite(Z.t.a)?X(Z.t.a):L,b=isFinite(Z.t.b)?X(Z.t.b):R;g+=`<line x1="${a.toFixed(1)}" y1="${y0}" x2="${(a+(b-a)*F).toFixed(1)}" y2="${y0}" stroke="${C.ok}" stroke-width="6"/>`}
+  rows.forEach((r,i)=>{if(r.k<0.01)return;const H=36+i*27,right=isFinite(r.a),d=DRAW.arch(px(r.a),px(r.b),y0,H,L,R);
+   g+=[[10,.15],[3.5,1]].map(([w,op])=>`<path d="${d}" pathLength="1" fill="none" stroke="${r.col}" stroke-width="${w}" opacity="${op}" stroke-linecap="round" stroke-dasharray="1.02" stroke-dashoffset="${(1.02*(1-r.k)).toFixed(3)}"/>`).join('')+
+    `<text x="${right?R+8:L-6}" y="${y0-H-7}" text-anchor="${right?'end':'start'}" fill="${r.col}" font-size="12.5" font-weight="800" opacity="${r.k.toFixed(2)}">${r.lab}</text>`});
+  rows.forEach(r=>{if(r.k<0.01)return;const inc=r.s==='≥'||r.s==='≤';g+=`<circle cx="${X(r.v)}" cy="${y0}" r="6" fill="${inc?r.col:'#0e2833'}" stroke="${r.col}" stroke-width="2.5"/><text x="${X(r.v)}" y="${y0+23}" text-anchor="middle" fill="${r.col}" font-size="14" font-weight="800">${num(r.v)}</text>`});
+  if(sg==='='&&step>1){const c=step<3?C.a:Z.rootOk?C.ok:C.ac;g+=`<circle cx="${X(Z.v)}" cy="${y0}" r="7" fill="${c}"/><text x="${X(Z.v)}" y="${y0+24}" text-anchor="middle" fill="${c}" font-size="14" font-weight="800">${num(Z.v)}${step<3?'':Z.rootOk?' ✓':' ✗'}</text>`}
+  put(root,'og',g);put(root,'of',expr(p,sg));
+  put(root,'ot',STEPS.map((t,i)=>`<button data-t="${i+1}" aria-pressed="${step===i+1}" style="${step===i+1?on:''}"><b>${i+1}</b>${t}</button>`).join(''));
+  put(root,'os',['=','>','≥','<','≤'].map(s=>`<button data-s="${s}" style="min-width:46px;${s===sg?on:''}">${s}</button>`).join(''));
+  put(root,'ob',[false,true].map(v=>`<button data-v="${v?1:0}" style="${v===inv?on:''}">${v?`1/${p.b} — менша за 1`:`${p.b} — більша за 1`}</button>`).join(''));
+  put(root,'op',P.map((q,i)=>`<button data-p="${i}" style="${i===pi?on:''}">${expr(q,sg)}</button>`).join(''));
+  put(root,'oi',[tDom,tSol,tAns][step-1](p,Z))}
+ const iv=(t,l,r)=>(isFinite(t.a)?(l?'[':'(')+num(t.a):'(−∞')+'; '+(isFinite(t.b)?num(t.b)+(r?']':')'):'+∞)'),col=(c,t)=>`<b style="color:${c}">${t}</b>`;
+ const tDom=(p,Z)=>`Логарифм існує лише для <b>додатних</b> чисел:<br>`+[p.f,p.g].filter(Boolean).map((f,i)=>`${lin(f)} &gt; 0 &nbsp;⇒&nbsp; ${col(i?C.b:C.c,`x ${h(Z.dom[i].s)} ${num(Z.dom[i].v)}`)}`).join('<br>')+
+  (p.g?`<br>${Z.dEmpty?'Дужечки ніде не накладаються: немає жодного x, для якого існують <b>обидва</b> логарифми.':`Потрібні обидві умови, тож ОДЗ там, де дужечки накладаються: <b>${iv(Z.d)}</b>`}`:`<br><span class="mu">Дужечка йде від ${num(Z.dom[0].v)} вгору і ${Z.dom[0].s==='>'?'вправо':'вліво'}. Точка порожня: логарифма нуля немає.</span>`);
+ const tSol=(p,Z)=>{const rhs=p.g?lin(p.g):num(Z.c[1]);
+  return (p.g?'':`Число праворуч — теж логарифм: ${nn(p)} = log<sub>${base(p)}</sub> ${rhs}.<br>`)+
+   (sg==='='?`Логарифми рівні — рівні й вирази під ними:<br>${lin(p.f)} = ${rhs}`:`Основа ${base(p)} ${inv?`менша за 1 — знак ${col(C.ac,'перевертається')}`:'більша за 1 — знак той самий'}:<br>${lin(p.f)} ${h(Z.s1)} ${rhs}`)+` &nbsp;⇒&nbsp; ${col(C.a,`x ${h(Z.s2)} ${num(Z.v)}`)}`};
+ const tAns=(p,Z)=>{if(sg==='=')return `${Z.rootOk?`${num(Z.v)} лежить в ОДЗ — це справжній корінь.`:Z.dEmpty?'ОДЗ порожня, тож підходити нічому.':`${num(Z.v)} не потрапляє в ОДЗ — корінь сторонній.`}<br>Відповідь: ${col(C.ok,Z.rootOk?`x = ${num(Z.v)}`:'коренів немає')}`;
+  if(Z.empty)return `Немає місця, де накладаються <b>всі</b> дужечки.<br>Відповідь: ${col(C.ok,'розв’язків немає')}`;
+  const inc=sg==='≥'||sg==='≤',l=inc&&Z.t.a===Z.sol.a,r=inc&&Z.t.b===Z.sol.b,cut=Z.t.a!==Z.sol.a||Z.t.b!==Z.sol.b;
+  return `Відповідь там, де накладаються <b>всі</b> дужечки.<br>${cut?`Самого x ${h(Z.s2)} ${num(Z.v)} замало: ОДЗ відрізає зайве.`:'Тут розв’язок цілком лежить в ОДЗ, відрізати нічого.'}<br>Відповідь: ${col(C.ok,iv(Z.t,l,r))}`};
+ root.addEventListener('click',e=>{const q=k=>e.target.closest(`[data-${k}]`),t=q('t'),s=q('s'),v=q('v'),i=q('p');
+  if(t){const was=step;step=+t.dataset.t;go(step>was?was+1:step)}
+  else if(s){sg=s.dataset.s;go(2)}
+  else if(v){inv=v.dataset.v==='1';go(2)}
+  else if(i){pi=+i.dataset.p;go(1)}
+  else return;draw()});
+ draw()}};
 
 /* ---------- graph transformations ---------- */
 const transform={name:'Зсуви й віддзеркалення',island:1,desc:'Обери функцію й посувай графік: f(x − a) зсуває праворуч, + b — угору. «−f(x)» перевертає графік через вісь Ox, «f(−x)» — через вісь Oy.',
@@ -1517,5 +1628,168 @@ mount(root){
  drag(svg,(n,pt)=>{const x=clamp(Math.round((pt.x-ox)/u),-6,7),y=clamp(Math.round((oy-pt.y)/u),-5,5),o=P[n==='A'?'B':'A'];if(o.x===x&&o.y===y)return;P[n]={x,y};A.to(n+'x',x,{tau:60});A.to(n+'y',y,{tau:60});draw()});
  draw()}};
 
-return {parabola,line,system,tangent,area,prog,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot,powers,nets,meet,pool,urn,stats,expo,trigeq,vec,cosine,fsm,interval,transform,transversal,tricenters,polygon,arc,moves,spacelines,threeperp,prismpyr,coord3,tiles,remain,choose,chart,param,addang,twopts};
+/* ---------- small helpers for the labs below ---------- */
+const onB='border-color:var(--ok);color:var(--ok)';
+const btns=(attr,items,cur)=>items.map(([v,t])=>`<button data-${attr}="${v}" aria-pressed="${v===cur}" style="${v===cur?onB:''}">${t}</button>`).join('');
+const cT=(c,t)=>`<b style="color:${c}">${t}</b>`;
+const esc=s=>s.replace('<','&lt;').replace('>','&gt;');
+/* interval from ends: iv(a, b, a included, b included) */
+const ivl=(a,b,l,r)=>(isFinite(a)?(l?'[':'(')+num(a):'(−∞')+'; '+(isFinite(b)?num(b)+(r?']':')'):'+∞)');
+const lineAx=(y,l,r)=>`<line x1="${l}" y1="${y}" x2="${r-6}" y2="${y}" stroke="${C.mu}" stroke-width="2"/><path d="M${r-8} ${y-5}L${r} ${y}L${r-8} ${y+5}Z" fill="${C.mu}"/>`;
+const pin=(x,y,inc,col,lab)=>`<circle cx="${x.toFixed(1)}" cy="${y}" r="6.5" fill="${inc?col:'#0e2833'}" stroke="${col}" stroke-width="2.5"/>`+(lab===undefined?'':`<text x="${x.toFixed(1)}" y="${y+24}" text-anchor="middle" fill="${col}" font-size="14" font-weight="800">${lab}</text>`);
+
+/* ---------- two conditions at once ---------- */
+const overlap={name:'Дві умови — одна відповідь',island:0,desc:'Рухай межі й міняй знаки. Система бере лише те, що накрили обидві дужечки.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 160"><g id="vlg"></g></svg><div class="lab-f" id="vlf"></div>
+  <div class="sm mu" style="margin-top:10px">Перша умова:</div><div class="lab-btns" id="vl0"></div>${slider('vla','межа a',-6,6,1,-2)}
+  <div class="sm mu" style="margin-top:10px">Друга умова:</div><div class="lab-btns" id="vl1"></div>${slider('vlb','межа b',-6,6,1,3)}<div class="lab-info" id="vli"></div>`;
+ const S=['>','≤'],L=12,R=292,y0=122,X=x=>150+x*20,cols=[C.c,C.a];
+ const up=s=>s==='>'||s==='≥',inc=s=>s==='≥'||s==='≤';
+ function draw(){const v=[val(root,'vla'),val(root,'vlb')],w=[sv(root,'vla'),sv(root,'vlb')];
+  const ray=(s,x)=>up(s)?[x,Infinity]:[-Infinity,x],E=[ray(S[0],v[0]),ray(S[1],v[1])],G=[ray(S[0],w[0]),ray(S[1],w[1])];
+  const a=Math.max(E[0][0],E[1][0]),b=Math.min(E[0][1],E[1][1]),holds=x=>[0,1].every(i=>S[i]==='>'?x>v[i]:S[i]==='≥'?x>=v[i]:S[i]==='<'?x<v[i]:x<=v[i]);
+  const one=a===b&&holds(a),none=a>b||(a===b&&!one),ga=Math.max(G[0][0],G[1][0]),gb=Math.min(G[0][1],G[1][1]);let g='';
+  if(gb>ga&&!none){const p=isFinite(ga)?X(ga):L,q=isFinite(gb)?X(gb):R-6;g+=`<rect x="${p.toFixed(1)}" y="${y0-32}" width="${(q-p).toFixed(1)}" height="32" fill="${C.ok}" opacity=".26"/>`}
+  g+=lineAx(y0,8,298);for(let x=-6;x<=6;x++)g+=`<line x1="${X(x)}" y1="${y0-3}" x2="${X(x)}" y2="${y0+3}" stroke="${C.mu}"/>`;
+  if(gb>ga&&!none){const p=isFinite(ga)?X(ga):L,q=isFinite(gb)?X(gb):R-6;g+=`<line x1="${p.toFixed(1)}" y1="${y0}" x2="${q.toFixed(1)}" y2="${y0}" stroke="${C.ok}" stroke-width="7"/>`}
+  [0,1].forEach(i=>{const H=38+i*30,r=up(S[i]),d=DRAW.arch(r?X(w[i]):null,r?null:X(w[i]),y0,H,L,R);
+   g+=`<path d="${d}" fill="none" stroke="${cols[i]}" stroke-width="10" opacity=".14"/><path d="${d}" fill="none" stroke="${cols[i]}" stroke-width="3.5" stroke-linecap="round"/><text x="${r?298:4}" y="${y0-H-8}" text-anchor="${r?'end':'start'}" fill="${cols[i]}" font-size="13" font-weight="800">x ${esc(S[i])} ${num(v[i])}</text>`});
+  const same=v[0]===v[1];[0,1].forEach(i=>g+=pin(X(w[i]),y0,inc(S[i]),cols[i],same&&i?undefined:num(v[i])));if(one)g+=pin(X(w[0]),y0,1,C.ok);
+  put(root,'vlg',g);[0,1].forEach(i=>put(root,'vl'+i,['>','≥','<','≤'].map(s=>`<button data-i="${i}" data-s="${s}" aria-pressed="${s===S[i]}" style="min-width:46px;${s===S[i]?onB:''}">${esc(s)}</button>`).join('')));
+  const la=(isFinite(a)&&holds(a)),lb=(isFinite(b)&&holds(b)),ans=none?'розв’язків немає':one?`x = ${num(a)}`:ivl(a,b,la,lb);
+  put(root,'vlf',ans);
+  const dir=up(S[0])===up(S[1]);
+  put(root,'vli',none?(a===b?`Дужечки зустрілися в точці ${num(a)}, але вона не підходить до обох умов одразу. Спільного немає.`:'Дужечки розійшлися в різні боки: жодне число не потрапляє під обидві. Це теж відповідь.')
+   :one?`Спільна лише одна точка: ${num(a)}. Обидва знаки нестрогі, тому вона входить.`
+   :dir?(same?`Межа одна на двох. ${inc(S[0])===inc(S[1])?'Умови однакові.':`Строгий знак суворіший, тож ${num(a===-Infinity?b:a)} не входить.`}`:`Обидві дужечки в один бік. Спільну частину задає <b>суворіша</b> межа: ${num(isFinite(a)?a:b)}.`)
+   :`Дужечки назустріч: спільне — між ${num(a)} і ${num(b)}. ${la&&lb?'Обидва кінці входять.':la||lb?`Входить лише ${num(la?a:b)}.`:'Кінці не входять.'}`)}
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S[+b.dataset.i]=b.dataset.s;draw()});
+ sliders(root,['vla','vlb'],draw)}};
+
+/* ---------- modulus as a distance ---------- */
+const absdist={name:'Модуль — це відстань',island:0,desc:'|x − a| — відстань від x до точки a. Рухай центр і відстань, міняй знак і дивись, хто підходить.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 140"><g id="mdg"></g></svg><div class="lab-f" id="mdf"></div><div class="lab-btns" id="mds"></div>${slider('mda','центр a',-4,4,1,1)}${slider('mdb','відстань b',0,5,1,3)}<div class="lab-info" id="mdi"></div>`;
+ let sg='<';const y=92,X=x=>150+x*14.6;
+ function draw(){const a=val(root,'mda'),b=val(root,'mdb'),as=sv(root,'mda'),bs=sv(root,'mdb'),l=a-b,r=a+b,ls=X(as-bs),rs=X(as+bs),inc=sg==='='||sg==='≤'||sg==='≥',out=sg==='>'||sg==='≥';let g=lineAx(y,4,298);
+  for(let x=-9;x<=9;x++)g+=`<line x1="${X(x)}" y1="${y-3}" x2="${X(x)}" y2="${y+3}" stroke="${C.mu}"/>`;
+  const thick=(p,q)=>`<line x1="${p.toFixed(1)}" y1="${y}" x2="${q.toFixed(1)}" y2="${y}" stroke="${C.ok}" stroke-width="7"/>`;
+  if(out)g+=thick(6,ls)+thick(rs,288);else if(sg!=='='&&rs-ls>1)g+=thick(ls,rs);
+  if(bs>.05)[[X(as),rs],[X(as),ls]].forEach(([p,q])=>g+=`<path d="M${p.toFixed(1)} ${y-8}Q${((p+q)/2).toFixed(1)} ${y-8-Math.min(56,Math.abs(q-p)*.9)} ${q.toFixed(1)} ${y-8}" fill="none" stroke="${C.a}" stroke-width="2.5"/>${b?`<text x="${((p+q)/2).toFixed(1)}" y="${(y-15-Math.min(28,Math.abs(q-p)*.45)).toFixed(1)}" text-anchor="middle" fill="${C.a}" font-size="14" font-weight="800">${num(b)}</text>`:''}`);
+  if(b)g+=pin(ls,y,inc,C.ok,num(l))+pin(rs,y,inc,C.ok,num(r));
+  g+=b?`<circle cx="${X(as).toFixed(1)}" cy="${y}" r="5" fill="${C.b}"/><text x="${X(as).toFixed(1)}" y="${y+24}" text-anchor="middle" fill="${C.b}" font-size="14" font-weight="800">${num(a)}</text>`:pin(X(as),y,inc,sg==='<'?C.mu:C.ok,num(a));
+  put(root,'mdg',g);
+  const m=a===0?'|x|':a>0?`|x − ${a}|`:`|x + ${-a}|`;put(root,'mdf',`${m} ${esc(sg)} ${num(b)}`);
+  put(root,'mds',['=','<','≤','>','≥'].map(s=>`<button data-s="${s}" aria-pressed="${s===sg}" style="min-width:46px;${s===sg?onB:''}">${esc(s)}</button>`).join(''));
+  const A=(t)=>`<br>Відповідь: ${cT(C.ok,t)}`,ctr=a<0?`${m} — це |x − (${num(a)})|, тож центр у точці ${cT(C.b,num(a))}. `:`Центр — точка ${cT(C.b,num(a))}. `;
+  put(root,'mdi',ctr+(b===0?{'=':`На відстані 0 — лише сам центр.${A('x = '+num(a))}`,'<':`Ближче, ніж на 0, не буває нікого.${A('розв’язків немає')}`,'≤':`Відстань не буває меншою за 0, а рівна нулю — лише в центрі.${A('x = '+num(a))}`,'>':`Далі, ніж на 0, — усі, крім самого центра.${A(`x ≠ ${num(a)}`)}`,'≥':`Відстань завжди ≥ 0.${A('будь-яке x')}`}[sg]
+   :{'=':`Хто стоїть <b>рівно</b> на відстані ${b}? Двоє: ${num(a)} − ${b} і ${num(a)} + ${b}.${A(`x = ${num(l)} або x = ${num(r)}`)}`,'<':`Хто <b>ближче</b>, ніж на ${b}? Усі між двома точками.${A(ivl(l,r))}`,'≤':`Не далі ніж ${b}: усі між точками й вони самі.${A(ivl(l,r,1,1))}`,'>':`Хто <b>далі</b>, ніж на ${b}? Два промені зовні.${A(`(−∞; ${num(l)}) ∪ (${num(r)}; +∞)`)}`,'≥':`На ${b} або далі: два промені разом із кінцями.${A(`(−∞; ${num(l)}] ∪ [${num(r)}; +∞)`)}`}[sg]))}
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;sg=b.dataset.s;draw()});
+ sliders(root,['mda','mdb'],draw)}};
+
+/* ---------- the snake of f′ above the graph of f ---------- */
+/* f′ = k(x − p)(x − q); the graph of f is drawn by the exact antiderivative */
+const dsnake={name:'Змійка веде графік',island:1,desc:'Угорі — змійка похідної, внизу — сама функція. Рухай корені f′ і йди вздовж графіка: змійка каже, куди він поверне.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 250"><g id="dsg"></g></svg><div class="lab-f" id="dsf"></div>${slider('dsx','іди вздовж x',-4,4,0.5,-3)}${slider('dsp','перший корінь f′',-3,0,1,-2)}${slider('dsq','другий корінь f′',0,3,1,2)}<div class="lab-btns" id="dsb"></div><div class="lab-info" id="dsi"></div>`;
+ let k=1;const X=x=>150+x*34,y0=48,A=animOf(root,draw);A.jump('k',1);
+ const F=(x,p,q)=>x**3/3-(p+q)*x*x/2+p*q*x;
+ function draw(){const x=val(root,'dsx'),p=val(root,'dsp'),q=val(root,'dsq'),xs=sv(root,'dsx'),ps=sv(root,'dsp'),qs=sv(root,'dsq'),K=A.v('k'),dbl=qs-ps<.02;
+  const amp=dbl?[K,K]:[K,-K,K],zs=dbl?[X(ps)]:[X(ps),X(qs)],sn=DRAW.snake(zs,amp,y0,32,8,292);let g='';
+  g+=`<line x1="4" y1="${y0}" x2="296" y2="${y0}" stroke="${C.mu}" stroke-width="2"/>`;
+  sn.forEach((s,i)=>{const col=amp[i]>0?C.ok:C.ac;g+=`<path d="${DRAW.path(s)}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
+   const m=((i?zs[i-1]:8)+(i<zs.length?zs[i]:292))/2;if((i<zs.length?zs[i]:292)-(i?zs[i-1]:8)>26)g+=`<text x="${m.toFixed(1)}" y="${y0-amp[i]*13+6}" text-anchor="middle" fill="${col}" font-size="18" font-weight="800">${amp[i]>0?'+':'−'}</text>`});
+  g+=`<text x="6" y="14" fill="${C.mu}" font-size="12" font-weight="800">f′</text><text x="6" y="106" fill="${C.mu}" font-size="12" font-weight="800">f</text>`;
+  /* graph of f, scaled so that both turning points fit the window */
+  const mid=(F(ps,ps,qs)+F(qs,ps,qs))/2,sc=52/(Math.abs(F(ps,ps,qs)-F(qs,ps,qs))/2+3.4),Y=v=>170-(v-mid)*sc*K;
+  let run='',prev=0,out='';const flush=()=>{if(run)out+=`<path d="${run}" fill="none" stroke="${prev>0?C.ok:C.ac}" stroke-width="3.5" stroke-linecap="round"/>`;run=''};
+  for(let t=-4.4;t<=4.4001;t+=.05){const s=Math.sign(K*(t-ps)*(t-qs))||prev||1,yy=Math.max(80,Math.min(260,Y(F(t,ps,qs))));if(s!==prev&&run){run+=`L${X(t).toFixed(1)} ${yy.toFixed(1)}`;flush()}prev=s;run+=(run?'L':'M')+X(t).toFixed(1)+' '+yy.toFixed(1)}flush();
+  g+=`<svg x="0" y="96" width="300" height="154" viewBox="0 96 300 154">${out}</svg>`;
+  zs.forEach((z,i)=>{const v=i?qs:ps;g+=`<line x1="${z.toFixed(1)}" y1="${y0}" x2="${z.toFixed(1)}" y2="${Y(F(v,ps,qs)).toFixed(1)}" stroke="${C.lt}" stroke-dasharray="4 4" opacity=".6"/><circle cx="${z.toFixed(1)}" cy="${y0}" r="6" fill="${C.lt}"/><circle cx="${z.toFixed(1)}" cy="${Y(F(v,ps,qs)).toFixed(1)}" r="5" fill="${C.lt}"/><text x="${(z+(amp[i]>0?-9:9)).toFixed(1)}" y="${y0+(dbl&&K<0?-12:19)}" text-anchor="${amp[i]>0?'end':'start'}" fill="${C.lt}" font-size="13" font-weight="800">${num(i?q:p)}</text>`});
+  /* walker with its tangent */
+  const yw=Y(F(xs,ps,qs)),sl=-K*(xs-ps)*(xs-qs)*sc/34,L=24/Math.sqrt(1+sl*sl);
+  if(yw>98&&yw<248)g+=`<line x1="${(X(xs)-L).toFixed(1)}" y1="${(yw-sl*L).toFixed(1)}" x2="${(X(xs)+L).toFixed(1)}" y2="${(yw+sl*L).toFixed(1)}" stroke="${C.a}" stroke-width="3"/><circle cx="${X(xs).toFixed(1)}" cy="${yw.toFixed(1)}" r="7" fill="${C.a}"/>`;
+  g+=`<circle cx="${X(xs).toFixed(1)}" cy="${y0}" r="6" fill="${C.a}" stroke="#0e2833" stroke-width="2"/>`;
+  put(root,'dsg',g);
+  const br=v=>v===0?'x':v>0?`(x − ${v})`:`(x + ${-v})`;put(root,'dsf',`f′ = ${k<0?'−':''}${p===q?`${br(p)}²`:br(p)+br(q)}`);
+  put(root,'dsb',`<button data-k="1">Перевернути знак f′</button>`);
+  const d=k*(x-p)*(x-q),val1=num(d),cl=d>0?C.ok:C.ac;
+  put(root,'dsi',(d===0?`У точці x = ${num(x)} f′ = 0: дотична горизонтальна.`:`У точці x = ${num(x)} f′ = ${cT(cl,val1)} ${d>0?'&gt;':'&lt;'} 0 — графік іде ${cT(cl,d>0?'вгору':'вниз')}.`)+
+   (p===q?`<br>Корінь ${num(p)} подвійний: змійка відбилася, знак не змінився — вершини <b>немає</b>.`:`<br>Точка ${k>0?'максимуму':'мінімуму'} x = ${num(p)}, точка ${k>0?'мінімуму':'максимуму'} x = ${num(q)}.`))}
+ root.addEventListener('click',e=>{if(!e.target.closest('[data-k]'))return;k=-k;A.to('k',k,{tau:150});draw()});
+ sliders(root,['dsx','dsp','dsq'],draw)}};
+
+/* ---------- area between two graphs ---------- */
+/* top − bottom = m(x − a)(b − x), so the exact area is m(b − a)³/6 */
+const between={name:'Площа між графіками',island:1,desc:'Смужки стоять на нижньому графіку й дістають до верхнього. Підніми обидва графіки разом — площа не зміниться.',
+mount(root){
+ const P=[{n:'x + 2 і x²',f:x=>x+2,g:x=>x*x,a:-1,b:2,m:1,d:'x + 2 − x²'},{n:'2x і x²',f:x=>2*x,g:x=>x*x,a:0,b:2,m:1,d:'2x − x²'},{n:'4 − x² і x + 2',f:x=>4-x*x,g:x=>x+2,a:-2,b:1,m:1,d:'2 − x − x²'},{n:'0 і x² − 4x',f:()=>0,g:x=>x*x-4*x,a:0,b:4,m:1,d:'4x − x²'}];
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 240"><g id="btg"></g></svg><div class="lab-f" id="btf"></div><div class="lab-btns" id="btb"></div>${slider('btn','смужок n',2,40,1,8)}${slider('btc','підняти обидва на c',-1,1,1,0)}<div class="lab-info" id="bti"></div>`;
+ let pi=0;const u=30,ox=120,oy=166,X=x=>ox+x*u,Y=y=>oy-y*u;
+ function draw(){const n=val(root,'btn'),c=val(root,'btc'),cs=sv(root,'btc'),p=P[pi],w=(p.b-p.a)/n,lift=pi===3?2:0;let g=plane(300,240,u,ox,oy-lift*u),sum=0;const Yl=y=>Y(y+cs+lift);
+  for(let i=0;i<n;i++){const x=p.a+(i+.5)*w,t=p.f(x),b=p.g(x);sum+=(t-b)*w;g+=`<rect x="${X(x-w/2).toFixed(1)}" y="${Yl(t).toFixed(1)}" width="${(w*u).toFixed(2)}" height="${((t-b)*u).toFixed(1)}" fill="${C.ok}" fill-opacity=".36" stroke="${C.ok}" stroke-width="${n>20?.5:1.2}"/>`}
+  g+=`<path d="${curve(p.g,X,Yl,-4.2,6.2)}" fill="none" stroke="${C.b}" stroke-width="3"/><path d="${curve(p.f,X,Yl,-4.2,6.2)}" fill="none" stroke="${C.a}" stroke-width="3"/>`;
+  [p.a,p.b].forEach(x=>g+=`<circle cx="${X(x)}" cy="${Yl(p.f(x)).toFixed(1)}" r="5.5" fill="${C.lt}"/>`);
+  put(root,'btg',g);put(root,'btb',btns('p',P.map((q,i)=>[i,q.n]),pi));put(root,'btf',`${cT(C.a,'верхня')} − ${cT(C.b,'нижня')} = ${p.d}`);
+  const ex=p.m*(p.b-p.a)**3/6,exact=Math.abs(ex*100-Math.round(ex*100))<1e-9;
+  put(root,'bti',`Межі: графіки зустрічаються при x = ${num(p.a)} і x = ${num(p.b)}.<br>Сума ${n} смужок ≈ ${num(sum)}<br>Точна площа ${exact?'=':'≈'} ${cT(C.ok,num(ex))}<br><span class="mu">${c?'Обидва графіки '+(c>0?'піднялися':'опустилися')+' на 1, а різниця між ними та сама — і площа теж.':'Спробуй підняти чи опустити обидва графіки разом.'}</span>`)}
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;pi=+b.dataset.p;draw()});
+ sliders(root,['btn','btc'],draw)}};
+
+/* ---------- cuts of a cylinder, a cone and a ball ---------- */
+const slices={name:'Розріж тіло',island:2,desc:'Ліворуч — тіло й ніж, праворуч — сам зріз у справжній формі.',
+mount(root){
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 200"><g id="scg"></g></svg><div class="lab-f" id="scf"></div><div class="lab-btns" id="scb"></div><div id="scs"></div><div class="lab-info" id="sci"></div>`;
+ let md='cyl';const RY=.3,T=(x,y,t,c,a='middle')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" fill="${c}" font-size="14" font-weight="800">${t}</text>`,ell=(x,y,r,c,op)=>`<ellipse cx="${x}" cy="${y}" rx="${Math.max(0,r).toFixed(1)}" ry="${Math.max(0,r*RY).toFixed(1)}" fill="${c}" fill-opacity="${op}" stroke="${c}" stroke-width="2"/>`;
+ const rt=v=>{const r=Math.sqrt(v);return Number.isInteger(r)?`= ${r}`:`= √${v} ≈ ${num(r)}`};
+ function set(){$(root,'scs').innerHTML=md==='ball'?slider('scd','відстань d від центра',0,10,1,6):slider('scr','R',1,6,1,3)+slider('sch','h',1,8,1,4);sliders(root,md==='ball'?['scd']:['scr','sch'],draw)}
+ function draw(){let g='',f='',t='';
+  if(md==='ball'){const el=$(root,'scd');if(!el)return;const d=val(root,'scd'),ds=sv(root,'scd'),R=80,cx=92,cy=104,k=8,rs=Math.sqrt(Math.max(0,100-ds*ds))*k,y=cy-ds*k,v=100-d*d;
+   g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${C.c}" fill-opacity=".2" stroke="${C.c}" stroke-width="2"/><path d="M${cx-R} ${cy}A${R} ${R*RY} 0 0 0 ${cx+R} ${cy}" fill="none" stroke="${C.c}" stroke-width="1.3"/>`+ell(cx,y,rs,C.a,.45);
+   g+=`<path d="M${cx} ${cy}V${y.toFixed(1)}" stroke="${C.b}" stroke-width="3"/><path d="M${cx} ${y.toFixed(1)}H${(cx+rs).toFixed(1)}" stroke="${C.ok}" stroke-width="3"/><path d="M${cx} ${cy}L${(cx+rs).toFixed(1)} ${y.toFixed(1)}" stroke="${C.lt}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="4" fill="${C.lt}"/>`+(d?T(cx-9,(cy+y)/2+5,'d',C.b,'end'):'')+(v?T(cx+rs/2,y-6,'r',C.ok):'')+T(cx+rs/2+12,(cy+y)/2+14,'R',C.lt);
+   g+=`<circle cx="236" cy="104" r="${Math.max(2,rs*.62).toFixed(1)}" fill="${C.a}" fill-opacity=".4" stroke="${C.a}" stroke-width="2"/>`+T(236,190,'зріз',C.mu);
+   f='r² = R² − d²';t=`R = 10, d = ${d}<br>r² = 100 − ${d*d} = ${v}, &nbsp;r ${rt(v)}<br>`+(d===0?'Площина йде через центр: це найбільший можливий круг.':d===10?'d = R: лишилася одна точка, площина <b>дотикається</b> до кулі.':`Площа зрізу πr² = <b>${v}π</b>. Чим далі від центра, тим круг менший.`)}
+  else{const el=$(root,'scr');if(!el)return;const R=val(root,'scr'),H=val(root,'sch'),Rs=sv(root,'scr')*10.5,Hs=sv(root,'sch')*18,cx=80,by=172,top=by-Hs,cone=md==='cone',s2=218;
+   g+=ell(cx,by,Rs,C.b,.15);
+   if(cone){g+=`<path d="M${cx-Rs} ${by}L${cx} ${top}L${cx+Rs} ${by}A${Rs} ${Rs*RY} 0 0 1 ${cx-Rs} ${by}Z" fill="${C.b}" fill-opacity=".2" stroke="${C.b}" stroke-width="2"/><path d="M${cx-Rs} ${by}L${cx} ${top}L${cx+Rs} ${by}Z" fill="${C.a}" fill-opacity=".35" stroke="${C.a}" stroke-width="2"/>`;
+    g+=`<path d="M${s2-Rs} ${by}L${s2} ${top}L${s2+Rs} ${by}Z" fill="${C.a}" fill-opacity=".3" stroke="${C.a}" stroke-width="2"/><path d="M${s2} ${top}V${by}" stroke="${C.lt}" stroke-width="2" stroke-dasharray="5 4"/>`+T(s2+Rs/2+12,(top+by)/2,'l',C.ok,'start')+T(s2-6,(top+by)/2+12,'h',C.lt,'end')+T(s2+Rs/2,by+17,'R',C.b)}
+   else{g+=`<path d="M${cx-Rs} ${top}V${by}A${Rs} ${Rs*RY} 0 0 0 ${cx+Rs} ${by}V${top}" fill="${C.b}" fill-opacity=".2" stroke="${C.b}" stroke-width="2"/>`+ell(cx,top,Rs,C.b,.3)+`<rect x="${cx-Rs}" y="${top}" width="${2*Rs}" height="${Hs}" fill="${C.a}" fill-opacity=".35" stroke="${C.a}" stroke-width="2"/>`;
+    g+=`<rect x="${s2-Rs}" y="${top}" width="${2*Rs}" height="${Hs}" fill="${C.a}" fill-opacity=".3" stroke="${C.a}" stroke-width="2"/>`+T(s2,by+17,'2R',C.b)+T(s2-Rs-7,(top+by)/2+5,'h',C.lt,'end')}
+   const L2=R*R+H*H,li=Math.sqrt(L2),int=Number.isInteger(li);
+   if(cone){f='l² = R² + h²';t=`Осьовий переріз — рівнобедрений трикутник: основа 2R = ${2*R}, висота ${H}, площа ${R*H}.<br>Твірна: l² = ${R*R} + ${H*H} = ${L2}, &nbsp;l ${rt(L2)}<br>Бічна поверхня πRl = <b>${int?R*li+'π':`${R===1?'':R}√${L2} π`}</b>`}
+   else{f='переріз = 2R · h';t=`Осьовий переріз — прямокутник ${2*R} × ${H}, площа <b>${2*R*H}</b>.<br>`+(2*R===H?'2R = h — переріз вийшов <b>квадратом</b>.':'Ширина — діаметр 2R, а не радіус.')+`<br><span class="mu">Об’єм πR²h = ${R*R*H}π, бічна поверхня 2πRh = ${2*R*H}π.</span>`}}
+  put(root,'scg',g);put(root,'scf',f);put(root,'sci',t);put(root,'scb',btns('m',[['cyl','Циліндр'],['cone','Конус'],['ball','Куля']],md))}
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===md)return;md=b.dataset.m;set()});
+ animOf(root,draw);set()}};
+
+/* ---------- reading a graph ---------- */
+const readgraph={name:'Читаємо графік',island:1,desc:'Обери запитання — і подивись, яка частина графіка на нього відповідає та на яку вісь опускати погляд.',
+mount(root){
+ const G=[[[-5,-1],[-4,0],[-2,3],[1,0],[3,-2],[5,0]],[[-5,2],[-4,3],[-1,0],[1,-2],[3,0],[5,3]],[[-5,3],[-3,0],[-1,-3],[2,0],[3,1],[4,0],[5,-1]]];
+ const Q=[['dom','Область і значення'],['zero','Нулі'],['pos','f(x) &gt; 0'],['mono','Зростання'],['ext','Найвище й найнижче']];
+ root.innerHTML=`<svg class="lab-svg" viewBox="0 0 300 200"><g id="rdg"></g></svg>${slider('rdx','x',-5,5,0.5,-5)}<div class="lab-btns" id="rdq"></div><div class="lab-info" id="rdi"></div><div class="lab-btns" id="rdb"></div>`;
+ let gi=0,q='dom';const u=26,ox=150,oy=100,X=x=>ox+x*u,Y=y=>oy-y*u;
+ function draw(){const P=G[gi],f=pch(P),x=val(root,'rdx'),xs=sv(root,'rdx'),n=P.length;let g=plane(300,200,u,ox,oy),t='';
+  for(let i=-5;i<=5;i++)if(i)g+=`<text x="${X(i)}" y="${oy+13}" text-anchor="middle" fill="${C.mu}" font-size="10">${num(i)}</text>`;for(let i=-3;i<=3;i++)if(i)g+=`<text x="${ox-5}" y="${Y(i)+4}" text-anchor="end" fill="${C.mu}" font-size="10">${num(i)}</text>`;
+  const seg=(a,b,c,w)=>{let d='';for(let k=0;k<=80;k++){const v=a+(b-a)*k/80;d+=(k?'L':'M')+X(v).toFixed(1)+' '+Y(f(v)).toFixed(1)}return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+  const bar=(a,b,c)=>`<line x1="${X(a)}" y1="${oy}" x2="${X(b)}" y2="${oy}" stroke="${c}" stroke-width="6" opacity=".85"/>`;
+  g+=seg(-5,5,q==='dom'||q==='zero'||q==='ext'?C.b:C.mu,3);
+  const ys=P.map(p=>p[1]),mx=Math.max(...ys),mn=Math.min(...ys),at=v=>P.filter(p=>p[1]===v).map(p=>num(p[0])).join(' і '),Z=P.filter(p=>p[1]===0).map(p=>p[0]);
+  if(q==='dom'){g+=bar(-5,5,C.a)+`<line x1="${ox}" y1="${Y(mx)}" x2="${ox}" y2="${Y(mn)}" stroke="${C.c}" stroke-width="6" opacity=".85"/>`;t=`Тінь на осі Ox: область визначення ${cT(C.a,'[−5; 5]')}.<br>Тінь на осі Oy: множина значень ${cT(C.c,`[${num(mn)}; ${num(mx)}]`)}.`}
+  if(q==='zero'){Z.forEach(z=>g+=`<circle cx="${X(z)}" cy="${oy}" r="7" fill="${C.a}"/>`);t=`Графік на осі Ox, коли ${cT(C.a,'x = '+Z.map(num).join('; '))}. Стільки ж коренів у рівняння f(x) = 0: ${Z.length}.`}
+  if(q==='pos'){const c=[-5,...Z.filter(z=>z>-5&&z<5),5],pos=[],neg=[];for(let i=0;i<c.length-1;i++)(f((c[i]+c[i+1])/2)>0?pos:neg).push([c[i],c[i+1]]);
+   const wr=(L,s)=>L.map(([a,b])=>ivl(a,b,a===-5&&f(-5)!==0,b===5&&f(5)!==0)).join(' ∪ ');
+   pos.forEach(([a,b])=>g+=seg(a,b,C.ok,5)+bar(a,b,C.ok));neg.forEach(([a,b])=>g+=seg(a,b,C.ac,5));t=`Над віссю Ox: f(x) &gt; 0 на ${cT(C.ok,wr(pos))}.<br>Під віссю: f(x) &lt; 0 на ${cT(C.ac,wr(neg))}.<br><span class="mu">Та сама змійка, лише вже намальована.</span>`}
+  if(q==='mono'){const M=[];for(let i=0;i<n-1;i++){const s=Math.sign(P[i+1][1]-P[i][1]);const l=M[M.length-1];if(l&&l.s===s)l.b=P[i+1][0];else M.push({a:P[i][0],b:P[i+1][0],s})}
+   M.forEach(m=>g+=seg(m.a,m.b,m.s>0?C.ok:C.ac,5));const w=s=>M.filter(m=>m.s===s).map(m=>ivl(m.a,m.b,1,1)).join(' і ');t=`Іде вгору — зростає: ${cT(C.ok,w(1))}.<br>Іде вниз — спадає: ${cT(C.ac,w(-1))}.<br><span class="mu">Проміжки записуємо за віссю Ox.</span>`}
+  if(q==='ext'){P.filter(p=>p[1]===mx||p[1]===mn).forEach(p=>g+=`<path d="M${X(p[0])} ${oy}V${Y(p[1])}H${ox}" fill="none" stroke="${C.lt}" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="7" fill="${p[1]===mx?C.a:C.ac}"/>`);t=`Найбільше значення ${cT(C.a,num(mx))} — при x = ${at(mx)}.<br>Найменше значення ${cT(C.ac,num(mn))} — при x = ${at(mn)}.<br><span class="mu">Значення читаємо на осі Oy, а x — на осі Ox.</span>`}
+  const yv=f(x),ex=Math.abs(yv*100-Math.round(yv*100))<1e-7,ysm=f(Math.max(-5,Math.min(5,xs)));
+  g+=`<path d="M${X(xs).toFixed(1)} ${oy}V${Y(ysm).toFixed(1)}" stroke="${C.lt}" stroke-width="1.5"/><circle cx="${X(xs).toFixed(1)}" cy="${Y(ysm).toFixed(1)}" r="6" fill="${C.lt}" stroke="#0e2833" stroke-width="2"/>`;
+  put(root,'rdg',g);put(root,'rdq',btns('q',Q,q));put(root,'rdb',btns('g',[[0,'Графік 1'],[1,'Графік 2'],[2,'Графік 3']],gi));
+  put(root,'rdi',`f(${num(x)}) ${ex?'=':'≈'} <b>${num(yv)}</b><br>${t}`)}
+ root.addEventListener('click',e=>{const a=e.target.closest('[data-q]'),b=e.target.closest('[data-g]');if(a)q=a.dataset.q;else if(b)gi=+b.dataset.g;else return;draw()});
+ sliders(root,['rdx'],draw)}};
+
+return {parabola,line,system,tangent,area,prog,unit,pyth,angles,circle,solids,percent,balance,tarea,midline,ratio,square,hundred,radian,ineq,trap,sectors,onplot,powers,nets,meet,pool,urn,stats,expo,trigeq,vec,cosine,fsm,interval,bounce,odz,transform,transversal,tricenters,polygon,arc,moves,spacelines,threeperp,prismpyr,coord3,tiles,remain,choose,chart,param,addang,twopts,overlap,absdist,dsnake,between,slices,readgraph};
 })();
