@@ -1406,7 +1406,7 @@ concepts:[
 const gt=(v,inc)=>({a:v,b:Infinity,ia:inc}),lt=(v,inc)=>({a:-Infinity,b:v,ib:inc});
 /* conditions as brackets over one number line: rows [{a, b (±Infinity allowed), ia, ib: 1 = end included, col, lab, n: 1 = drawn now}],
    o.ans — paint the common part (computed from the rows, so it cannot contradict them), o.roots — [x, …]: green ✓ inside every bracket, red ✗ outside */
-function ovl(lo,hi,y,o){const X=x=>24+(x-lo)*272/(hi-lo),R=o.rows,px=v=>isFinite(v)?X(v):null,num=v=>String(v).replace('-','−').replace('.',',');let g='',top='',k=0;
+function ovl(lo,hi,y,o){const X=o.X||(x=>24+(x-lo)*272/(hi-lo)),R=o.rows,px=v=>isFinite(v)?X(v):null,num=v=>String(v).replace('-','−').replace('.',',');let g='',top='',k=0;
  const A=Math.max(...R.map(r=>r.a)),B=Math.min(...R.map(r=>r.b));
  R.forEach((r,i)=>{const h=34+i*27,right=isFinite(r.a),dl=(.2+.8*(r.n?k++:0)).toFixed(1);
   top+=[[10,.15],[3.5,1]].map(([w,op])=>`<path d="${DRAW.arch(px(r.a),px(r.b),y,h,14,304)}" pathLength="1" fill="none" stroke="${r.col}" stroke-width="${w}" stroke-opacity="${op}" stroke-linecap="round"${r.n?` class="cm-paint" style="--d:${dl}s"`:''}/>`).join('')+
@@ -1916,7 +1916,7 @@ function nline(lo,hi,y,o={}){const X=x=>24+(x-lo)*272/(hi-lo),cl=o.cls||'';let g
 /* the snake (wavy line) of the interval method: pts [{x, open, den, b: 1 = bounces}] left → right, s — sign to the right of all points.
    Signs of the other stretches are derived here, so a frame cannot contradict its own points.
    o.snake/o.signs/o.anim — draw it, show + and −, draw it stroke by stroke; o.ans 1 | −1 — paint hills or valleys; o.probe — [[x, colour]] sample points */
-function snk(lo,hi,y,o){const x0=o.x0||20,x1=o.x1||300,X=x=>o.x0?x0+(x-lo)*(x1-x0)/(hi-lo):24+(x-lo)*272/(hi-lo),H=o.H||64,p=o.pts,n=p.length,S=[o.s],cl=o.anim?'cm-late':'cm-new',dl=` style="--d:${o.anim?1.9:.3}s"`;
+function snk(lo,hi,y,o){const x0=o.x0||20,x1=o.x1||300,X=o.X||(x=>o.x0?x0+(x-lo)*(x1-x0)/(hi-lo):24+(x-lo)*272/(hi-lo)),H=o.H||64,p=o.pts,n=p.length,S=[o.s],cl=o.anim?'cm-late':'cm-new',dl=` style="--d:${o.anim?1.9:.3}s"`;
  for(let i=n-1;i>=0;i--)S.unshift(p[i].b?S[0]:-S[0]);
  const xs=p.map(q=>X(q.x)),arcs=DRAW.snake(xs,S,y,H,x0,x1),all=arcs.slice().reverse().flat();let g='',paint='';
  if(o.ans)arcs.forEach((q,i)=>{if(S[i]!==o.ans)return;const a=q[q.length-1][0],b=q[0][0];g+=`<path d="${DRAW.path([[b,y],...q,[a,y]])}Z" fill="${C.d}" fill-opacity=".26" class="${cl}"/>`;
@@ -3244,5 +3244,7 @@ insAfter(c7,'c7.lines',{id:'c7.bis',name:'Бісектриса ділить ст
    t:'А в рівнобедреному трикутнику відношення 1 : 1, тож бісектриса <b>і справді</b> ділить основу навпіл — вона там ще й медіана, і висота. В інших трикутниках — ні.'}
  ]});
 
+/* pictures shared with the trainer (content/train) */
+Object.assign(K,{snk,ovl,gt,lt,numL,hole,disk,r3,hull3,prism3,pyr3,cubeN,cs2});
 return {a1,a2,a3,a4,a5,a6,a7,a8,a9,b1,b2,b3,b4,b5,b6,b7,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,d1,d2,d3,d4,d5};
 })();

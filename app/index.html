@@ -160,6 +160,25 @@ input.txt:focus{border-color:var(--lt)}
 .sh{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;background:var(--bg);border-top:1px solid var(--ln);border-radius:22px 22px 0 0;padding:14px 16px calc(24px + env(safe-area-inset-bottom));z-index:21;animation:up .25s ease}
 .sh>div{max-width:488px;margin:0 auto}
 @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
+/* тренування */
+.big.calm{background:var(--c1);border:1px solid var(--ln);box-shadow:none;margin-top:-10px}
+.lad{flex:1;display:flex;gap:4px}.lad span{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--mu);border-top:4px solid var(--c2);padding-top:4px}.lad .on{color:var(--lt);border-color:var(--lt)}
+.tdots{display:flex;gap:5px}.tdots .kdot{width:11px;height:11px}
+.trow.sub{margin-left:14px;width:calc(100% - 14px);padding:8px 12px;font-size:14.5px;background:none}
+.tcont{border-color:var(--lt);margin-bottom:8px}.tcont .sm{margin-bottom:-2px}
+.tgh{display:flex;justify-content:space-between;align-items:center;gap:8px}.tgh .linkbtn{padding:8px 0 8px 8px}
+.plan{background:var(--c1);border:1px solid var(--ln);border-radius:16px;padding:12px 12px 14px;margin:0 0 16px}.plan.in,.ts-b.in{animation:pop .3s ease}
+.ts{margin-top:8px;font-size:16px}
+.ts-i{border-top:1px solid var(--ln);padding:2px 0}.ts-i:first-child{border-top:0}
+.ts-h{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:9px 0;min-height:44px;line-height:1.4}
+.ts-h b{flex:1;padding-top:1px}
+.ts-n{width:24px;height:24px;flex:none;border-radius:50%;background:var(--c2);color:var(--lt);display:grid;place-items:center;font-size:13px;font-weight:800}
+.ts-b{padding:0 0 10px 34px}.ts-h>.mu{font-size:20px;line-height:1.2}
+.ts-w{background:var(--c2);border-radius:10px;padding:8px 12px;line-height:1.75;font-weight:600;overflow-x:auto}
+.ts-b>svg{display:block;width:100%;max-width:340px;background:#0e2833;border-radius:12px;margin:8px 0 0}
+.ts-y{color:var(--mu);font-size:14.5px;line-height:1.5;margin-top:6px}
+.ts-ans{border-top:1px solid var(--ln);padding:10px 0 2px;font-size:17px}.ts-ans b{color:var(--lt)}
+.fb.wait{border-color:#6b6a45;background:#1b2f35}
 /* уроки, комікси, карта знань */
 .steps{position:relative;margin:4px 0 8px;padding-left:4px}
 .steps::before{content:'';position:absolute;left:24px;top:24px;bottom:24px;width:3px;background:var(--ln);border-radius:2px}
@@ -237,6 +256,11 @@ input.txt:focus{border-color:var(--lt)}
 <script src="content/islands.js"></script>
 <script src="labs.js"></script>
 <script src="content/lessons.js"></script>
+<script src="content/train/core.js"></script>
+<script src="content/train/algebra.js"></script>
+<script src="content/train/waves.js"></script>
+<script src="content/train/forms.js"></script>
+<script src="content/train/market.js"></script>
 <script>
 {
 const L='АБВГД';
@@ -249,7 +273,7 @@ const KIND={c:'Обери одну відповідь',o:'Впиши відпо�
 
 /* ---------- стан і збереження ---------- */
 const KEY='mayaky_v1';
-const DEF={v:1,name:'Аня',xp:0,streak:0,bestStreak:0,last:'',lv:{},solved:{},srs:{},sprint:0,upd:0,intro:false,dx:{d:'',x:0},kc:{},seen:{}};
+const DEF={v:1,name:'Аня',xp:0,streak:0,bestStreak:0,last:'',lv:{},solved:{},srs:{},sprint:0,upd:0,intro:false,dx:{d:'',x:0},kc:{},seen:{},tr:{},tn:0,tcur:null};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=(()=>{try{const s=localStorage.getItem(KEY);if(s)return Object.assign(clone(DEF),JSON.parse(s))}catch(e){}return clone(DEF)})();
 let saveT;
@@ -369,12 +393,14 @@ function home(){
    <div class="grow"><div class="nm">${dx>=GOAL?'Мету дня виконано':'Мета дня: '+GOAL+' ✦'}</div>
    <div class="sm mu">Звання: <b style="color:var(--lt)">${RANKS[ri][1]}</b>${nx?` · до наступного ще ${nx[0]-S.xp} ✦`:''}</div></div></div>
   <button class="big" id="daily"><div><b>П’ятихвилинка</b><div class="sm">${due?`${due} ${plural(due,'задача чекає','задачі чекають','задач чекають')} на повторення`:'5 задач — коротко й по суті'}</div></div><span>→</span></button>
+  <button class="big calm" id="trn"><div><b>Тренування</b><div class="sm">${S.tcur&&TYPE[S.tcur.id]?'На тебе чекає незакінчена задача':'Будь-яка тема, від простих до складних, із планом розв’язання'}</div></div><span>→</span></button>
   <div class="sect">Ще</div>
   <button class="row" id="kmap"><div><div class="nm">Карта знань</div><div class="sm mu">Усі ідеї, які ти вже знаєш, — і швидке повторення</div></div><span style="font-size:22px">🧭</span></button>
   <button class="row" id="lab"><div><div class="nm">Майстерня Бонсая</div><div class="sm mu">Покрути параболу, кола й тіла руками</div></div><span style="font-size:22px">🔭</span></button>
   <button class="row" id="spr"><div><div class="nm">Спринт · 90 секунд</div><div class="sm mu">Твій рекорд: ${S.sprint}</div></div><span style="font-size:22px">⚡</span></button>
   <button class="link" id="set">Налаштування</button>`);
  document.getElementById('daily').onclick=startDaily;
+ document.getElementById('trn').onclick=trainHome;
  document.getElementById('spr').onclick=sprintIntro;
  document.getElementById('lab').onclick=workshop;
  document.getElementById('kmap').onclick=knowledge;
@@ -430,8 +456,10 @@ function levelView(id){const l=LV[id],w=W[l.w],cs=l.concepts,done=cs.filter(kDon
    return `<button class="step ${d?'done':''} ${o?'':'lock'} ${c===cur?'cur':''}" data-c="${c.id}" ${o?'':'disabled'}>
     <span class="sn">${d?'✓':o?c.i+1:'🔒'}</span><span class="grow"><span class="nm">${c.name}</span><span class="sm mu fml">${c.short}</span></span>
     <span class="kdot k${kLevel(c)}" title="${K_TXT[kLevel(c)]}"></span></button>`}).join('')}</div>
-  <button class="ghost" id="all" style="width:100%;margin-top:6px">📖 Уся шпаргалка рівня</button>`,()=>openWorld(l.w));
+  <button class="ghost" id="tt" style="width:100%;margin-top:6px">🎯 Більше задач: тренування теми</button>
+  <button class="ghost" id="all" style="width:100%;margin-top:8px">📖 Уся шпаргалка рівня</button>`,()=>openWorld(l.w));
  document.getElementById('bk').onclick=()=>openWorld(l.w);
+ document.getElementById('tt').onclick=()=>trainTopic(id);
  document.getElementById('all').onclick=()=>sheet(l.name,`<div class="card">${l.theory}</div>`);
  $app.querySelectorAll('.step:not(.lock)').forEach(b=>b.onclick=()=>conceptView(b.dataset.c));
 }
@@ -751,6 +779,7 @@ function kSheet(c){const lv=kLevel(c),open=kOpen(c),solved=c.ids.filter(id=>S.so
    ${open||S.seen[c.id]?`<button class="ghost" id="ks1">🎞 Комікс: звідки це береться</button>`:''}
    ${c.lab?`<button class="ghost" id="ks2">🔭 Покрутити: ${LABS[c.lab].name}</button>`:''}
    ${solved?`<button class="main" id="ks3">🔁 Повторити ${c.ids.length} ${plural(c.ids.length,'задачу','задачі','задач')}</button>`:open?`<button class="main" id="ks4">Відкрити крок</button>`:'<div class="sm mu center">Цей крок відкриється, коли дійдеш до нього на острові.</div>'}
+   ${TKC[c.id]?'<button class="ghost" id="ks5">👀 Приклади, розібрані кроками</button>':''}
    ${kLinks(c).length?`<div class="kind" style="margin:6px 0 2px">Пов’язано з</div>${kLinks(c).map(x=>`<button class="trow" data-rel="${x.c.id}"><span class="grow"><span class="nm">${x.c.name}</span><span class="sm mu">${x.why}</span></span><span class="tgo">→</span></button>`).join('')}`:''}
   </div>`);
  const on=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn};
@@ -758,6 +787,7 @@ function kSheet(c){const lv=kLevel(c),open=kOpen(c),solved=c.ids.filter(id=>S.so
  on('ks2',()=>sheet(LABS[c.lab].name,labCard(c.lab),mountLabs));
  on('ks3',()=>{close();begin('review',shuffle(c.ids.slice()),{cid:c.id})});
  on('ks4',()=>{close();conceptView(c.id)});
+ on('ks5',()=>{close();exampleSheet(TKC[c.id],{go:1})});
  document.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{close();setTimeout(()=>kSheet(KC[b.dataset.rel]),120)});
 }
 
@@ -799,9 +829,9 @@ function labView(k){
 }
 
 /* нагороди в кінці сесії */
-function rewards(){let h='';
- if(ss&&rankIdx()>ss.r0)h+=`<div class="card reward">🎖️ Нове звання: <b>${RANKS[rankIdx()][1]}</b></div>`;
- if(ss&&!ss.g0&&dayXp()>=GOAL)h+=`<div class="card reward">✦ Мету дня виконано — ${dayXp()} досвіду сьогодні</div>`;
+function rewards(o=ss){let h='';
+ if(o&&rankIdx()>o.r0)h+=`<div class="card reward">🎖️ Нове звання: <b>${RANKS[rankIdx()][1]}</b></div>`;
+ if(o&&!o.g0&&dayXp()>=GOAL)h+=`<div class="card reward">✦ Мету дня виконано — ${dayXp()} досвіду сьогодні</div>`;
  return h}
 
 /* ---------- сесія задач ---------- */
@@ -811,13 +841,14 @@ function quit(){ss=null;guard(false);home()}
 
 /* options are shown in random order; data-i keeps the index from islands.js, so answers and traps still match */
 const optBtns=t=>shuffle(t.o.map((_,i)=>i)).map((i,p)=>`<button class="opt" data-i="${i}"><span class="let">${L[p]}</span><span>${t.o[i]}</span></button>`).join('');
+const PAD=`<div class="inp" id="inp"><span class="ph">Твоя відповідь</span></div>
+  <div class="pad">${['1','2','3','4','5','6','7','8','9','0','−',',','/','⌫'].map(k=>`<button data-k="${k}" class="${k==='⌫'?'w2':''}" aria-label="${k==='⌫'?'Стерти':k}">${k}</button>`).join('')}</div>`;
 function showTask(){
  const it=ss.q[ss.i],t=T[it.id],l=LV[t.lv],w=W[l.w];
  ss.cur={sel:null,m:[null,null,null],inp:'',hint:false,done:false};
  let ui='';
  if(t.t==='c')ui=`<div class="opts">${optBtns(t)}</div>`;
- else if(t.t==='o')ui=`<div class="inp" id="inp"><span class="ph">Твоя відповідь</span></div>
-  <div class="pad">${['1','2','3','4','5','6','7','8','9','0','−',',','/','⌫'].map(k=>`<button data-k="${k}" class="${k==='⌫'?'w2':''}" aria-label="${k==='⌫'?'Стерти':k}">${k}</button>`).join('')}</div>`;
+ else if(t.t==='o')ui=PAD;
  else ui=`<div class="rlist">${t.r.map((r,j)=>`<div><b>${L[j]}</b>${r}</div>`).join('')}</div>
   ${t.l.map((x,n)=>`<div class="mrow"><div class="ml"><b>${n+1}</b>${x}</div><div class="mbtns">${L.split('').map((c,j)=>`<button class="mb" data-n="${n}" data-j="${j}">${c}</button>`).join('')}</div></div>`).join('')}`;
  view(`<div class="tbar"><button class="x" id="qx" aria-label="Вийти">✕</button><div class="bar"><i style="width:${ss.i/ss.q.length*100}%;background:${w.color}"></i></div><span class="combo">${ss.combo>=2?'×'+ss.combo:''}</span></div>
@@ -832,16 +863,17 @@ function showTask(){
  $app.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.k));
  $app.querySelectorAll('.mb').forEach(b=>b.onclick=()=>{if(ss.cur.done)return;const n=+b.dataset.n,j=+b.dataset.j;ss.cur.m[n]=j;$app.querySelectorAll(`.mb[data-n="${n}"]`).forEach(x=>x.classList.toggle('sel',+x.dataset.j===j));document.getElementById('cb').disabled=ss.cur.m.slice(0,t.l.length).some(v=>v===null);tick()});
 }
-function key(k){const c=ss.cur;if(c.done)return;
+function key(k,c=ss.cur){if(c.done)return;
  if(k==='⌫')c.inp=c.inp.slice(0,-1);else if(c.inp.length<12)c.inp+=k;
  const el=document.getElementById('inp');el.innerHTML=c.inp?esc(c.inp):'<span class="ph">Твоя відповідь</span>';
  document.getElementById('cb').disabled=!c.inp;tick()}
 /* драбина допомоги: підказка → шпаргалка / живе пояснення → «не знаю» */
 function showHint(){const t=T[ss.q[ss.i].id],l=LV[t.lv],kc=TK[t.id];ss.cur.hint=true;
  const labs=kc?(kc.lab?[kc.lab]:[]):(l.labs||[]);
- document.getElementById('hint').innerHTML=`<div class="hintc pop">💡 ${t.h}<div class="hbtns"><button id="hcs">📖 ${kc?'Головне':'Шпаргалка'}</button>${kc?'<button id="hcm">🎞 Комікс</button>':''}${labs.map(k=>`<button data-lab-open="${k}">🔭 ${LABS[k].name}</button>`).join('')}</div></div>`;
+ document.getElementById('hint').innerHTML=`<div class="hintc pop">💡 ${t.h}<div class="hbtns"><button id="hcs">📖 ${kc?'Головне':'Шпаргалка'}</button>${kc?'<button id="hcm">🎞 Комікс</button>':''}${kc&&TKC[kc.id]?'<button id="hex">👀 На схожій задачі</button>':''}${labs.map(k=>`<button data-lab-open="${k}">🔭 ${LABS[k].name}</button>`).join('')}</div></div>`;
  document.getElementById('hcs').onclick=()=>kc?sheet(kc.name,formulaCard(kc)):sheet(l.name,`<div class="card">${l.theory}</div>`);
  if(kc)document.getElementById('hcm').onclick=()=>openComic(kc);
+ const hx=document.getElementById('hex');if(hx)hx.onclick=()=>exampleSheet(TKC[kc.id]);
  $app.querySelectorAll('[data-lab-open]').forEach(b=>b.onclick=()=>sheet(LABS[b.dataset.labOpen].name,labCard(b.dataset.labOpen),mountLabs));
  const hb=document.getElementById('hb');hb.textContent='Не знаю';hb.onclick=giveUp}
 function giveUp(){if(ss.cur.done)return;ss.cur.gaveUp=true;check()}
@@ -870,7 +902,9 @@ function check(){
   ${c.gaveUp?'<div class="sm mu" style="margin-top:2px">Чесне «не знаю» — теж крок. Прочитай розв’язання, а потім спробуєш сама.</div>':''}
   ${ok?'':ans}${trap?`<div class="trap"><span>Пастка</span>${trap}</div>`:''}
   ${ok?`<details><summary>Як розв’язати</summary>${sol}</details>`:sol}
-  ${!ok?`<div class="sm mu" style="margin-top:8px">${(ss.mode==='level'||ss.mode==='concept')&&!it.retry?'Ця задача повернеться наприкінці й завтра в повторенні.':'Повернемо її завтра в п’ятихвилинці.'}</div>`:''}</div>`;
+  ${!ok?`<div class="sm mu" style="margin-top:8px">${(ss.mode==='level'||ss.mode==='concept')&&!it.retry?'Ця задача повернеться наприкінці й завтра в повторенні.':'Повернемо її завтра в п’ятихвилинці.'}</div>`:''}
+  ${!ok&&TK[t.id]&&TKC[TK[t.id].id]?'<div class="hbtns"><button id="fex">👀 Розібрати схожу покроково</button></div>':''}</div>`;
+ const fx=document.getElementById('fex');if(fx)fx.onclick=()=>exampleSheet(TKC[TK[t.id].id]);
  document.getElementById('foot').innerHTML=`<button class="main" id="nx">${ss.i+1<ss.q.length?'Далі':'Завершити'}</button>`;
  document.getElementById('nx').onclick=next;
  const sc=document.querySelector('.combo');if(sc)sc.textContent=ss.combo>=2?'×'+ss.combo:'';
@@ -901,9 +935,10 @@ function finish(){markDay();guard(false);let body='';
    <div class="stat"><div><b>${good}/${n}</b><span class="sm mu">з першої спроби</span></div><div><b>+${ss.xp}</b><span class="sm mu">досвіду</span></div><div><b>×${ss.maxC}</b><span class="sm mu">найкраща серія</span></div></div>
    ${rewards()}
    ${ada(lit?w.done:good===n?rand(['Чисто! Цю ідею ти тримаєш міцно.','Бездоганно. Бачиш — коли розумієш, звідки формула, задачі стають простими.']):'Ідея вже твоя. Задачі з помилками я поверну завтра — тоді й закріпимо.')}
-   <div class="stack">${nc?`<button class="main" id="nl">Далі: ${nc.name}</button>`:nl&&lvNow?`<button class="main" id="nl">Наступний рівень: ${nl.name}</button>`:''}<button class="ghost" id="isl">До рівня</button><button class="ghost" id="hm">Додому</button></div>`,home);
+   <div class="stack">${nc?`<button class="main" id="nl">Далі: ${nc.name}</button>`:nl&&lvNow?`<button class="main" id="nl">Наступний рівень: ${nl.name}</button>`:''}<button class="ghost" id="tt">🎯 Ще задачі на цю тему</button><button class="ghost" id="isl">До рівня</button><button class="ghost" id="hm">Додому</button></div>`,home);
   if(nc)document.getElementById('nl').onclick=()=>conceptView(nc.id);else if(nl&&lvNow)document.getElementById('nl').onclick=()=>openLevel(nl.id);
   document.getElementById('isl').onclick=()=>levelView(l.id);
+  document.getElementById('tt').onclick=()=>trainTopic(l.id);
  }else{
   const n=ss.q.length;
   view(`<div class="center" style="padding-top:6vh"><div class="big-n">🔥 ${S.streak}</div><div class="sm mu" style="margin-top:6px">${plural(S.streak,'день','дні','днів')} поспіль</div>
@@ -927,6 +962,159 @@ function startDaily(){
  const old=shuffle(Object.keys(S.solved).filter(id=>T[id]&&!ids.includes(id)));while(ids.length<5&&old.length)ids.push(old.shift());
  begin('daily',shuffle(ids));
 }
+
+/* ---------- тренування: будь-яка тема й складність, щоразу нові числа (content/train) ----------
+   S.tr[type] — how many times solved on her own (0 = met, but needed help); S.tn — total solved; S.tcur — unfinished task. */
+const D_NM=['','Прості','Середні','Складні'],D_XP=[0,10,15,20],TLV={},TKC={};
+TYPES.forEach(t=>{(TLV[t.lv]=TLV[t.lv]||[]).push(t);(TKC[t.kc]=TKC[t.kc]||[]).push(t)});
+const tSt=id=>{const n=S.tr[id];return n===undefined?0:n===0?1:n<3?2:3};
+const T_TXT=['ще не траплялась','була з допомогою','виходить самій','знаю міцно'];
+const newSeed=()=>1+Math.floor(Math.random()*1e6);
+/* one dot for a group of types: all solid → 3, some solved → 2, some met → 1 */
+const tDot=a=>{const s=a.map(t=>tSt(t.id));return s.every(x=>x===3)?3:s.some(x=>x>1)?2:s.some(x=>x)?1:0};
+const mixLv=()=>Object.keys(TLV).filter(id=>lvStars(id)||TLV[id].some(t=>S.tr[t.id]!==undefined));
+const stepBody=(s,used,anim)=>`<div class="ts-b${anim?' in':''}"><div class="ts-w">${s[1]}</div>${s[3]||''}${s[2]?`<div class="ts-y">${gloss(s[2],used)}</div>`:''}</div>`;
+const stepsOpen=t=>{const used=new Set();return `<div class="ts">${t.st.map((s,i)=>`<div class="ts-i"><div class="ts-h"><span class="ts-n">${i+1}</span><b>${s[0]}</b></div>${stepBody(s,used)}</div>`).join('')}<div class="ts-ans">Відповідь: <b>${t.at}</b></div></div>`};
+
+/* розібраний приклад: той самий тип, інші числа, усі кроки відкриті */
+function exampleSheet(list,o={}){let k=0,close;
+ const draw=()=>{const ty=list[k],t=trainTask(ty.id,newSeed()),el=document.getElementById('exb');
+  el.innerHTML=`${list.length>1?`<div class="seg">${list.map((x,i)=>`<button data-x="${i}" class="${i===k?'on':''}">${x.name}</button>`).join('')}</div>`:''}
+   <div class="q" style="margin-top:0">${t.q}</div>${stepsOpen(t)}
+   <div class="stack" style="margin-top:12px"><button class="ghost" id="exn">Інший приклад</button>${o.go?'<button class="main" id="exg">Розв’язати таку саму</button>':''}</div>`;
+  el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{k=+b.dataset.x;draw()});
+  document.getElementById('exn').onclick=()=>{draw();el.closest('.sh').scrollTop=0};
+  if(o.go)document.getElementById('exg').onclick=()=>{close();beginTrain({lv:ty.lv,ty:ty.id})}};
+ close=sheet(list.length>1?(o.go?'Приклади кроками':'Розберімо схожу'):list[0].name,'<div id="exb"></div>',draw)}
+
+let tQ='';
+function trainHome(){const cur=S.tcur&&TYPE[S.tcur.id]?S.tcur:null,weak=TYPES.filter(t=>S.tr[t.id]===0),mix=mixLv().length>2;
+ view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="grow"></div></div>
+  <div class="h1">Тренування</div>
+  ${ada('Обери тему й розв’язуй, скільки хочеш: числа щоразу нові. Застрягла — відкрий план. Він підкаже, з чого почати, а кожен крок можна розгорнути. Поспішати нікуди, помилки тут нічого не псують.')}
+  ${cur?`<button class="trow tcont" id="tc"><span class="grow"><span class="sm mu">Продовжити задачу</span><span class="nm">${LV[TYPE[cur.id].lv].name} · ${D_NM[TYPE[cur.id].d].toLowerCase()}</span></span><span class="tgo">▶</span></button>`:''}
+  ${mix?`<button class="trow" id="tm"><span class="grow"><span class="nm">🎲 Усе впереміш</span><span class="sm mu">Задачі з тем, які ти вже бачила. Яка це тема — здогадайся сама</span></span><span class="tgo">▶</span></button>`:''}
+  ${weak.length?`<div class="sect" style="margin-top:16px">Варто спробувати ще раз</div>${weak.slice(0,3).map(t=>`<button class="trow" data-ty="${t.id}"><span class="kdot k1"></span><span class="grow"><span class="nm">${t.name}</span><span class="sm mu">${LV[t.lv].name}</span></span><span class="mu">›</span></button>`).join('')}`:''}
+  <div class="ksearch" style="margin-top:16px"><input id="tq" type="search" placeholder="Знайти: нерівності, піраміда, відсотки…" value="${tQ.replace(/"/g,'&quot;')}" autocomplete="off"></div>
+  <div id="tl"></div>`,home);
+ const on=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn};
+ on('bk',home);on('tc',()=>beginTrain(cur.sc,cur));on('tm',()=>beginTrain({mix:1}));
+ const q=document.getElementById('tq'),el=document.getElementById('tl');
+ const draw=()=>{const s=q.value.trim().toLowerCase();tQ=q.value;
+  const inT=t=>(t.name+' '+(KC[t.kc]?KC[t.kc].name:'')).toLowerCase().includes(s);
+  const h=W.map(w=>{const ls=w.levels.filter(l=>!s||(l.name+' '+w.topic).toLowerCase().includes(s)||TLV[l.id].some(inT));if(!ls.length)return'';
+   return `<div class="km" style="--c:${w.color}"><div class="km-h">${w.name} <span class="sm mu">· ${w.topic}</span></div>${ls.map(l=>{const hit=s?TLV[l.id].filter(inT):[];
+    return `<button class="trow" data-lv="${l.id}"><span class="grow"><span class="nm">${l.name}</span></span><span class="tdots" aria-label="прості, середні, складні">${[1,2,3].map(d=>`<i class="kdot k${tDot(TLV[l.id].filter(t=>t.d===d))}"></i>`).join('')}</span><span class="mu">›</span></button>${hit.map(t=>`<button class="trow sub" data-ty="${t.id}"><span class="kdot k${tSt(t.id)}"></span><span class="grow">${t.name}</span></button>`).join('')}`}).join('')}</div>`}).join('');
+  el.innerHTML=h||'<div class="sm mu center">Нічого не знайшлося. Спробуй коротше слово: «корін», «площ», «лог»…</div>';
+  $app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>trainTopic(b.dataset.lv));
+  $app.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>exampleSheet([TYPE[b.dataset.ty]],{go:1}))};
+ q.oninput=draw;draw();
+}
+function trainTopic(id){const l=LV[id],w=W[l.w],P=TLV[id];
+ view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="sm mu grow">Тренування · ${w.name}</div></div>
+  <div class="h1" style="margin:4px 0 12px">${l.name}</div>
+  <button class="big" id="go" style="margin-bottom:14px"><div><b>Драбинкою</b><div class="sm">Від простих до складних. Двічі вийшло самій — стане складніше</div></div><span>→</span></button>
+  ${[1,2,3].map(d=>`<div class="km" style="--c:${w.color}"><div class="tgh"><span class="km-h" style="margin:0">${D_NM[d]}</span><button class="linkbtn" data-d="${d}">Лише ${D_NM[d].toLowerCase()} ▶</button></div>
+   ${P.filter(t=>t.d===d).map(t=>`<button class="trow" data-ty="${t.id}"><span class="kdot k${tSt(t.id)}"></span><span class="grow">${t.name}</span><span class="mu">›</span></button>`).join('')}</div>`).join('')}
+  <div class="sm mu" style="margin:0 2px 8px">Торкнись задачі — побачиш приклад, розібраний кроками.</div>
+  <div class="klegend">${T_TXT.map((x,k)=>`<span><i class="kdot k${k}"></i>${x}</span>`).join('')}</div>
+  <button class="ghost" id="ls" style="width:100%">📖 Урок цієї теми</button>`,trainHome);
+ document.getElementById('bk').onclick=trainHome;
+ document.getElementById('go').onclick=()=>beginTrain({lv:id});
+ document.getElementById('ls').onclick=()=>{if(unlocked(l))openLevel(id);else sheet(l.name,`<div class="card">${l.theory}</div>`)};
+ $app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>beginTrain({lv:id,d:+b.dataset.d}));
+ $app.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>exampleSheet([TYPE[b.dataset.ty]],{go:1}));
+}
+
+let tr=null;
+function beginTrain(sc,cur){
+ /* the ladder starts from the first difficulty that is not yet solid */
+ let d=sc.d||(sc.ty?TYPE[sc.ty].d:1);if(sc.lv&&!sc.d&&!sc.ty)while(d<3&&TLV[sc.lv].filter(t=>t.d===d).every(t=>tSt(t.id)>1))d++;
+ tr={sc,d:cur?cur.d:d,up:0,dn:0,n:0,right:0,solo:0,xp:0,last:[],weak:[],r0:rankIdx(),g0:dayXp()>=GOAL};guard(true);
+ if(cur)showTrain(cur.id,cur.seed,cur.h);else nextTrain()}
+function pickType(){const sc=tr.sc;if(sc.ty)return sc.ty;
+ const w=tr.weak.findIndex(x=>x.at<=tr.n);if(w>=0)return tr.weak.splice(w,1)[0].id;
+ const ok=sc.mix?mixLv():[sc.lv];let P=TYPES.filter(t=>ok.includes(t.lv)&&t.d===tr.d);
+ if(P.length>1)P=P.filter(t=>t.id!==tr.last[0]);
+ const wt=t=>[3,4,2,1][tSt(t.id)]*(tr.last.includes(t.id)?.3:1);let x=Math.random()*P.reduce((s,t)=>s+wt(t),0);
+ return (P.find(t=>(x-=wt(t))<=0)||P[0]).id}
+const nextTrain=id=>showTrain(id||pickType(),newSeed());
+function showTrain(id,seed,helped){const t=trainTask(id,seed),ty=TYPE[id],l=LV[ty.lv],w=W[l.w],sc=tr.sc;
+ tr.t=t;tr.c={inp:'',sel:null,open:new Set(),plan:false,help:!!helped,tries:0,done:false};
+ S.tcur={id,seed,d:tr.d,sc};if(helped)S.tcur.h=1;save();
+ view(`<div class="tbar"><button class="x" id="qx" aria-label="Завершити">✕</button><div class="lad" aria-label="${D_NM[ty.d]}">${[1,2,3].map(d=>`<span class="${d===ty.d?'on':''}">${D_NM[d]}</span>`).join('')}</div><span class="combo">${tr.right?'✓ '+tr.right:''}</span></div>
+  <div class="sm mu">${sc.mix?'Усе впереміш':l.name}${sc.ty?' · '+ty.name:''}</div>
+  <div class="kind">${KIND[t.t]}</div>
+  <div class="q pop">${t.q}</div><div id="hint"></div>
+  ${t.t==='c'?`<div class="opts">${optBtns(t)}</div>`:PAD}<div id="fb"></div>
+  <div class="foot"><div id="foot"><button class="ghost" id="hb">Допомога</button><button class="main" id="cb" disabled>Перевірити</button></div></div>`,quitTrain);
+ document.getElementById('qx').onclick=quitTrain;
+ document.getElementById('hb').onclick=()=>tr.c.plan?endTrain('shown'):trainHelp(true);
+ document.getElementById('cb').onclick=checkTrain;
+ const c=tr.c,calm=()=>{document.getElementById('fb').innerHTML=''};
+ $app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(c.done||b.classList.contains('bad'))return;c.sel=+b.dataset.i;$app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('cb').disabled=false;calm();tick()});
+ $app.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{if(c.done)return;const inp=document.getElementById('inp');
+  /* after a wrong answer the next digit starts a new number, ⌫ edits the old one */
+  if(inp.classList.contains('bad')){inp.classList.remove('bad');if(b.dataset.k!=='⌫')c.inp='';calm()}key(b.dataset.k,c)});
+}
+const helped=()=>{tr.c.help=true;S.tcur.h=1;save()};
+/* план: назви всіх кроків видно одразу, кожен крок розгортається окремо */
+function trainHelp(jump,just=-1){const{t,c}=tr,ty=TYPE[t.ty],kc=KC[ty.kc],el=document.getElementById('hint'),used=new Set();c.plan=true;
+ el.innerHTML=`<div class="plan${jump?' in':''}"><div class="nm">План розв’язання</div><div class="sm mu">${c.open.size?'Розгортай лише те, що потрібно.':'Спробуй за планом сама. Застрягла на кроці — торкнись його.'}</div>
+  <div class="ts">${t.st.map((s,i)=>{const o=c.open.has(i);return `<div class="ts-i"><button class="ts-h" data-s="${i}" aria-expanded="${o}"><span class="ts-n">${i+1}</span><b class="grow">${s[0]}</b><span class="mu">${o?'▴':'▾'}</span></button>${o?stepBody(s,used,i===just):''}</div>`}).join('')}</div>
+  <div class="hbtns"><button id="hex">👀 На схожій задачі</button>${kc?`<button id="hcs">📖 Головне</button><button id="hcm">🎞 Комікс</button>${kc.lab?`<button id="hlb">🔭 ${LABS[kc.lab].name}</button>`:''}`:''}</div></div>`;
+ el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const i=+b.dataset.s;if(c.open.has(i))c.open.delete(i);else{c.open.add(i);helped()}tick();trainHelp(false,i)});
+ document.getElementById('hex').onclick=()=>{helped();exampleSheet([ty])};
+ if(kc){document.getElementById('hcs').onclick=()=>sheet(kc.name,formulaCard(kc));document.getElementById('hcm').onclick=()=>openComic(kc);
+  if(kc.lab)document.getElementById('hlb').onclick=()=>sheet(LABS[kc.lab].name,labCard(kc.lab),mountLabs)}
+ document.getElementById('hb').textContent='Розв’язання';
+ if(jump)el.scrollIntoView({behavior:'smooth',block:'center'})}
+/* 5/36 may be typed as 0,139: a rounded value counts when the answer has no finite decimal form */
+function near(s,a){const v=num(s);if(v===null)return false;if(Math.abs(v-a)<1e-6)return true;
+ const k=(s.split(/[.,]/)[1]||'').length;return k>1&&!s.includes('/')&&Math.abs(a*1e4-Math.round(a*1e4))>1e-6&&Math.abs(v-a)<=.5*10**-k+1e-9}
+function checkTrain(){const{t,c}=tr;if(c.done)return;let ok,why='';
+ if(t.t==='c'){ok=c.sel===t.a;const b=$app.querySelector(`.opt[data-i="${c.sel}"]`);b.classList.remove('sel');b.classList.add(ok?'good':'bad');if(!ok)why=t.tr[c.sel]||''}
+ else{ok=near(c.inp,t.a[0]);const v=num(c.inp);document.getElementById('inp').classList.add(ok?'good':'bad');if(!ok&&v!==null)for(const k in t.wr)if(Math.abs(+k-v)<.006)why=t.wr[k]}
+ if(ok)return endTrain('ok');
+ c.tries++;c.sel=null;hap('warning');document.getElementById('cb').disabled=true;
+ document.getElementById('fb').innerHTML=`<div class="fb wait"><b>${c.tries>1?'Ще не те.':'Поки не сходиться.'}</b>
+  ${why?`<div class="trap"><span>Схоже на пастку</span>${why}</div>`:`<div class="sm" style="margin-top:4px">${c.plan?'Звір свій запис із планом: на якому кроці вийшло інакше?':'Глянь у план: часто помилка лише в одному кроці.'}</div>`}
+  <div class="hbtns">${c.plan?'<button id="fx">👀 На схожій задачі</button>':'<button id="fp">Відкрити план</button>'}</div></div>`;
+ const p=document.getElementById('fp'),x=document.getElementById('fx');if(p)p.onclick=()=>{document.getElementById('fb').innerHTML='';trainHelp(true)};if(x)x.onclick=()=>{helped();exampleSheet([TYPE[t.ty]])};
+ setTimeout(()=>{const f=document.getElementById('fb');if(f)f.scrollIntoView({behavior:'smooth',block:'nearest'})},60)}
+function endTrain(kind){const{t,c,sc}=tr,ty=TYPE[t.ty],was=S.tr[t.ty]||0,ok=kind==='ok',solo=ok&&!c.help&&(t.t==='o'||!c.tries),g=ok?solo?D_XP[ty.d]:Math.ceil(D_XP[ty.d]/2):0;
+ c.done=true;tr.n++;tr.last=[t.ty,...tr.last].slice(0,3);S.tr[t.ty]=solo?Math.min(9,was+1):ok?was:Math.max(0,was-1);S.tcur=null;
+ if(ok){tr.right++;S.tn++;tr.xp+=g;addXp(g);markDay();if(solo)tr.solo++}
+ let msg='';if(!solo&&!sc.ty)tr.weak.push({id:t.ty,at:tr.n+2});
+ if(!sc.ty&&!sc.d){if(solo){tr.dn=0;if(++tr.up>1&&tr.d<3){tr.d++;tr.up=0;msg=tr.d===3?'Далі складні. Вони довші, але складаються з тих самих кроків.':'Далі середні: ти готова.'}}
+  else{tr.up=0;if(++tr.dn>1&&tr.d>1){tr.d--;tr.dn=0;msg='Візьмемо трохи простіші, а до цих повернемося.'}}}
+ save();hap(ok?'success':'warning');document.getElementById('hint').innerHTML='';
+ if(t.t==='c')$app.querySelector(`.opt[data-i="${t.a}"]`).classList.add('good');else $app.querySelector('.pad').remove();
+ const kc=KC[ty.kc];
+ document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'wait'}"><b>${ok?solo?rand(['Так! Сама.','Саме так.','Чисто.','Є!','Красиво.']):rand(['Так, виходить!','Правильно. Наступну спробуй без підказок.']):'Розберімо разом.'}</b>${g?` <span class="st" style="letter-spacing:0">+${g} ✦</span>`:''}
+  ${ok?'':'<div class="sm mu" style="margin-top:2px">Прочитай кроки, а тоді спробуй схожу: метод той самий, числа інші.</div>'}
+  ${sc.mix?`<div class="sm mu" style="margin-top:2px">Це була тема «${LV[ty.lv].name}» · ${ty.name}</div>`:''}
+  ${msg?`<div class="sm" style="margin-top:4px">${msg}</div>`:''}
+  ${ok?`<details><summary>Звірити розв’язання</summary>${stepsOpen(t)}</details>`:stepsOpen(t)}
+  ${ok||!kc?'':'<div class="hbtns"><button id="fcm">🎞 Комікс: звідки це береться</button></div>'}</div>`;
+ const cm=document.getElementById('fcm');if(cm)cm.onclick=()=>openComic(kc);
+ document.getElementById('foot').innerHTML=sc.ty?'<button class="main" id="nx">Наступна</button>':ok?'<button class="ghost" id="sm">Схожа</button><button class="main" id="nx">Далі</button>':'<button class="ghost" id="nx">Далі</button><button class="main" id="sm">Спробувати схожу</button>';
+ document.getElementById('nx').onclick=()=>nextTrain();const s=document.getElementById('sm');if(s)s.onclick=()=>nextTrain(t.ty);
+ document.querySelector('.combo').textContent=tr.right?'✓ '+tr.right:'';
+ setTimeout(()=>{const f=document.getElementById('fb');if(f)f.scrollIntoView({behavior:'smooth',block:ok?'nearest':'start'})},60)}
+function quitTrain(){const o=tr,c=o.c,back=()=>o.sc.mix?trainHome():trainTopic(o.sc.lv);guard(false);
+ /* an untouched task is not «unfinished»: nothing should wait for her as a debt */
+ if(!c.done&&!c.plan&&!c.tries&&!c.inp&&c.sel===null){S.tcur=null;save()}
+ if(!o.n){tr=null;return back()}
+ const hard=[...new Set(o.weak.map(x=>x.id))].filter(id=>S.tr[id]===0).slice(0,3);
+ view(`<div class="center" style="padding-top:5vh"><div class="h1">Гарно попрацювала</div><div class="mu" style="margin-top:4px">${o.sc.mix?'Усе впереміш':LV[o.sc.lv].name}</div></div>
+  <div class="stat"><div><b>${o.right}</b><span class="sm mu">розв’язано</span></div><div><b>${o.solo}</b><span class="sm mu">без підказок</span></div><div><b>+${o.xp}</b><span class="sm mu">досвіду</span></div></div>
+  ${rewards(o)}
+  ${ada(hard.length?'Кілька задач сьогодні були з допомогою. Це нормальний шлях: спершу дивишся, потім повторюєш, потім виходить самій.':S.tcur?'Незакінчену задачу я зберіг. Повернешся — вона чекатиме на тому самому місці.':'Кожна розв’язана задача робить наступну трохи простішою.')}
+  ${hard.length?`<div class="sect">Варто спробувати ще раз</div>${hard.map(id=>`<button class="trow" data-ty="${id}"><span class="kdot k1"></span><span class="grow">${TYPE[id].name}</span><span class="mu">›</span></button>`).join('')}`:''}
+  <div class="stack"><button class="main" id="ag">Ще трохи</button><button class="ghost" id="tp">${o.sc.mix?'До тренування':'До теми'}</button><button class="ghost" id="hm">Додому</button></div>`,back);
+ tr=null;$app.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>exampleSheet([TYPE[b.dataset.ty]],{go:1}));
+ document.getElementById('ag').onclick=()=>beginTrain(o.sc,S.tcur);document.getElementById('tp').onclick=back;document.getElementById('hm').onclick=home}
 
 /* ---------- спринт ---------- */
 let sp=null;
@@ -968,7 +1156,7 @@ function endSprint(){if(!sp)return;clearInterval(sp.iv);const sc=sp.score,rec=sc
 /* ---------- налаштування ---------- */
 function settings(){let arm=false;const homeOK=(()=>{try{return !!(tg&&tg.isVersionAtLeast('8.0')&&tg.addToHomeScreen)}catch(e){return false}})();
  view(`<div class="tbar"><button class="x" id="bk" aria-label="Назад">‹</button><div class="h1">Налаштування</div></div>
-  <div class="card" style="margin-top:18px"><div class="nm">Статистика</div><div class="sm mu" style="margin-top:4px">Звання: ${RANKS[rankIdx()][1]} · досвід: ${S.xp} · найдовша серія днів: ${S.bestStreak} · рекорд спринту: ${S.sprint} · у повторенні: ${Object.keys(S.srs).length}</div></div>
+  <div class="card" style="margin-top:18px"><div class="nm">Статистика</div><div class="sm mu" style="margin-top:4px">Звання: ${RANKS[rankIdx()][1]} · досвід: ${S.xp} · найдовша серія днів: ${S.bestStreak} · рекорд спринту: ${S.sprint} · розв’язано в тренуванні: ${S.tn} · у повторенні: ${Object.keys(S.srs).length}</div></div>
   <div class="card"><div class="nm">Як це працює</div><div class="sm mu" style="margin-top:4px">Помилки потрапляють у повторення і повертаються через 1, 3, 7, 14 і 30 днів — саме тоді, коли починаєш забувати. Так знання переходять у довгу пам’ять.</div></div>
   ${homeOK?'<button class="ghost" id="hs" style="width:100%;margin-bottom:10px">📌 Додати на головний екран телефона</button>':''}
   <button class="ghost" id="rs" style="width:100%;color:var(--no)">Скинути весь прогрес</button>`,home);
