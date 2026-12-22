@@ -348,11 +348,12 @@ const KIND={c:'Обери одну відповідь',o:'Впиши відпо�
 
 /* ---------- стан і збереження ---------- */
 const KEY='mayaky_v1';
-const DEF={v:1,name:'Аня',xp:0,streak:0,bestStreak:0,last:'',lv:{},solved:{},srs:{},sprint:0,upd:0,intro:false,dx:{d:'',x:0},kc:{},seen:{},tr:{},tn:0,tcur:null,at:''};
+const DEF={v:1,name:'Аня',xp:0,streak:0,bestStreak:0,last:'',lv:{},solved:{},srs:{},sprint:0,upd:0,intro:false,dx:{d:'',x:0},kc:{},seen:{},tr:{},tn:0,tcur:null,at:'',by:{},ep:0};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=(()=>{try{const s=localStorage.getItem(KEY);if(s)return Object.assign(clone(DEF),JSON.parse(s))}catch(e){}return clone(DEF)})();
 let saveT;
-function save(){S.upd=Date.now();const str=JSON.stringify(S);try{localStorage.setItem(KEY,str)}catch(e){}clearTimeout(saveT);saveT=setTimeout(()=>cloudSave(str),700)}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},stamp=min=>{S.upd=Math.max(Date.now(),min+1)};
+function save(){settle(S,sync.me);stamp(S.upd);keep();clearTimeout(saveT);saveT=setTimeout(cloudSync,700)}
 
 /* ---------- Telegram ---------- */
 let tg=null,backFn=null;
@@ -360,15 +361,47 @@ function setBack(fn){backFn=fn||null;if(!tg)return;try{fn?tg.BackButton.show():t
 function hap(t){try{tg&&tg.HapticFeedback.notificationOccurred(t)}catch(e){}}
 function tick(){try{tg&&tg.HapticFeedback.selectionChanged()}catch(e){}}
 function cs(){try{return tg&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9')?tg.CloudStorage:null}catch(e){return null}}
-function cloudSave(str){const c=cs();if(!c)return;try{const parts=str.match(/[\s\S]{1,3800}/g)||[];parts.forEach((p,i)=>c.setItem('s'+i,p));c.setItem('sn',String(parts.length))}catch(e){}}
-function cloudLoad(cb){const c=cs();if(!c)return cb(null);try{c.getItem('sn',(e,n)=>{if(e||!n)return cb(null);const keys=Array.from({length:+n},(_,i)=>'s'+i);c.getItems(keys,(e2,v)=>{if(e2||!v)return cb(null);try{cb(JSON.parse(keys.map(k=>v[k]||'').join('')))}catch(x){cb(null)}})})}catch(e){cb(null)}}
+/* ---------- the cloud copy ----------
+   Rule: every write starts with a read. Otherwise a new phone replaces her progress with an empty start, and two open devices erase each other.
+   sync is what this device knows about the cloud: seen — copies it has read or written (their upd), base — the last copy both sides had,
+   old — for saves made before sync existed: a cloud copy not newer than this is already inside S; me — the name of this device.
+   S.by — [points, trained tasks] earned on each device, so joining the same copies twice never counts them twice; S.ep — time of the last reset. */
+const SKEY='mayaky_sync',settle=(s,key)=>{const p=[0,0];Object.values(s.by).forEach(v=>{p[0]+=v[0];p[1]+=v[1]});const x=s.xp-p[0],n=s.tn-p[1];if(x||n){const v=s.by[key]||[0,0];s.by[key]=[v[0]+x,v[1]+n]}return s},
+ full=c=>settle(Object.assign(clone(DEF),clone(c)),'');settle(S,'');
+let sync=(()=>{try{const x=JSON.parse(localStorage.getItem(SKEY));if(x&&x.seen&&x.base&&x.me&&S.upd)return x}catch(e){}return{seen:[],base:clone(S),old:S.upd,me:Math.random().toString(36).slice(2,7)}})(),busy=0,turn=0,again=false,fails=0;
+const keepSync=()=>{try{localStorage.setItem(SKEY,JSON.stringify(sync))}catch(e){}},saw=upd=>{sync.seen=[...sync.seen.filter(x=>x!==upd),upd].slice(-12);keepSync()},shared=c=>{sync.base=full(c);saw(c.upd)};keepSync();
+/* cb(error, copy): no error and no copy means the cloud is empty; a copy that stays broken after three reads counts as empty */
+function cloudRead(c,cb){try{c.getItem('sn',(e,n)=>{if(e)return cb(e);if(!n)return cb(null,null);const keys=Array.from({length:+n},(_,i)=>'s'+i);
+ c.getItems(keys,(e2,v)=>{if(e2||!v)return cb(e2||1);let o=null;try{o=JSON.parse(keys.map(k=>v[k]||'').join(''))}catch(x){if(fails<3)return cb(x)}cb(null,o)})})}catch(e){cb(e)}}
+function cloudWrite(c,cb){try{const str=JSON.stringify(S),copy=JSON.parse(str),parts=str.match(/[\s\S]{1,3800}/g);let left=parts.length+1;const done=e=>{if(e)return cb(e);if(--left===0){shared(copy);cb()}};
+ saw(copy.upd);parts.forEach((p,i)=>c.setItem('s'+i,p,done));c.setItem('sn',String(parts.length),done)}catch(e){cb(e)}}
+function cloudSync(){const c=cs();if(!c)return;if(busy){again=true;return}const id=busy=++turn;again=false;
+ const end=e=>{if(busy!==id)return;busy=0;clearTimeout(t);if(e){if(++fails<8)setTimeout(cloudSync,3000*fails)}else{fails=0;if(again)cloudSync()}},t=setTimeout(()=>end(1),9000);
+ cloudRead(c,(e,got)=>{if(busy!==id)return;if(e)return end(e);if(got)meet(got);if(S.upd&&(!got||S.upd>got.upd))cloudWrite(c,end);else end()})}
+/* a copy made elsewhere is joined with what was done here */
+function meet(c){if(sync.seen.includes(c.upd)||!(c.upd>sync.old))return;
+ settle(S,sync.me);const mine=S.upd!==sync.base.upd;S=joinSaves(sync.base,S,c);if(mine)stamp(c.upd);shared(c);keep();
+ if(!ss&&!tr&&!sp&&(shown||!NAV.length)&&!document.querySelector('.cm,.sh'))resume()}
+/* "Reset all progress" is the only write that does not ask the cloud first */
+function wipe(){const u=S.upd;S=clone(DEF);S.upd=S.ep=Math.max(Date.now(),u+1);busy=0;save();const c=cs();if(c)cloudWrite(c,()=>{})}
+/* b — the last common copy, m — this device, t — the cloud. Only what changed here since b is added to t. After a reset the older life is dropped. */
+function joinSaves(b,m,t){const o=full(t);if(o.ep!==m.ep)return o.ep>m.ep?o:m;const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+ for(const i in m.by){const x=m.by[i],y=o.by[i]||[0,0];o.by[i]=[Math.max(x[0],y[0]),Math.max(x[1],y[1])]}
+ o.xp=o.tn=0;for(const i in o.by){o.xp+=o.by[i][0];o.tn+=o.by[i][1]}
+ for(const k of ['bestStreak','sprint'])if(m[k]!==b[k])o[k]=Math.max(o[k],m[k]);
+ const each=(k,f)=>{const B=b[k]||{},M=m[k]||{};new Set([...Object.keys(B),...Object.keys(M)]).forEach(i=>{if(same(B[i],M[i]))return;const v=M[i]===undefined?undefined:f(M[i],o[k][i]);if(v===undefined)delete o[k][i];else o[k][i]=v})};
+ each('solved',x=>x);each('seen',x=>x);each('srs',x=>x);each('tr',(x,y)=>Math.max(x,y||0));
+ each('lv',(x,y)=>y&&y.stars>x.stars?y:x);each('kc',(x,y)=>y&&y.ok>x.ok?y:x);
+ if(m.last!==b.last&&m.last>=o.last){o.streak=m.last===o.last?Math.max(o.streak,m.streak):o.last===addDays(m.last,-1)?Math.max(o.streak+1,m.streak):m.streak;o.last=m.last;o.bestStreak=Math.max(o.bestStreak,o.streak)}
+ if(m.dx&&(!o.dx||m.dx.d>=o.dx.d))o.dx={d:m.dx.d,x:o.dx&&o.dx.d===m.dx.d?Math.max(m.dx.x,o.dx.x):m.dx.x};
+ o.intro=o.intro||m.intro;if(m.at!==b.at)o.at=m.at;if(tr||!same(m.tcur,b.tcur))o.tcur=m.tcur;return o}
 function initTG(){const w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.platform||w.platform==='unknown')return;tg=w;
  try{tg.ready();tg.expand()}catch(e){}
  try{tg.setHeaderColor('#0b222c');tg.setBackgroundColor('#0b222c')}catch(e){}
  try{tg.BackButton.onClick(()=>backFn&&backFn())}catch(e){}
  try{if(tg.disableVerticalSwipes)tg.disableVerticalSwipes()}catch(e){}
  try{if(tg.isVersionAtLeast('7.0')){tg.SettingsButton.onClick(()=>{if(!ss&&!sp)settings()});tg.SettingsButton.show()}}catch(e){}
- cloudLoad(c=>{if(c&&c.upd>S.upd){S=Object.assign(clone(DEF),c);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!ss&&!tr&&!sp&&!document.querySelector('.cm,.sh'))resume()}});
+ cloudSync();
  setBack(backFn);
 }
 /* під час заняття Telegram перепитує, перш ніж закрити застосунок свайпом */
@@ -1439,7 +1472,7 @@ function settings(){let arm=false;const homeOK=(()=>{try{return !!(tg&&tg.isVers
   ${homeOK?'<button class="ghost" id="hs" style="width:100%;margin-bottom:10px">📌 Додати на головний екран телефона</button>':''}
   <button class="ghost" id="rs" style="width:100%;color:var(--no)">Скинути весь прогрес</button>`,null,'set',settings);
  if(homeOK)document.getElementById('hs').onclick=()=>{try{tg.addToHomeScreen()}catch(e){}};
- document.getElementById('rs').onclick=e=>{if(!arm){arm=true;e.target.textContent='Точно? Натисни ще раз';return}S=clone(DEF);save();NAV=[];shown='';home()};
+ document.getElementById('rs').onclick=e=>{if(!arm){arm=true;e.target.textContent='Точно? Натисни ще раз';return}wipe();NAV=[];shown='';home()};
 }
 
 home();
