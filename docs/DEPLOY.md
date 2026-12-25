@@ -1,8 +1,8 @@
 # Деплой: GitHub Pages + Telegram
 
 ## 0. Що вже зроблено
-Репозиторій `alexsuperbmx/mathland` створено, Pages увімкнено (Source: GitHub Actions).
-Адреса застосунку: **https://alexsuperbmx.github.io/mathland/**
+Репозиторій `alexsuperbmx/mathland-tg` створено, Pages увімкнено (Source: GitHub Actions).
+Адреса застосунку: **https://alexsuperbmx.github.io/mathland-tg/**
 
 Якщо push відхиляється з `refusing to allow an OAuth App to create or update workflow`, потрібен
 дозвіл `workflow` для gh: `gh auth refresh -h github.com -s workflow`, потім `git push -u origin main`.
@@ -13,16 +13,16 @@ cd ~/Development/Apps/Mathland
 git init -b main
 git add .
 git commit -m "Mathland v0.1"
-gh repo create mathland --public --source . --push   # або створити репо вручну на github.com
+gh repo create mathland-tg --public --source . --push   # або створити репо вручну на github.com
 ```
 > GitHub Pages безкоштовний для **публічних** репозиторіїв. Для приватного потрібен платний план.
 > Код Mini App і так видно будь-кому, хто відкриє застосунок, тож публічний репо — нормально.
 
 ## 2. Увімкнути GitHub Pages
-1. github.com → репозиторій `mathland` → **Settings → Pages**.
+1. github.com → репозиторій `mathland-tg` → **Settings → Pages**.
 2. **Source: GitHub Actions**.
 3. Наступний push у `main` (або Actions → *Deploy to GitHub Pages* → *Run workflow*) опублікує теку `app/`.
-4. Адреса буде така: `https://<твій-логін>.github.io/mathland/`
+4. Адреса буде така: `https://<твій-логін>.github.io/mathland-tg/`
 
 ## 3. Бот у Telegram
 1. Напиши **@BotFather** → `/newbot` → назва (напр. «Маяки») → username (напр. `mayaky_math_bot`).
